@@ -122,7 +122,7 @@ const CATALOGO = [
  /* ═════ ELÉCTRICO · ILUMINACIÓN ═════ */
  {id:'il-cambio', g:'electrico', sub:'Iluminación', n:'Cambio de luminaria (la pone el cliente)', t:'Cambio de luminaria{en}', u:'Pza', mat:40, hh:0.75, p:'h',
   d:'retiro de la existente, montaje de la nueva, conexión y prueba.', inc:'Material de conexión y fijación. La luminaria la proporciona el cliente.',
-  kw:['cambio de luminaria','cambiar luminaria','cambio de lampara','cambiar lampara','cambio de foco','reemplazo de luminaria','cambiar el foco']},
+  kw:['cambio de luminaria','cambiar luminaria','cambiar luminarias','cambio de luminarias','cambio de lampara','cambio de lamparas','cambiar lampara','cambiar lamparas','cambio de foco','cambiar focos','reemplazo de luminaria','reemplazar lampara','reemplazar lamparas','cambiar el foco','cambiar','reemplazar']},
  {id:'il-empotrar', g:'electrico', sub:'Iluminación', n:'Luminaria LED empotrable (downlight)', t:'Suministro e instalación de luminaria LED empotrable{en}', u:'Pza', mat:290, pz:230, hh:0.9, p:'hs',
   d:'luminaria LED tipo downlight 12–18 W, perforación en plafón, conexión y prueba.', inc:'Luminaria LED empotrable y material de conexión.',
   kw:['empotrable','empotrables','downlight','spot empotrado','lampara empotrada','ojo de buey']},
@@ -164,7 +164,7 @@ const CATALOGO = [
  {id:'tb-cc30', g:'electrico', sub:'Tableros y protecciones', n:'Tablero trifásico 30–42 circuitos', t:'Instalación de tablero trifásico de 30–42 circuitos{en}', u:'Serv', mat:11500, hh:18, v:{c:30}, p:'m',
   d:'tablero de alumbrado y fuerza con zapatas principales, interruptores derivados, balanceo y directorio de circuitos.', inc:'Tablero trifásico, interruptores, zapatas, cableado y directorio.', kw:['tablero trifasico','trifasico','nqod','tablero de distribucion','tablero']},
  {id:'tb-int1', g:'electrico', sub:'Tableros y protecciones', n:'Interruptor termomagnético 1 polo (cambio)', t:'Cambio de interruptor termomagnético de 1 polo{en}', u:'Pza', mat:190, hh:0.5, p:'',
-  d:'retiro del dañado, colocación del nuevo del amperaje correcto, apriete y prueba.', inc:'Interruptor termomagnético 1P.', kw:['pastilla','pastillas','breaker','interruptor termomagnetico','termomagnetico','se bota la pastilla','se bota','cambio de pastilla']},
+  d:'retiro del dañado, colocación del nuevo del amperaje correcto, apriete y prueba.', inc:'Interruptor termomagnético 1P.', kw:['pastilla','pastillas','breaker','interruptor termomagnetico','termomagnetico','se bota la pastilla','se bota','cambio de pastilla','cambiar pastilla','cambiar breaker','cambiar interruptor']},
  {id:'tb-int2', g:'electrico', sub:'Tableros y protecciones', n:'Interruptor termomagnético 2 polos', t:'Suministro e instalación de interruptor termomagnético de 2 polos{en}', u:'Pza', mat:520, hh:0.7, p:'',
   d:'interruptor 2P del amperaje correcto, conexión y prueba.', inc:'Interruptor termomagnético 2P.', kw:['2 polos','dos polos','pastilla doble','breaker doble']},
  {id:'tb-id', g:'electrico', sub:'Tableros y protecciones', n:'Interruptor diferencial / falla a tierra', t:'Suministro e instalación de interruptor diferencial{en}', u:'Pza', mat:1250, hh:0.9, p:'',
@@ -385,7 +385,32 @@ function interpretar(texto, catalogo){
   let t = numerosEnPalabras(sinAcentos(crudo)).replace(/(\d),(\d)/g,'$1.$2');
   // separa varios conceptos: líneas, ";" o " y "/"," seguidos de una cantidad
   const partes = t.split(/\n|;|,\s*(?=\d+\s+[a-z])|\s+y\s+(?=\d+\s+[a-z])|\s+mas\s+(?=\d+\s+[a-z])/).map(s=>s.trim()).filter(Boolean);
-  return partes.map(p=>interpretarUno(p, catalogo)).filter(Boolean);
+  // las mismas partes, pero con las palabras originales del asociado (acentos, mayúsculas)
+  const NUM='(?:\\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|media docena|una docena)';
+  const rx = new RegExp('\\n|;|,\\s*(?='+NUM+'\\s+\\p{L})|\\s+y\\s+(?='+NUM+'\\s+\\p{L})|\\s+m[aá]s\\s+(?='+NUM+'\\s+\\p{L})','iu');
+  const originales = crudo.split(rx).map(s=>(s||'').trim()).filter(Boolean);
+  return partes.map((p,i)=>{ const r=interpretarUno(p, catalogo); if(r) r.original = originales.length===partes.length ? originales[i] : null; return r; }).filter(Boolean);
+}
+
+/* ── "tus palabras": el concepto en el PDF respeta lo que escribió el asociado.
+   Sólo se pule (mayúscula, acentos comunes, unidades, punto final) y se quita la cantidad
+   del inicio porque ya va en la columna Cant. No se agregan materiales. ── */
+const ACENTOS = {electrica:'eléctrica',electricas:'eléctricas',electrico:'eléctrico',electricos:'eléctricos',camara:'cámara',camaras:'cámaras',instalacion:'instalación',
+  instalaciones:'instalaciones',tuberia:'tubería',canalizacion:'canalización',iluminacion:'iluminación',recamara:'recámara',recamaras:'recámaras',bano:'baño',banos:'baños',
+  jardin:'jardín',porton:'portón',energia:'energía',area:'área',areas:'áreas',bodega:'bodega',sotano:'sótano',fachada:'fachada',azotea:'azotea',reparacion:'reparación',
+  revision:'revisión',conexion:'conexión',proteccion:'protección',deteccion:'detección',cocina:'cocina',salon:'salón',pasillo:'pasillo',lampara:'lámpara',lamparas:'lámparas',
+  hidraulica:'hidráulica',hidraulico:'hidráulico',trifasica:'trifásica',monofasica:'monofásica',termomagnetico:'termomagnético',estacion:'estación',tambien:'también',
+  metalica:'metálica',plafon:'plafón',ultima:'última',minimo:'mínimo',maximo:'máximo',electricista:'electricista',acometida:'acometida',transicion:'transición',
+  ubicacion:'ubicación',automatico:'automático',automatica:'automática',estetica:'estética',clinica:'clínica',oficina:'oficina',almacen:'almacén',transformacion:'transformación'};
+function pulirFrase(txt){
+  let s = String(txt||'').trim().replace(/\s+/g,' ');
+  s = s.replace(/^(?:\d+(?:[.,]\d+)?|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|media docena|una docena)\s+(?:pzas?\.?|piezas?|unidades|servicios?\s+de\s+)?/i,'');
+  s = s.replace(/\b(\p{L}+)\b/gu, w=>{ const k=w.toLowerCase(); const r=ACENTOS[k]; if(!r) return w; return w[0]===w[0].toUpperCase()&&w[0]!==w[0].toLowerCase() ? r[0].toUpperCase()+r.slice(1) : r; });
+  s = s.replace(/(\d)\s*(?:mts?|metros?)\b/gi,'$1 m').replace(/(\d)\s*(?:mm)\b/gi,'$1 mm').replace(/(\d)\s*w\b/gi,'$1 W').replace(/\s+,/g,',');
+  s = s.replace(/\s+(altura|alto)\s+(?=\d)/i, ', $1 de ').replace(/\s+a\s+(\d+(?:\.\d+)?\s*m)\s+de\s+altura/i,', a $1 de altura');
+  if(s) s = s[0].toUpperCase()+s.slice(1);
+  if(s && !/[.:!?]$/.test(s)) s += '.';
+  return s;
 }
 function interpretarUno(t, catalogo){
   const r = {params:{}, area:'', cant:1, texto:t};
@@ -425,8 +450,9 @@ function interpretarUno(t, catalogo){
   const mc = limpio.match(/(\d+(?:\.\d+)?)/);
   // búsqueda del concepto
   let mejor=null, puntos=0, alternativas=[];
+  const tk = (' '+t+' ').replace(/\s\d+(?:\.\d+)?\s/g,' ').replace(/\s+/g,' ');   // sin cantidades sueltas: "cambiar 2 lamparas" ≈ "cambiar lamparas"
   const puntuados = catalogo.map(c=>{ let s=0;
-    for(const k of (c.kw||[])){ const kk=sinAcentos(k); if(new RegExp('\\b'+kk.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(t)) s += 2 + kk.split(' ').length*1.5; }
+    for(const k of (c.kw||[])){ const kk=sinAcentos(k); const rk=new RegExp('\\b'+kk.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b'); if(rk.test(t)||rk.test(tk)) s += 2 + kk.split(' ').length*1.5; }
     if(s && c.v){ const vv=c.v; if(vv.w&&v.w) s += vv.w===v.w?6:-4; if(vv.c&&v.c) s += Math.abs(vv.c-v.c)<=2||(v.c>=20&&vv.c===20)||(v.c>=30&&vv.c===30)?6:-3;
       if(vv.ch&&v.ch) s += vv.ch===v.ch?6:-4; if(vv.tb&&v.tb) s += vv.tb===v.tb?6:-4; if(vv.mp&&v.mp) s += vv.mp===v.mp?4:-2; }
     // preferencias: si no pidió suministro de equipo, favorece trabajos
@@ -479,6 +505,11 @@ function partidaLibre(o){
 /* textos que van al PDF */
 function textoPartida(L){
   const P=L.params||{}, en = L.area ? ' en '+L.area.toLowerCase() : '';
+  if(L.modoTexto==='propio' && L.texto && !L.tituloEdit && !L.descEdit){
+    const t = pulirFrase(L.texto);
+    const d = L.tipo==='equipo' ? '' : (P.clienteMat && !/cliente/i.test(L.texto) ? 'Incluye mano de obra, conexión y pruebas. La pieza principal la proporciona el cliente.' : 'Incluye mano de obra, conexión y pruebas de funcionamiento.');
+    return {titulo:t, desc:d};
+  }
   let titulo = (L.tituloEdit || L.tBase.replace('{en}', en)).trim(); if(!/[.:]$/.test(titulo)) titulo += L.tipo==='equipo' ? '' : '.';
   if(L.descEdit) return {titulo, desc:L.descEdit};
   let d = L.dBase;
@@ -497,6 +528,7 @@ function textoPartida(L){
 }
 function incluyePartida(L){
   if(L.incEdit) return L.incEdit;
+  if(L.modoTexto==='propio' && L.texto) return L.params&&L.params.clienteMat ? 'Material de conexión y fijación; la pieza principal la proporciona el cliente.' : 'Material y mano de obra necesarios para lo descrito en el concepto.';
   const P=L.params||{};
   let s = L.incBase;
   if(L.p.includes('c') && P.canal==='conduit_galv') s = s.replace(/^Canalización/,'Tubería conduit galvanizada');
@@ -541,7 +573,7 @@ function calcular(p, cfg, catalogo){
     if(L.tipo==='equipo'){
       const base = c.mat*(1+cfg.eqFondo);
       const precio = base/(1-cfg.eqAsoc-cfg.eqEmp);
-      pu = L.fijo!=null ? L.fijo : r2(precio);
+      const puM = r2(precio); pu = L.fijo!=null ? L.fijo : puM;
       rep = {mat:c.mat, mo:0, fondo:c.mat*cfg.eqFondo, ind:0, uAsoc:0, uEmp:0};
       const util = pu - c.mat - rep.fondo;
       rep.uAsoc = util * cfg.eqAsoc/(cfg.eqAsoc+cfg.eqEmp); rep.uEmp = util - rep.uAsoc;
@@ -552,13 +584,13 @@ function calcular(p, cfg, catalogo){
       const costo = c.mat + c.mo + fondo + ind;
       const precio = costo/(1-cfg.uAsoc-cfg.uEmp);
       const pz = c.mat + (precio - c.mat)*zona.f;             // la zona no infla el material
-      pu = L.fijo!=null ? L.fijo : redondear5(pz);
+      var puM2 = redondear5(pz); pu = L.fijo!=null ? L.fijo : puM2;
       rep = {mat:c.mat, mo:c.mo, fondo, ind};
       const util = pu - costo;
       rep.uAsoc = util * cfg.uAsoc/(cfg.uAsoc+cfg.uEmp); rep.uEmp = util - rep.uAsoc;
     }
     const imp = r2(pu*L.cant);
-    out.push({L, pu, imp, rep:Object.fromEntries(Object.entries(rep).map(([k,v])=>[k, v*L.cant])), costoU:c});
+    out.push({L, pu, puMotor: L.tipo==='equipo' ? r2(c.mat*(1+cfg.eqFondo)/(1-cfg.eqAsoc-cfg.eqEmp)) : puM2, imp, rep:Object.fromEntries(Object.entries(rep).map(([k,v])=>[k, v*L.cant])), costoU:c});
   }
   const sub = r2(out.reduce((s,x)=>s+x.imp,0));
   let minimo = 0;
@@ -623,4 +655,4 @@ function plantillaClinica(){
     notasExtra:'**Concepto 5°:** se habilita **un solo punto de apagado** para los seis reflectores del perímetro. De los seis, únicamente **dos** requieren base fabricada; los otros cuatro se montan sobre el apoyo existente.' };
 }
 
-if(typeof module!=='undefined') module.exports = {plantillaClinica, CFG_BASE, ZONAS, GRUPOS, CATALOGO, CANAL, SUP, interpretar, zonaDe, nuevaPartida, partidaLibre, textoPartida, incluyePartida, calcular, secciones, sinAcentos};
+if(typeof module!=='undefined') module.exports = {pulirFrase, plantillaClinica, CFG_BASE, ZONAS, GRUPOS, CATALOGO, CANAL, SUP, interpretar, zonaDe, nuevaPartida, partidaLibre, textoPartida, incluyePartida, calcular, secciones, sinAcentos};

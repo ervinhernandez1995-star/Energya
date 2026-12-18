@@ -203,11 +203,15 @@ async function editarPresupuesto(p, lev){
            <div class="grow"><div class="ptT">${esc(t.titulo)}</div><div class="chips">${chips(L)}</div>
              <div class="row" style="margin-top:6px;justify-content:space-between">
                <div class="qty"><button data-a="-">−</button><input inputmode="decimal" value="${+L.cant}"><button data-a="+">+</button><span class="muted">&nbsp;${esc(L.u)}</span></div>
-               <div style="text-align:right"><div class="muted">${money2(x.pu)} c/u</div><b>${money2(x.imp)}</b></div></div></div>`;
+               <div style="text-align:right"><label class="puw" title="Toca para poner tu precio">$<input class="pu ${L.fijo!=null?'fijo':''}" inputmode="decimal" value="${(Math.round(x.pu*100)/100)}"> c/u</label>
+                 ${L.fijo!=null?`<button class="lnk" data-r>↺ precio sugerido ${money2(x.puMotor)}</button>`:''}<div><b>${money2(x.imp)}</b></div></div></div></div>`;
           const idx = p.partidas.indexOf(L);
           d.querySelector('[data-a="-"]').onclick=e=>{ e.stopPropagation(); L.cant=Math.max(0,+(L.cant-1).toFixed(2)); if(!L.cant) p.partidas.splice(idx,1); pintar(); };
           d.querySelector('[data-a="+"]').onclick=e=>{ e.stopPropagation(); L.cant=+(+L.cant+1).toFixed(2); pintar(); };
-          const inp=d.querySelector('input'); inp.onclick=e=>e.stopPropagation(); inp.onchange=e=>{ L.cant=Math.max(0,parseFloat(e.target.value)||0); if(!L.cant) p.partidas.splice(idx,1); pintar(); };
+          const pu=d.querySelector('input.pu'); pu.onclick=e=>{ e.stopPropagation(); pu.select(); };
+          pu.onchange=e=>{ const v=parseFloat(String(e.target.value).replace(/[$,\s]/g,'')); L.fijo = isNaN(v)||v<=0 ? null : Math.round(v*100)/100; pintar(); toast(L.fijo!=null?'Precio fijado: '+money2(L.fijo)+' c/u':'Precio del motor'); };
+          const rs=d.querySelector('[data-r]'); if(rs) rs.onclick=e=>{ e.stopPropagation(); L.fijo=null; pintar(); };
+          const inp=d.querySelector('.qty input'); inp.onclick=e=>e.stopPropagation(); inp.onchange=e=>{ L.cant=Math.max(0,parseFloat(e.target.value)||0); if(!L.cant) p.partidas.splice(idx,1); pintar(); };
           d.onclick=()=>editarPartida(L, p, aj, false, ()=>pintar());
           cont.appendChild(d); }); }); });
   }
@@ -260,7 +264,7 @@ async function editarPresupuesto(p, lev){
     const r=$('#txRes'); if(!r) return; r.innerHTML='';
     if(!interpretado.length){ r.innerHTML='<p class="muted">Escribe algo primero.</p>'; return; }
     interpretado.forEach((x,i)=>{ const d=document.createElement('div'); d.className='intp'+(x.item?'':' nada');
-      if(x.item){ const L=nuevaPartida(x.item, x.cant, x.params, x.area); x._L=L; if(x._on===undefined) x._on=true;
+      if(x.item){ const L=nuevaPartida(x.item, x.cant, x.params, x.area); L.texto = x.original || x.texto; L.modoTexto='propio'; x._L=L; if(x._on===undefined) x._on=true;
         const k=calcular({...p, partidas:[L], descuento:0}, aj.cfg);
         d.innerHTML=`<label class="row" style="align-items:flex-start"><input type="checkbox" ${x._on?'checked':''} data-on>
           <div class="grow"><div class="muted">"${esc(x.texto)}"</div><b>${esc(textoPartida(L).titulo)}</b><div class="chips">${chips(L)}</div>
@@ -298,7 +302,7 @@ function chips(L){
   if(+P.metros>0 && L.p.includes('m')) c.push('+'+P.metros+' m recorrido');
   if(P.clienteMat) c.push('Pieza del cliente');
   if(L.tipo==='equipo') c.push('Suministro');
-  if(L.fijo!=null) c.push('Precio fijo');
+  if(L.fijo!=null) c.push('Tu precio');
   if(L.ref) c.push('Precio de referencia');
   return c.map(x=>`<span class="chip sm">${esc(x)}</span>`).join('');
 }
@@ -311,6 +315,11 @@ function editarPartida(L0, p, aj, esNuevo, alTerminar){
   const sh = hoja(`<span class="tag">${esNuevo?'Agregar':'Editar'} concepto</span><h1 style="font-size:15px">${esc(L.n)}</h1>
     <div class="grid2"><label class="f"><span>Cantidad (${esc(L.u)})</span><input class="i" id="eC" inputmode="decimal" value="${+L.cant}"></label>
       <label class="f"><span>Área / ubicación</span><input class="i" id="eA" value="${esc(L.area||'')}" placeholder="ej. sala comedor"></label></div>
+    <label class="f"><span>Tu precio por ${esc(L.u)} $ <em class="muted">(vacío = precio sugerido)</em></span>
+      <div class="row"><input class="i" id="eF" inputmode="decimal" value="${L.fijo??''}" placeholder="sugerido…"><button class="btn sm dim" id="eFsug" type="button">Usar sugerido</button></div></label>
+    ${L.texto?`<label class="f"><span>Texto del concepto en el PDF</span>
+      <div class="seg w" id="eModo"><button type="button" data-m="propio" class="${L.modoTexto==='propio'?'on':''}">Mis palabras</button><button type="button" data-m="tecnico" class="${L.modoTexto!=='propio'?'on':''}">Descripción técnica</button></div>
+      <input class="i" id="eTx" value="${esc(L.texto)}" style="margin-top:6px" placeholder="Lo que pide el cliente"></label>`:''}
     ${L.p.includes('h')?`<label class="f"><span>Altura de trabajo</span>${opts('altura',[['', 'Normal ≤3 m'],[4,'4 m'],[5,'5 m'],[6,'6 m'],[8,'8 m'],[10,'10 m']])}
        <input class="i" id="eH" inputmode="decimal" placeholder="otra altura en metros" value="${P.altura&&![4,5,6,8,10].includes(+P.altura)?P.altura:''}" style="margin-top:6px"></label>`:''}
     ${L.p.includes('c')?`<label class="f"><span>Canalización</span>${opts('canal', Object.entries(CANAL).map(([k,v])=>[k,v.n]))}</label>`:''}
@@ -321,14 +330,13 @@ function editarPartida(L0, p, aj, esNuevo, alTerminar){
       ${L.tipo!=='equipo'?`<label class="tgl"><input type="checkbox" id="eCl" ${P.clienteMat?'checked':''}><span>La pieza la pone el cliente</span></label>`:''}
     </div>
     <div id="ePrev" class="prev"></div>
-    <details class="card blk" style="margin-top:10px"><summary><b>Avanzado</b><span class="muted">textos del PDF, precio fijo, foto</span></summary>
+    <details class="card blk" style="margin-top:10px"><summary><b>Avanzado</b><span class="muted">editar textos del PDF a mano, costos, foto</span></summary>
       <label class="f"><span>Título en el PDF</span><input class="i" id="eT" value="${esc(L.tituloEdit||'')}" placeholder="${esc(textoPartida(L).titulo)}"></label>
       <label class="f"><span>Descripción en el PDF (usa **negritas**)</span><textarea class="i" id="eD" placeholder="${esc(textoPartida(L).desc)}">${esc(L.descEdit||'')}</textarea></label>
       <label class="f"><span>Qué material incluye (cuadro de alcance)</span><input class="i" id="eI" value="${esc(L.incEdit||'')}" placeholder="${esc(incluyePartida(L))}"></label>
       ${L.tipo==='equipo'?`<div class="grid2"><label class="f"><span>Marca</span><input class="i" id="eMa" value="${esc(L.marca)}"></label><label class="f"><span>Modelo</span><input class="i" id="eMo" value="${esc(L.modelo)}"></label></div>`:''}
       <div class="grid2"><label class="f"><span>${L.tipo==='equipo'?'Costo proveedor':'Costo material'} c/u $</span><input class="i" id="eMat" inputmode="decimal" value="${L.mat}"></label>
         ${L.tipo!=='equipo'?`<label class="f"><span>Horas cuadrilla c/u</span><input class="i" id="eHH" inputmode="decimal" value="${L.hh}"></label>`:'<span></span>'}</div>
-      <label class="f"><span>Precio unitario fijo $ (vacío = lo calcula el motor)</span><input class="i" id="eF" inputmode="decimal" value="${L.fijo??''}"></label>
       <label class="btn dim sm">📷 Foto para el PDF<input type="file" accept="image/*" id="eFoto" hidden></label> <span class="muted" id="eFotoTxt">${L.foto?'con foto':''}</span>
     </details>
     <div class="row wrap" style="margin-top:12px"><button class="btn solid" id="eOk">${esNuevo?'Agregar':'Guardar'}</button>
@@ -339,14 +347,20 @@ function editarPartida(L0, p, aj, esNuevo, alTerminar){
     L.tituloEdit=$('#eT').value.trim()||null; L.descEdit=$('#eD').value.trim()||null; L.incEdit=$('#eI').value.trim()||null;
     if($('#eMa')){ L.marca=$('#eMa').value.trim(); L.modelo=$('#eMo').value.trim(); }
     L.mat=parseFloat($('#eMat').value)||0; if($('#eHH')) L.hh=parseFloat($('#eHH').value)||0;
-    L.fijo=$('#eF').value.trim()===''?null:parseFloat($('#eF').value); };
+    const fv=parseFloat($('#eF').value.replace(/[$,\s]/g,'')); L.fijo = $('#eF').value.trim()===''||isNaN(fv) ? null : fv;
+    if($('#eTx')) L.texto=$('#eTx').value.trim()||L.texto; };
   const prev=()=>{ leer(); const k=calcular({...p, partidas:[L], descuento:0}, aj.cfg); const x=k.lineas[0];
-    $('#ePrev').innerHTML = `<div class="row" style="justify-content:space-between"><span>${+L.cant} ${esc(L.u)} × <b>${money2(x.pu)}</b></span><b class="big" style="font-size:18px">${money2(x.imp)}</b></div>
+    $('#eF').placeholder = 'sugerido ' + money2(x.puMotor);
+    const tp=textoPartida(L);
+    $('#ePrev').innerHTML = `<div class="muted" style="margin-bottom:6px">Así sale en el PDF:</div><div style="font-size:12.5px;line-height:1.45;margin-bottom:8px"><b>${esc(tp.titulo)}</b> ${esc(tp.desc).replace(/\*\*/g,'')}</div>
+      <div class="row" style="justify-content:space-between"><span>${+L.cant} ${esc(L.u)} × <b>${money2(x.pu)}</b>${L.fijo!=null?' <em class="muted">(tu precio; sugerido '+money2(x.puMotor)+')</em>':''}</span><b class="big" style="font-size:18px">${money2(x.imp)}</b></div>
       <div class="muted">Material ${money2(x.rep.mat)} · Mano de obra ${money2(x.rep.mo)} · Tu utilidad ${money2(x.rep.uAsoc)} · ENERGYA ${money2(x.rep.uEmp)}</div>
       ${L.fijo!=null && L.tipo!=='equipo' && x.rep.uEmp < x.imp*aj.cfg.minEmp ? '<div class="aviso bad">Con este precio fijo la utilidad de ENERGYA queda muy baja.</div>':''}`; };
   sh.querySelectorAll('.seg.w').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=e=>{ e.preventDefault(); const k=sg.dataset.k; P[k]= b.dataset.v===''?null:(k==='altura'?+b.dataset.v:b.dataset.v);
     if(k==='altura' && $('#eH')) $('#eH').value=''; sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); prev(); }));
   sh.querySelectorAll('input,textarea,select').forEach(x=>x.addEventListener('input',prev));
+  $('#eFsug').onclick=()=>{ $('#eF').value=''; prev(); };
+  if($('#eModo')) $('#eModo').querySelectorAll('button').forEach(b=>b.onclick=e=>{ e.preventDefault(); L.modoTexto=b.dataset.m; $('#eModo').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); prev(); });
   $('#eFoto').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; L.foto=await comprimir(f, 400); $('#eFotoTxt').textContent='con foto'; };
   $('#eOk').onclick=()=>{ leer(); if(!L.cant) return toast('Cantidad en cero');
     if(esNuevo) p.partidas.push(L); else Object.assign(L0, L); cerrarHoja(); toast(esNuevo?'Agregado':'Actualizado'); alTerminar&&alTerminar(); };

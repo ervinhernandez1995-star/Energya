@@ -107,6 +107,44 @@ canvas.firma{width:100%;height:160px;background:#fff;touch-action:none;border:1p
 .volt{height:2px;background:linear-gradient(90deg,transparent,var(--arc),transparent);background-size:40% 100%;background-repeat:no-repeat;
   animation:vr 1.6s linear infinite}@keyframes vr{from{background-position:-40% 0}to{background-position:140% 0}}
 
+
+/* ── precio editable en tarjeta ── */
+.puw{display:inline-flex;align-items:center;gap:2px;color:var(--gray);font-size:12px}
+.pu{width:86px;height:30px;text-align:right;background:var(--void);border:1px dashed var(--line2);color:var(--fg);font-size:14px;padding:0 6px}
+.pu.fijo{border:1px solid var(--arc);color:var(--arc)}
+.lnk{background:none;border:0;color:var(--dim);font-size:10.5px;padding:2px 0;cursor:pointer;text-decoration:underline}
+/* ── logotipo vivo: corriente, lucero y cortocircuitos ── */
+.hero{position:relative;display:flex;align-items:center;gap:16px;padding:18px 0 8px;isolation:isolate}
+.hero canvas{position:absolute;inset:-40px -20px -30px -30px;width:calc(100% + 50px);height:calc(100% + 70px);pointer-events:none;z-index:2}
+.hlogo{width:92px;height:92px;flex:none;overflow:visible;position:relative;z-index:1}
+.hlogo .tri{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:trazo 1.1s cubic-bezier(.6,0,.2,1) .15s forwards}
+.hlogo .run{stroke:#e9fbff;stroke-width:2.6;stroke-dasharray:7 93;stroke-dashoffset:0;filter:url(#hGlow);opacity:0;animation:corre 2.2s linear 1.3s infinite,aparece .3s 1.3s forwards}
+.hlogo .plug{opacity:0;animation:fluor 1.4s steps(1) .9s forwards}
+.hlogo .plug *{stroke:#fff}
+.hlogo .bolt{fill:#c4eef7;filter:url(#hGlow);transform-origin:32px 30px;animation:latido 2.6s ease-in-out 2s infinite}
+.hlogo .halo{opacity:0;transform-origin:32px 30px;animation:halo 2.6s ease-in-out 2s infinite}
+.hlogo .flare{stroke:#fff;stroke-width:.6;stroke-linecap:round;opacity:0;transform-origin:32px 30px;animation:destello 5.2s ease-in-out 2.2s infinite}
+.htxt b{display:block;font-size:30px;letter-spacing:9px;font-weight:800}
+.htxt b span{display:inline-block;animation:neon 1.6s steps(1) both}
+.htxt small{display:block;color:var(--arc);letter-spacing:5px;font-size:11px;margin-top:6px;opacity:0;animation:aparece .6s 1.6s forwards}
+.hero.corto .hlogo{animation:sacudida .22s linear}
+.hero.corto .bolt{fill:#fff;filter:url(#hGlowFuerte)}
+.hero.corto .plug{opacity:.25}
+.hero.corto .htxt b{text-shadow:0 0 14px #c4eef7,0 0 2px #fff}
+.hero .flash{position:absolute;inset:-40px -14px -20px;background:radial-gradient(circle at 46px 50%,rgba(196,238,247,.35),transparent 60%);opacity:0;pointer-events:none;z-index:0}
+.hero.corto .flash{animation:flash .25s ease-out}
+@keyframes trazo{to{stroke-dashoffset:0}}
+@keyframes corre{to{stroke-dashoffset:-100}}
+@keyframes aparece{to{opacity:1}}
+@keyframes fluor{0%{opacity:.9}8%{opacity:0}14%{opacity:.7}20%{opacity:.1}30%{opacity:1}36%{opacity:.3}44%,100%{opacity:1}}
+@keyframes latido{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
+@keyframes halo{0%,100%{opacity:.18;transform:scale(.85)}50%{opacity:.55;transform:scale(1.1)}}
+@keyframes destello{0%,70%,100%{opacity:0;transform:rotate(0) scale(.6)}78%{opacity:.9;transform:rotate(25deg) scale(1.15)}86%{opacity:0;transform:rotate(45deg) scale(.8)}}
+@keyframes neon{0%{opacity:.08}10%{opacity:1}14%{opacity:.15}22%{opacity:1}26%{opacity:.4}34%,100%{opacity:1}}
+@keyframes sacudida{0%{transform:translate(0,0)}20%{transform:translate(-2px,1px)}40%{transform:translate(2px,-1px)}60%{transform:translate(-1px,-2px)}80%{transform:translate(1px,2px)}100%{transform:translate(0,0)}}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+header.top svg .tb{animation:latido 3s ease-in-out infinite;transform-origin:33px 30px}
+@media (prefers-reduced-motion:reduce){.hlogo *,.htxt *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}.hero canvas{display:none}}
 /* ── presupuestos v2 ── */
 details.blk>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px}
 details.blk>summary::-webkit-details-marker{display:none}
@@ -173,9 +211,23 @@ details.blk[open]>summary{margin-bottom:10px}
 
 <!-- ═══════════════ LOGIN ═══════════════ -->
 <section id="vLogin" class="login">
-  <div class="logo">
-    <svg viewBox="0 0 64 64" fill="none"><path d="M32 5 L61 58 L3 58 Z" stroke="#fff" stroke-width="2"/><circle cx="32" cy="30" r="14" stroke="#fff" stroke-width="1.6"/><circle cx="32" cy="30" r="10.6" stroke="#fff" stroke-width="1" opacity=".45"/><g stroke="#fff" stroke-width="1.8"><path d="M28.2 19.5v4.4M35.8 19.5v4.4"/><path d="M25.8 24.2h12.4v5.6a6.2 6.2 0 0 1-12.4 0z"/></g><path d="M33.4 25.4 L29.4 30.8 h2.9 l-1.2 4.1 L35 29.6 h-3z" fill="#c4eef7"/></svg>
-    <div><b>ENERGYA</b><small>CAMPO · ASOCIADOS</small></div>
+  <div class="hero" id="hero">
+    <div class="flash"></div>
+    <svg class="hlogo" viewBox="0 0 64 64" aria-label="ENERGYA">
+      <defs>
+        <filter id="hGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="hGlowFuerte" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <radialGradient id="hLucero"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".22" stop-color="#c4eef7" stop-opacity=".55"/><stop offset="1" stop-color="#c4eef7" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle class="halo" cx="32" cy="30" r="20" fill="url(#hLucero)"/>
+      <path class="tri" pathLength="100" d="M32 5 L61 58 L3 58 Z"/>
+      <path class="tri run" pathLength="100" d="M32 5 L61 58 L3 58 Z"/>
+      <g class="plug" fill="none" stroke-width="1.6"><circle cx="32" cy="30" r="14"/><circle cx="32" cy="30" r="10.6" stroke-width="1" opacity=".45"/><path d="M28.2 19.5v4.4M35.8 19.5v4.4" stroke-width="1.8"/><path d="M25.8 24.2h12.4v5.6a6.2 6.2 0 0 1-12.4 0z" stroke-width="1.8"/></g>
+      <path class="bolt" d="M33.4 25.4 L29.4 30.8 h2.9 l-1.2 4.1 L35 29.6 h-3z"/>
+      <g class="flare"><path d="M32 12v36M14 30h36"/><path d="M25 23l14 14M39 23L25 37" stroke-width=".35"/></g>
+    </svg>
+    <div class="htxt"><b>ENERGYA</b><small>CAMPO · ASOCIADOS</small></div>
+    <canvas id="heroFx"></canvas>
   </div>
   <div class="volt"></div>
   <label class="f" style="margin-top:18px"><span>Usuario</span><input class="i" id="lgUser" autocomplete="username" autocapitalize="none" placeholder="ej. tecnico1"></label>
@@ -189,7 +241,7 @@ details.blk[open]>summary{margin-bottom:10px}
 <!-- ═══════════════ APP ═══════════════ -->
 <div id="vApp" class="hide">
   <header class="top">
-    <svg viewBox="0 0 64 64" fill="none"><path d="M32 5 L61 58 L3 58 Z" stroke="#fff" stroke-width="2.4"/><path d="M33.4 25.4 L29.4 30.8 h2.9 l-1.2 4.1 L35 29.6 h-3z" fill="#c4eef7"/></svg>
+    <svg viewBox="0 0 64 64" fill="none"><path d="M32 5 L61 58 L3 58 Z" stroke="#fff" stroke-width="2.4"/><path class="tb" d="M33.4 25.4 L29.4 30.8 h2.9 l-1.2 4.1 L35 29.6 h-3z" fill="#c4eef7"/></svg>
     <div><b>ENERGYA</b><small id="topUser">—</small></div>
     <span class="sp"></span>
     <span class="pill" id="pillRed"><i class="dot" id="dotRed"></i><span id="txtRed">LOCAL</span></span>
@@ -202,10 +254,10 @@ details.blk[open]>summary{margin-bottom:10px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="/campo/imagenes.js?v=4"></script>
-<script src="/campo/motor.js?v=4"></script>
-<script src="/campo/pdf.js?v=4"></script>
-<script src="/campo/app-presupuestos.js?v=4"></script>
+<script src="/campo/imagenes.js?v=5"></script>
+<script src="/campo/motor.js?v=5"></script>
+<script src="/campo/pdf.js?v=5"></script>
+<script src="/campo/app-presupuestos.js?v=5"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
    ENERGYA CAMPO · app de asociados (PWA)
@@ -319,6 +371,54 @@ async function login(usuario, pin){
   if(!u || u.pin !== await hash(pin)) return null;
   return {usuario:u.usuario, nombre:u.nombre, rol:u.rol, token:null};
 }
+
+
+/* ══════ logotipo vivo: chispas, arcos eléctricos y cortocircuitos ══════ */
+(function(){
+  const hero=document.getElementById('hero'); if(!hero) return;
+  const b=hero.querySelector('.htxt b'); b.innerHTML=[...b.textContent].map((c,i)=>`<span style="animation-delay:${(0.25+Math.random()*0.9).toFixed(2)}s">${c}</span>`).join('');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv=document.getElementById('heroFx'), cx=cv.getContext('2d'); let W=0,H=0,dpr=Math.min(2,devicePixelRatio||1);
+  const chispas=[], arcos=[];
+  function medir(){ const r=cv.getBoundingClientRect(); W=r.width; H=r.height; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0); }
+  // punto del logo (coordenadas 0-64 del SVG) → coordenadas del canvas
+  function pt(x,y){ const s=hero.querySelector('.hlogo').getBoundingClientRect(), c=cv.getBoundingClientRect(); return [s.left-c.left+x/64*s.width, s.top-c.top+y/64*s.height]; }
+  function chispa(x,y,n,fuerza){ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, v=(0.6+Math.random()*fuerza);
+      chispas.push({x,y,px:x,py:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.2,vida:1,dec:0.012+Math.random()*0.03,g:0.09+Math.random()*0.05,c:Math.random()<.25?'#fff7c2':(Math.random()<.5?'#ffffff':'#c4eef7')}); } }
+  function arco(a,b,ms){ arcos.push({a,b,hasta:performance.now()+ms}); }
+  function quebrada(a,b){ const pts=[a], n=7; for(let i=1;i<n;i++){ const t=i/n, dx=b[0]-a[0], dy=b[1]-a[1], len=Math.hypot(dx,dy)||1;
+      const off=(Math.random()-.5)*Math.min(18,len*.35); pts.push([a[0]+dx*t+(-dy/len)*off, a[1]+dy*t+(dx/len)*off]); } pts.push(b); return pts; }
+  const vertices=[[32,5],[61,58],[3,58]], pines=[[28.2,19.5],[35.8,19.5]];
+  function corto(){
+    hero.classList.remove('corto'); void hero.offsetWidth; hero.classList.add('corto'); setTimeout(()=>hero.classList.remove('corto'),260);
+    const p1=pt(...pines[0]), p2=pt(...pines[1]); arco(p1,p2,180);
+    const v=vertices[Math.floor(Math.random()*3)], c=pt(32,30); arco(c,pt(...v),140);
+    chispa(...p1,22,4.2); chispa(...p2,22,4.2); chispa(...pt(...v),10,3);
+    if(navigator.vibrate && document.visibilityState==='visible' && hero.offsetParent) try{ navigator.vibrate(8); }catch(e){}
+    programar();
+  }
+  let tmr; function programar(){ clearTimeout(tmr); tmr=setTimeout(corto, 2600+Math.random()*3800); }
+  function cuadro(t){
+    if(!hero.offsetParent){ requestAnimationFrame(cuadro); return; }
+    cx.clearRect(0,0,W,H); cx.globalCompositeOperation='lighter';
+    for(let i=arcos.length-1;i>=0;i--){ const A=arcos[i]; if(t>A.hasta){ arcos.splice(i,1); continue; }
+      for(const [w,al] of [[5,.12],[2,.45],[0.9,1]]){ const ps=quebrada(A.a,A.b); cx.beginPath(); cx.moveTo(...ps[0]); ps.slice(1).forEach(p=>cx.lineTo(...p));
+        cx.strokeStyle=`rgba(210,245,255,${al})`; cx.lineWidth=w; cx.shadowColor='#c4eef7'; cx.shadowBlur=12; cx.stroke(); } }
+    cx.shadowBlur=0;
+    for(let i=chispas.length-1;i>=0;i--){ const c=chispas[i]; c.px=c.x; c.py=c.y; c.vy+=c.g; c.vx*=.985; c.x+=c.vx; c.y+=c.vy; c.vida-=c.dec;
+      if(c.vida<=0||c.y>H+10){ chispas.splice(i,1); continue; }
+      cx.globalAlpha=Math.max(0,c.vida); cx.strokeStyle=c.c; cx.lineWidth=1.3; cx.beginPath(); cx.moveTo(c.px,c.py); cx.lineTo(c.x,c.y); cx.stroke(); }
+    cx.globalAlpha=1;
+    // chispa suelta ocasional que recorre el triángulo
+    if(Math.random()<0.035){ const v=vertices[Math.floor(Math.random()*3)]; chispa(...pt(...v),2,1.6); }
+    requestAnimationFrame(cuadro);
+  }
+  medir(); addEventListener('resize',medir);
+  setTimeout(()=>{ corto(); }, 1500);     // primer cortocircuito al "encender"
+  requestAnimationFrame(cuadro);
+  // chispa pequeña al tocar el teclado del PIN
+  document.getElementById('pad').addEventListener('pointerdown',()=>{ const c=pt(32,30); chispa(c[0],c[1],6,2.2); });
+})();
 
 /* ── pad de PIN ── */
 (function(){

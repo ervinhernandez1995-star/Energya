@@ -198,7 +198,7 @@ function construirPDF(p, calc, opciones){
   const tablaAlc = [];
   secs.forEach(s=>s.subs.forEach(sb=>{
     const trab = sb.lineas.filter(x=>x.L.tipo!=='equipo'), eq = sb.lineas.filter(x=>x.L.tipo==='equipo');
-    trab.forEach(x=>{ const L=x.L; const nombre = L.tituloEdit ? L.tituloEdit.replace(/[.:]\s*$/,'') : (L.n.replace(/\s*\(.*?\)\s*/g,' ').trim() + (L.area?' en '+L.area.toLowerCase():''));
+    trab.forEach(x=>{ const L=x.L; const nombre = (L.modoTexto==='propio' && L.texto && !L.tituloEdit) ? textoPartida(L).titulo.replace(/[.:]\s*$/,'') : L.tituloEdit ? L.tituloEdit.replace(/[.:]\s*$/,'') : (L.n.replace(/\s*\(.*?\)\s*/g,' ').trim() + (L.area?' en '+L.area.toLowerCase():''));
       tablaAlc.push([x.num+'° '+nombre, incluyePartida(L)]); });
     if(eq.length){ const a=eq[0].num, b=eq[eq.length-1].num;
       const marcas=[...new Set(eq.map(x=>x.L.marca).filter(Boolean))];
