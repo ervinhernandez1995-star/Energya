@@ -1,0 +1,32 @@
+CÓMO SUBIR FOTOS A LA SECCIÓN "TRABAJOS" DE LA PÁGINA
+=====================================================
+
+La sección ya está construida. Mientras galeria.json esté vacío NO se ve
+(ni el botón "Trabajos" del menú), así nadie ve una galería vacía.
+Para ver el diseño antes de tener fotos: abre la página con ?galeria=prueba
+   ej.  https://energya.vercel.app/?galeria=prueba#trabajos
+
+PASOS
+1. Copia tus fotos REALES a esta carpeta "trabajos" (junto a index.html).
+   Nombres sin espacios ni acentos, ej: 2027-01-tablero-taqueria-chalco.jpg
+   Tamaño recomendado: 1600 px de ancho, JPG, menos de 500 KB cada una.
+2. Abre galeria.json y agrega una entrada por foto (copia el formato de
+   galeria.ejemplo.json). Campos:
+     archivo      (obligatorio) nombre del archivo de la foto
+     servicio     (obligatorio) uno de: electrico, cctv, mantenimiento,
+                  redes, plomeria, acabados, residencial
+     titulo       qué se hizo, corto
+     zona         municipio o alcaldía
+     fecha        ej. 2027-01
+     descripcion  una o dos frases (opcional)
+     antes        foto del ANTES (opcional) → se muestra antes / después
+3. Sube los cambios a tu proyecto de Vercel (o pídeme que lo haga).
+
+QUÉ PASA SOLO
+- La sección "Trabajos" aparece en la página y en el menú.
+- Daniela (el Closer), cuando un cliente pide fotos, lo manda al link de la
+  galería filtrado por el servicio que pregunta (#trabajos-cctv,
+  #trabajos-residencial, etc.). Revisa la galería cada 30 minutos.
+- Mientras no haya fotos, Daniela ofrece la visita sin costo y no promete fotos.
+
+IMPORTANTE: solo fotos reales de sus trabajos (es lo que dice la sección).

@@ -1,0 +1,20 @@
+{
+  "fotos": [
+    {
+      "archivo": "2027-01-tablero-taqueria-chalco.jpg",
+      "antes": "2027-01-tablero-taqueria-chalco-antes.jpg",
+      "servicio": "electrico",
+      "titulo": "Cambio de centro de carga en taquería",
+      "zona": "Valle de Chalco",
+      "fecha": "2027-01",
+      "descripcion": "Se separaron circuitos de refrigeración y cocina; ya no se bota la pastilla en hora pico."
+    },
+    {
+      "archivo": "2027-01-camaras-casa-ixtapaluca.jpg",
+      "servicio": "residencial",
+      "titulo": "4 cámaras con vista en el celular",
+      "zona": "Ixtapaluca",
+      "fecha": "2027-01"
+    }
+  ]
+}

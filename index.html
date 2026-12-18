@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%20%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2712%27%20fill%3D%27%2307090c%27%2F%3E%20%3Cg%20fill%3D%27none%27%20stroke%3D%27%23e8f4ff%27%20stroke-width%3D%272%27%20stroke-linejoin%3D%27miter%27%3E%20%3Cpath%20d%3D%27M32%205%20L61%2058%20L3%2058%20Z%27%2F%3E%3C%2Fg%3E%20%3Ccircle%20cx%3D%2732%27%20cy%3D%2730%27%20r%3D%2714%27%20fill%3D%27none%27%20stroke%3D%27%23e8f4ff%27%20stroke-width%3D%271.6%27%2F%3E%20%3Ccircle%20cx%3D%2732%27%20cy%3D%2730%27%20r%3D%2710.6%27%20fill%3D%27none%27%20stroke%3D%27%23e8f4ff%27%20stroke-width%3D%271%27%20opacity%3D%27.45%27%2F%3E%20%3Cg%20stroke%3D%27%23e8f4ff%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27square%27%20fill%3D%27none%27%3E%20%3Cpath%20d%3D%27M28.2%2019.5v4.4M35.8%2019.5v4.4%27%2F%3E%20%3Cpath%20d%3D%27M25.8%2024.2h12.4v5.6a6.2%206.2%200%200%201-12.4%200z%27%2F%3E%3C%2Fg%3E%20%3Cpath%20d%3D%27M33.4%2025.4%20L29.4%2030.8%20h2.9%20l-1.2%204.1%20L35%2029.6%20h-3z%27%20fill%3D%27%23e8f4ff%27%2F%3E%20%3Cpath%20d%3D%27M32%2036.6v3.2a4.6%204.6%200%200%201-4.6%204.6h-1.4%27%20fill%3D%27none%27%20stroke%3D%27%23e8f4ff%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27square%27%2F%3E%20%3C%2Fsvg%3E">
 <meta name="theme-color" content="#07090c">
 <title>ENERGYA — Ingeniería, Infraestructura y Mantenimiento de Alta Precisión</title>
-<meta name="description" content="Servicios integrales de construcción, mantenimiento técnico, electricidad con normativa UVIE, CCTV, plomería y redes para proyectos comerciales e industriales.">
+<meta name="description" content="Servicios integrales de construcción, mantenimiento técnico, electricidad con normativa UVIE, CCTV, plomería y redes para proyectos comerciales, industriales y residenciales: casas, condominios y fraccionamientos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -494,6 +494,30 @@ section{ padding-block:var(--s-3xl); }
   .card:nth-child(2n){ border-right:var(--rule); }
   .card:nth-child(3n){ border-right:0; }
   .card:nth-last-child(-n+3){ border-bottom:0; }
+}
+
+/* — v20 · tarjeta ancha: línea residencial — */
+.card--wide{ grid-column:1/-1; }
+.card__new{ position:absolute; top:var(--s-sm); left:var(--s-lg); font-size:var(--t-nano);
+  letter-spacing:var(--tr-mid); color:var(--c-void); background:var(--c-fg); padding:1px 6px; }
+.card--wide .card__icon{ margin-top:var(--s-md); }
+.card--wide .card__fx svg{ height:22px; width:100%; }
+.resi{ display:grid; grid-template-columns:minmax(0,1fr); gap:var(--s-md); margin-top:var(--s-2xs); }
+.resi__col h4{ font-size:var(--t-nano); letter-spacing:var(--tr-mid); color:var(--c-faint);
+  margin:0 0 6px; font-weight:700; }
+@media (min-width:660px){
+  .card--wide{ border-right:0 !important; border-top:var(--rule); }
+  .resi{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (min-width:1020px){
+  .card--wide{ display:grid; grid-template-columns:44px minmax(0,1fr) minmax(0,1.25fr);
+    column-gap:var(--s-lg); align-items:start; }
+  .card--wide .card__icon{ grid-row:1 / span 3; margin-top:var(--s-md); }
+  .card--wide h3, .card--wide > p{ grid-column:2; }
+  .card--wide h3{ margin-top:var(--s-md); }
+  .card--wide .resi{ grid-column:3; grid-row:1 / span 3; margin-top:var(--s-md); }
+  .card--wide .card__fx{ grid-column:2 / -1; }
+  .card--wide .card__link{ grid-column:2; }
 }
 
 /* — tira de esquemático de circuito — */
@@ -1368,6 +1392,55 @@ button, [role="button"], summary, label[for], select, input[type="submit"],
 .sday--full u{color:#ff9d9d;opacity:.9}
 .sday--full::after{content:'';position:absolute;left:14%;right:14%;top:50%;
   height:1px;background:currentColor;opacity:.5;transform:rotate(-14deg)}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v20 · EVIDENCIA DE OBRA (galería). Oculta mientras no haya fotos en
+   trabajos/galeria.json · vista previa con ?galeria=prueba
+   ═══════════════════════════════════════════════════════════════════════ */
+[data-galeria-link][hidden], #trabajos[hidden]{ display:none !important; }
+.ev__bar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:var(--s-sm); margin-bottom:var(--s-md); }
+.ev__filters{ display:flex; flex-wrap:wrap; gap:4px; }
+.ev__filters .chip[aria-pressed="true"]{ background:var(--c-fg); color:var(--c-void); border-color:var(--c-fg); }
+.ev__count{ font-size:var(--t-nano); letter-spacing:var(--tr-mid); color:var(--c-faint); text-transform:uppercase; }
+.ev__grid{ display:grid; grid-template-columns:minmax(0,1fr); gap:0; border:var(--rule); }
+@media (min-width:560px){ .ev__grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:1020px){ .ev__grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.ev__item{ position:relative; margin:0; background:var(--c-bg); border-right:var(--rule); border-bottom:var(--rule);
+  display:flex; flex-direction:column; cursor:zoom-in; }
+.ev__item[hidden]{ display:none; }
+.ev__ph{ position:relative; aspect-ratio:4/3; overflow:hidden; background:var(--c-void); }
+.ev__ph img{ width:100%; height:100%; object-fit:cover; display:block; filter:grayscale(.25) contrast(1.05);
+  transition:filter var(--d-base) var(--ease-out), transform var(--d-slow) var(--ease-out); }
+.ev__item:hover .ev__ph img{ filter:none; transform:scale(1.03); }
+.ev__ph::after{ content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(to top, rgba(0,0,0,.55), transparent 45%); }
+.ev__id{ position:absolute; top:8px; left:8px; z-index:1; font-size:var(--t-nano); letter-spacing:var(--tr-mid);
+  padding:2px 6px; background:var(--c-void); border:var(--rule-2); color:var(--c-gray); }
+.ev__ab{ position:absolute; top:8px; right:8px; z-index:1; font-size:var(--t-nano); letter-spacing:var(--tr-mid);
+  padding:2px 6px; background:var(--c-fg); color:var(--c-void); }
+.ev__cap{ padding:var(--s-sm) var(--s-md) var(--s-md); display:flex; flex-direction:column; gap:4px; }
+.ev__cap b{ font-size:var(--t-xs); letter-spacing:var(--tr-mid); text-transform:uppercase; }
+.ev__cap span{ font-size:var(--t-nano); letter-spacing:var(--tr-mid); color:var(--c-faint); text-transform:uppercase; }
+.ev__cap p{ margin:2px 0 0; font-size:var(--t-sm); color:var(--c-gray); line-height:1.7; }
+.ev__ph--vacio{ display:grid; place-items:center; color:var(--c-line-3); font-size:var(--t-nano);
+  letter-spacing:var(--tr-mid); background:repeating-linear-gradient(45deg, var(--c-bg) 0 8px, var(--c-bg-2) 8px 16px); }
+.ev__note{ margin-top:var(--s-md); font-size:var(--t-nano); letter-spacing:var(--tr-mid); color:var(--c-faint); text-transform:uppercase; }
+.ev__more{ margin-top:var(--s-md); }
+/* visor */
+.evbox{ position:fixed; inset:0; z-index:80; display:none; background:rgba(0,0,0,.92);
+  padding:var(--s-lg); align-items:center; justify-content:center; }
+.evbox[data-open="true"]{ display:flex; }
+.evbox__in{ position:relative; max-width:min(1100px,100%); width:100%; display:flex; flex-direction:column; gap:var(--s-sm); }
+.evbox__pics{ display:grid; grid-template-columns:minmax(0,1fr); gap:var(--s-sm); }
+.evbox__pics--ab{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+.evbox__pics figure{ margin:0; position:relative; border:var(--rule-2); background:var(--c-void); }
+.evbox__pics img{ width:100%; max-height:74vh; object-fit:contain; display:block; }
+.evbox__pics figcaption{ position:absolute; top:8px; left:8px; font-size:var(--t-nano); letter-spacing:var(--tr-mid);
+  padding:2px 6px; background:var(--c-fg); color:var(--c-void); }
+.evbox__txt{ font-size:var(--t-sm); color:var(--c-gray); }
+.evbox__txt b{ color:var(--c-fg); letter-spacing:var(--tr-mid); text-transform:uppercase; font-size:var(--t-xs); }
+.evbox__nav{ display:flex; gap:6px; justify-content:space-between; }
 </style>
 </head>
 <body>
@@ -1402,6 +1475,7 @@ button, [role="button"], summary, label[for], select, input[type="submit"],
 
     <nav class="nav__links" aria-label="Principal">
       <a href="#servicios">Servicios</a>
+      <a href="#trabajos" data-galeria-link hidden>Trabajos</a>
       <a href="#cotizador">Cotizador</a>
       <a href="#cobertura">Cobertura</a>
       <a href="#contacto">Contacto</a>
@@ -1420,6 +1494,7 @@ button, [role="button"], summary, label[for], select, input[type="submit"],
     <div class="drawer__in">
       <div class="drawer__pad">
         <a href="#servicios">Servicios</a>
+        <a href="#trabajos" data-galeria-link hidden>Trabajos</a>
         <a href="#cotizador">Cotizador</a>
         <a href="#cobertura">Cobertura</a>
         <a href="#contacto">Contacto</a>
@@ -1442,7 +1517,7 @@ button, [role="button"], summary, label[for], select, input[type="submit"],
           <i></i><b>⚡</b><u></u>
         </div>
 
-        <span class="tag tag--on">Normativa_UVIE.OK · Comercial &amp; Industrial</span>
+        <span class="tag tag--on">Normativa_UVIE.OK · Comercial · Industrial · Residencial</span>
 
         <h1 class="volt">Ingeniería de <em>alta precisión</em> y máxima confiabilidad para tu infraestructura</h1>
 
@@ -1455,7 +1530,8 @@ button, [role="button"], summary, label[for], select, input[type="submit"],
 
         <p class="hero__lede">
           Un solo contratista para toda la instalación: media y baja tensión, videovigilancia,
-          cableado estructurado, hidrosanitario y acabados. Documentación completa,
+          cableado estructurado, hidrosanitario y acabados. Para negocios, industria
+          y ahora también casas y condominios. Documentación completa,
           personal certificado y cuadrillas propias.
         </p>
 
@@ -1637,7 +1713,7 @@ button, [role="button"], summary, label[for], select, input[type="submit"],
 
     <div class="sechead reveal">
       <span class="tag">MODULO.01 / SERVICIOS</span>
-      <h2>[ Seis especialidades · una sola coordinación de obra ]</h2>
+      <h2>[ Seis especialidades + línea residencial · una sola coordinación de obra ]</h2>
       <p>Cada frente lo ejecuta personal propio bajo un mismo responsable técnico. Sin subcontratación en cadena, sin diluir la garantía.</p>
     </div>
 
@@ -1775,6 +1851,36 @@ button, [role="button"], summary, label[for], select, input[type="submit"],
         <a class="card__link" href="#cotizador">Cotizar</a>
       </article>
 
+      <article class="card card--resi card--wide" id="residencial">
+        <svg class="card__edge" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden="true"><rect x=".5" y=".5" width="99" height="99" pathLength="100" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
+        <span class="card__new">NUEVO</span>
+        <span class="card__id">SRV.07</span>
+        <div class="card__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <path d="M3 11 12 3l9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>
+          </svg>
+        </div>
+        <h3>Residencial · casas, condominios y fraccionamientos</h3>
+        <p>El mismo estándar de obra comercial, ahora en tu casa: instalación eléctrica segura, cámaras que ves desde el celular, agua con buena presión y acabados limpios. Para administraciones, mantenimiento programado de áreas comunes con bitácora.</p>
+        <div class="resi">
+          <div class="resi__col">
+            <h4>[ CASA / DEPARTAMENTO ]</h4>
+            <ul><li>CONTACTOS Y APAGADORES</li><li>CENTRO DE CARGA</li><li>TIERRA FÍSICA</li><li>CÁMARAS AL CELULAR</li><li>BOMBA / PRESURIZADOR</li><li>FUGAS</li><li>WIFI TODA LA CASA</li><li>REMODELACIÓN</li></ul>
+          </div>
+          <div class="resi__col">
+            <h4>[ CONDOMINIO / FRACCIONAMIENTO ]</h4>
+            <ul><li>ÁREAS COMUNES</li><li>BOMBEO Y CISTERNAS</li><li>ALUMBRADO</li><li>CCTV Y ACCESOS</li><li>PÓLIZA MENSUAL</li><li>BITÁCORA</li></ul>
+          </div>
+        </div>
+        <div class="card__fx" aria-hidden="true">
+          <svg class="fx fx--elec" viewBox="0 0 240 22" preserveAspectRatio="none" fill="none">
+            <path class="fx-base" d="M0 19h30l14-12 14 12h40l14-12 14 12h40l14-12 14 12h46"/>
+            <path class="fx-run"  d="M0 19h30l14-12 14 12h40l14-12 14 12h40l14-12 14 12h46"/>
+          </svg>
+        </div>
+        <a class="card__link" href="#cotizador" data-inmueble="residencial">Cotizar para mi casa</a>
+      </article>
+
     </div>
 
     <!-- ESQUEMÁTICO DE CIRCUITO -->
@@ -1851,6 +1957,38 @@ button, [role="button"], summary, label[for], select, input[type="submit"],
 </section>
 
 <!-- ════════════════════════════ COBERTURA ════════════════════════════ -->
+<!-- ═════════════════════ v20 · EVIDENCIA DE OBRA ═════════════════════
+     Las fotos viven en /trabajos/ y se listan en /trabajos/galeria.json.
+     Mientras la lista esté vacía, esta sección y sus enlaces no se ven.
+     Vista previa del diseño: agrega ?galeria=prueba a la dirección.     -->
+<section id="trabajos" hidden>
+  <div class="shell">
+    <div class="sechead reveal">
+      <span class="tag">MODULO.EV / EVIDENCIA DE OBRA</span>
+      <h2>[ Trabajos reales · registro fotográfico de campo ]</h2>
+      <p>Fotos tomadas por nuestras cuadrillas en obra: antes, durante y entrega. Sin renders ni imágenes de catálogo.</p>
+    </div>
+    <div class="ev__bar">
+      <div class="ev__filters" id="evFilters" role="group" aria-label="Filtrar por servicio"></div>
+      <span class="ev__count" id="evCount"></span>
+    </div>
+    <div class="ev__grid" id="evGrid"></div>
+    <p class="ev__note" id="evNote"></p>
+    <div class="ev__more"><a class="btn btn--sm" href="#cotizador">Quiero un trabajo así · agendar visita</a></div>
+  </div>
+</section>
+<div class="evbox" id="evBox" data-open="false" role="dialog" aria-modal="true" aria-label="Foto del trabajo">
+  <div class="evbox__in">
+    <div class="evbox__nav">
+      <button class="btn btn--sm btn--dim" type="button" id="evPrev">← Anterior</button>
+      <button class="btn btn--sm" type="button" id="evClose">Cerrar ✕</button>
+      <button class="btn btn--sm btn--dim" type="button" id="evNext">Siguiente →</button>
+    </div>
+    <div class="evbox__pics" id="evPics"></div>
+    <div class="evbox__txt" id="evTxt"></div>
+  </div>
+</div>
+
 <section id="cobertura">
   <div class="shell">
 
@@ -2099,7 +2237,8 @@ button, [role="button"], summary, label[for], select, input[type="submit"],
               <option value="1">Local comercial</option>
               <option value="1.12">Plaza / corporativo</option>
               <option value="1.25">Nave industrial</option>
-              <option value="0.95">Residencial</option>
+              <option value="0.95">Casa / departamento (residencial)</option>
+              <option value="0.951">Condominio / fraccionamiento</option>
             </select>
           </div>
 
@@ -2207,7 +2346,7 @@ button, [role="button"], summary, label[for], select, input[type="submit"],
         <h4>ENERGYA</h4>
         <p class="foot__contact">
           Servicios integrales de construcción, mantenimiento técnico y electricidad
-          para proyectos comerciales e industriales.
+          para proyectos comerciales, industriales y residenciales.
         </p>
         <div class="badge" style="margin-top:var(--s-md)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
@@ -2229,6 +2368,7 @@ button, [role="button"], summary, label[for], select, input[type="submit"],
         </dl>
         <ul class="foot__list" style="margin-top:var(--s-md)">
           <li><a href="#servicios">Servicios</a></li>
+          <li data-galeria-link hidden><a href="#trabajos">Trabajos</a></li>
           <li><a href="#cobertura">Cobertura</a></li>
           <li><a href="#cotizador">Cotizador</a></li>
         </ul>
@@ -2524,6 +2664,15 @@ button, [role="button"], summary, label[for], select, input[type="submit"],
   [elSvc, elUnits, elPrio, elProp, elZone].forEach(function(el){
     el.addEventListener('input',  recalc);
     el.addEventListener('change', recalc);
+  });
+
+  // v20 · "Cotizar para mi casa" deja el cotizador listo en residencial
+  document.querySelectorAll('[data-inmueble="residencial"]').forEach(function(a){
+    a.addEventListener('click', function(){
+      elProp.value = '0.95';
+      elProp.dispatchEvent(new Event('change'));
+      pushLog('[' + stamp() + '] Perfil residencial cargado · factor 0.95.');
+    });
   });
 
   calc(false);
@@ -2864,6 +3013,8 @@ button, [role="button"], summary, label[for], select, input[type="submit"],
       a:'Muros y plafones de tablaroca, aislamiento acústico y térmico, mobiliario a medida, pintura y detallado final listo para entrega.' },
     { k:['mantenimiento','preventivo','correctivo','plaza','ronda','bitacora','bitácora'],
       a:'Armamos programas preventivos y correctivos con rondas calendarizadas, bitácora digital, atención de emergencias y reporte mensual de indicadores.' },
+    { k:['casa','residencial','hogar','departamento','depa','condominio','fraccionamiento','privada','residencias'],
+      a:'Sí, también trabajamos residencial. En casa: contactos y centro de carga, tierra física, cámaras con vista en el celular, bombas y presurizadores, fugas, WiFi para toda la casa y remodelaciones. Para condominios y fraccionamientos: mantenimiento de áreas comunes, bombeo, alumbrado y CCTV con bitácora. La visita es sin costo y la garantía por escrito de 6 meses.' },
     { k:['horario','horarios','hora','abren','cierran','atienden','disponibilidad'],
       a:'Atención al cliente de 09:00 a 00:00 h (medianoche, vía telefónica). Ejecución en obra de 10:00 a 18:00 h. Servicio de guardia de 09:00 a 18:00 h.' },
     { k:['hola','buenas','buenos','hey','saludos','que tal','qué tal'],
@@ -3338,6 +3489,123 @@ button, [role="button"], summary, label[for], select, input[type="submit"],
     setTimeout(function(){ b.remove(); }, 1000);
   })();
 
+})();
+</script>
+
+<script>
+/* v20 · EVIDENCIA DE OBRA ─────────────────────────────────────────────
+   Lee /trabajos/galeria.json. Cero fotos → la sección no aparece.
+   Enlaces directos que usa Daniela (el Closer): #trabajos, #trabajos-cctv,
+   #trabajos-electrico, #trabajos-plomeria, #trabajos-residencial, etc. */
+(function(){
+  var SERV = { electrico:'Eléctrico', cctv:'CCTV / accesos', mantenimiento:'Mantenimiento',
+               redes:'Voz y datos', plomeria:'Plomería', acabados:'Acabados', residencial:'Residencial' };
+  var sec = document.getElementById('trabajos'); if(!sec) return;
+  var grid = document.getElementById('evGrid'), bar = document.getElementById('evFilters');
+  var cnt = document.getElementById('evCount'), note = document.getElementById('evNote');
+  var box = document.getElementById('evBox'), pics = document.getElementById('evPics'), txt = document.getElementById('evTxt');
+  var fotos = [], vis = [], cur = 0, filtro = 'todos';
+  var prueba = /[?&]galeria=prueba/.test(location.search);
+
+  function esc(t){ var d=document.createElement('div'); d.textContent=String(t==null?'':t); return d.innerHTML; }
+  function ruta(a){ return /^(https?:)?\/\//.test(a) || a.charAt(0)==='/' ? a : 'trabajos/' + a; }
+
+  function mostrar(){
+    sec.hidden = false;
+    document.querySelectorAll('[data-galeria-link]').forEach(function(el){ el.hidden = false; });
+    var r = sec.querySelector('.reveal'); if(r) r.classList.add('is-in','in','visible');
+  }
+
+  function filtros(){
+    var usados = {}; fotos.forEach(function(f){ usados[f.servicio] = 1; });
+    var claves = ['todos'].concat(Object.keys(SERV).filter(function(k){ return usados[k]; }));
+    bar.innerHTML = '';
+    claves.forEach(function(k){
+      var b = document.createElement('button'); b.type='button'; b.className='chip';
+      b.textContent = k==='todos' ? 'Todos' : SERV[k]; b.setAttribute('aria-pressed', String(k===filtro));
+      b.addEventListener('click', function(){ aplicar(k); });
+      bar.appendChild(b);
+    });
+  }
+
+  function aplicar(k){
+    filtro = SERV[k] || k==='todos' ? k : 'todos';
+    vis = [];
+    grid.querySelectorAll('.ev__item').forEach(function(el){
+      var ok = filtro==='todos' || el.dataset.servicio===filtro;
+      el.hidden = !ok; if(ok) vis.push(+el.dataset.i);
+    });
+    bar.querySelectorAll('.chip').forEach(function(b, i){
+      b.setAttribute('aria-pressed', String(b.textContent === (filtro==='todos'?'Todos':SERV[filtro])));
+    });
+    cnt.textContent = vis.length + (vis.length===1 ? ' registro' : ' registros');
+  }
+
+  function pintar(){
+    grid.innerHTML = '';
+    fotos.forEach(function(f, i){
+      var fig = document.createElement('figure');
+      fig.className = 'ev__item'; fig.dataset.servicio = f.servicio; fig.dataset.i = i;
+      var marco = f.vacio
+        ? '<div class="ev__ph ev__ph--vacio">[ FOTO PENDIENTE ]'
+        : '<div class="ev__ph"><img loading="lazy" decoding="async" src="'+esc(ruta(f.archivo))+'" alt="'+esc(f.titulo||'Trabajo de ENERGYA')+'">';
+      marco += '<span class="ev__id">EV.'+String(i+1).padStart(3,'0')+'</span>'
+             + (f.antes ? '<span class="ev__ab">ANTES / DESPUÉS</span>' : '') + '</div>';
+      fig.innerHTML = marco +
+        '<figcaption class="ev__cap"><b>'+esc(f.titulo||'Trabajo en campo')+'</b>'+
+        '<span>'+esc([SERV[f.servicio]||'', f.zona||'', f.fecha||''].filter(Boolean).join(' · '))+'</span>'+
+        (f.descripcion ? '<p>'+esc(f.descripcion)+'</p>' : '')+'</figcaption>';
+      if(!f.vacio) fig.addEventListener('click', function(){ abrir(i); });
+      grid.appendChild(fig);
+    });
+  }
+
+  function abrir(i){
+    cur = i; var f = fotos[i];
+    pics.className = 'evbox__pics' + (f.antes ? ' evbox__pics--ab' : '');
+    pics.innerHTML = (f.antes ? '<figure><img src="'+esc(ruta(f.antes))+'" alt="Antes"><figcaption>ANTES</figcaption></figure>' : '') +
+      '<figure><img src="'+esc(ruta(f.archivo))+'" alt="'+esc(f.titulo||'')+'">'+(f.antes?'<figcaption>DESPUÉS</figcaption>':'')+'</figure>';
+    txt.innerHTML = '<b>'+esc(f.titulo||'')+'</b> · '+esc([SERV[f.servicio]||'', f.zona||'', f.fecha||''].filter(Boolean).join(' · '))+
+      (f.descripcion ? '<br>'+esc(f.descripcion) : '');
+    box.dataset.open = 'true';
+  }
+  function cerrar(){ box.dataset.open = 'false'; }
+  function mover(d){
+    var lista = vis.filter(function(i){ return !fotos[i].vacio; }); if(!lista.length) return;
+    var p = lista.indexOf(cur); abrir(lista[(p + d + lista.length) % lista.length]);
+  }
+  document.getElementById('evClose').addEventListener('click', cerrar);
+  document.getElementById('evPrev').addEventListener('click', function(){ mover(-1); });
+  document.getElementById('evNext').addEventListener('click', function(){ mover(1); });
+  box.addEventListener('click', function(e){ if(e.target===box) cerrar(); });
+  document.addEventListener('keydown', function(e){
+    if(box.dataset.open!=='true') return;
+    if(e.key==='Escape') cerrar(); if(e.key==='ArrowRight') mover(1); if(e.key==='ArrowLeft') mover(-1);
+  });
+
+  function desdeHash(){
+    var m = location.hash.match(/^#trabajos(?:-([a-z]+))?$/);
+    if(!m || sec.hidden) return;
+    aplicar(m[1] && SERV[m[1]] ? m[1] : 'todos');
+    setTimeout(function(){ sec.scrollIntoView({behavior:'smooth', block:'start'}); }, 60);
+  }
+  window.addEventListener('hashchange', desdeHash);
+
+  function arrancar(lista){
+    fotos = (lista||[]).filter(function(f){ return f && f.archivo && SERV[f.servicio]; });
+    if(!fotos.length && prueba){
+      fotos = Object.keys(SERV).slice(0,6).map(function(k){
+        return { archivo:'-', vacio:true, servicio:k, titulo:'Ejemplo de registro', zona:'Zona', fecha:'2026-12',
+                 descripcion:'Aquí aparecerá la foto real del trabajo y su descripción.' }; });
+      note.textContent = 'Vista previa · las fotos reales se cargan desde trabajos/galeria.json';
+    }
+    if(!fotos.length) return;          // sin fotos: la sección sigue oculta
+    mostrar(); pintar(); filtros(); aplicar('todos'); desdeHash();
+  }
+  fetch('trabajos/galeria.json', {cache:'no-cache'})
+    .then(function(r){ return r.ok ? r.json() : {fotos:[]}; })
+    .then(function(j){ arrancar(j && j.fotos); })
+    .catch(function(){ arrancar([]); });
 })();
 </script>
 </body>
