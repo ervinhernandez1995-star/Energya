@@ -1,7 +1,7 @@
 /* ENERGYA Campo · service worker: la app abre sin señal; los datos viven en IndexedDB */
-const CACHE = 'energya-campo-v3';
+const CACHE = 'energya-campo-v4';
 const BASICO = ['/campo/', '/campo/index.html', '/campo/manifest.webmanifest', '/campo/icono-192.png',
-  '/campo/imagenes.js?v=3', '/campo/motor.js?v=3', '/campo/pdf.js?v=3', '/campo/app-presupuestos.js?v=3',
+  '/campo/imagenes.js?v=4', '/campo/motor.js?v=4', '/campo/pdf.js?v=4', '/campo/app-presupuestos.js?v=4',
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];

@@ -202,10 +202,10 @@ details.blk[open]>summary{margin-bottom:10px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="/campo/imagenes.js?v=3"></script>
-<script src="/campo/motor.js?v=3"></script>
-<script src="/campo/pdf.js?v=3"></script>
-<script src="/campo/app-presupuestos.js?v=3"></script>
+<script src="/campo/imagenes.js?v=4"></script>
+<script src="/campo/motor.js?v=4"></script>
+<script src="/campo/pdf.js?v=4"></script>
+<script src="/campo/app-presupuestos.js?v=4"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
    ENERGYA CAMPO · app de asociados (PWA)
@@ -313,7 +313,9 @@ async function login(usuario, pin){
       return {usuario, nombre:d.nombre, rol:d.rol, token:d.token}; }
     catch(e){ /* sin red: intenta con la última sesión guardada */ }
   }
-  const u = (await usuariosDemo()).lista.find(x=>x.usuario===usuario);
+  const lista=(await usuariosDemo()).lista;
+  const lev=(a,b)=>{ const d=[...Array(b.length+1).keys()]; for(let i=1;i<=a.length;i++){ let p=d[0]; d[0]=i; for(let j=1;j<=b.length;j++){ const t=d[j]; d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1)); p=t; } } return d[b.length]; };
+  const u = lista.find(x=>x.usuario===usuario) || (NUBE?null:lista.find(x=>lev(x.usuario,usuario.replace(/[^a-z0-9]/g,''))<=2));
   if(!u || u.pin !== await hash(pin)) return null;
   return {usuario:u.usuario, nombre:u.nombre, rol:u.rol, token:null};
 }
@@ -328,7 +330,11 @@ async function login(usuario, pin){
   async function entrar(){ const yo = await login($('#lgUser').value, pin); pin=''; [...$('#pinDots').children].forEach(d=>d.classList.remove('f'));
     if(!yo){ $('#lgMsg').textContent='Usuario o PIN incorrecto.'; navigator.vibrate&&navigator.vibrate(120); return; }
     S.yo=yo; await DB.put('kv',{id:'sesion',...yo}); arrancar(); }
-  $('#lgModo').textContent = NUBE ? 'Conectado a la nube de ENERGYA.' : 'Modo demo: los datos se guardan sólo en este teléfono. Prueba con coordinador / 1234 o tecnico1 / 1111.';
+  $('#lgModo').textContent = NUBE ? 'Conectado a la nube de ENERGYA.' : 'Modo demo: los datos se guardan sólo en este teléfono. Toca un usuario de prueba y escribe su PIN.';
+  if(!NUBE){ const box=document.createElement('div'); box.className='row wrap'; box.style.marginTop='10px';
+    [['coordinador','Coordinador · PIN 1234'],['tecnico1','Técnico · PIN 1111']].forEach(([u,t])=>{ const b=document.createElement('button'); b.type='button'; b.className='btn sm dim'; b.textContent=t;
+      b.onclick=()=>{ $('#lgUser').value=u; $('#lgMsg').textContent=''; }; box.appendChild(b); });
+    $('#lgModo').after(box); }
 })();
 
 /* ══════════ navegación ══════════ */
