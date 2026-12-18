@@ -1460,23 +1460,30 @@ button, [role="button"], summary, label[for], select, input[type="submit"],
   -webkit-mask-composite:xor; mask-composite:exclude; animation:fabRun 2.8s linear infinite; }
 @property --fa{ syntax:'<angle>'; inherits:false; initial-value:0deg; }
 @keyframes fabRun{ to{ --fa:360deg; } }
-/* arcos que chispean */
-.fab__arcs{ position:absolute; inset:-7px -8px; width:calc(100% + 16px); height:calc(100% + 14px);
-  pointer-events:none; overflow:visible; }
-.fab__arc{ stroke:var(--c-arc, #c4eef7); stroke-width:1.3; vector-effect:non-scaling-stroke; opacity:0;
-  filter:drop-shadow(0 0 4px rgba(196,238,247,.9)); }
-.bot__fab[data-zap="t"] .fab__arc--t, .bot__fab[data-zap="b"] .fab__arc--b, .bot__fab[data-zap="r"] .fab__arc--r,
-.bot__fab:hover .fab__arc{ animation:fabZap .42s steps(1,end) 1; }
-.bot__fab:hover .fab__arc{ animation-iteration-count:infinite; animation-duration:.9s; }
-@keyframes fabZap{ 0%{opacity:1} 18%{opacity:.15} 30%{opacity:.95} 46%{opacity:0} 60%{opacity:.7} 100%{opacity:0} }
-/* el texto parpadea como lámpara al recibir el arco */
-.bot__fab[data-zap] #fabLabel{ animation:fabFlick .42s steps(1,end) 1; }
+/* chispazo (reposo) y descarga (hover) */
+.bot__fab[data-zap]{ animation:fabFlash .45s steps(1,end) 1; }
+@keyframes fabFlash{ 0%{ box-shadow:0 0 22px 2px rgba(196,238,247,.55); border-color:#c4eef7; }
+  25%{ box-shadow:none; } 40%{ box-shadow:0 0 16px 1px rgba(196,238,247,.4); } 100%{ box-shadow:none; } }
+.bot__fab[data-zap] #fabLabel{ animation:fabFlick .45s steps(1,end) 1; }
 @keyframes fabFlick{ 0%{opacity:1; text-shadow:0 0 8px rgba(196,238,247,.9)} 20%{opacity:.35} 34%{opacity:1}
   50%{opacity:.6} 100%{opacity:1; text-shadow:none} }
-.fab__spark{ position:absolute; width:2px; height:2px; background:#e9fbff; pointer-events:none;
-  box-shadow:0 0 6px 1px rgba(196,238,247,.9); animation:fabSpark .55s ease-out forwards; }
-@keyframes fabSpark{ from{ transform:translate(0,0); opacity:1; }
-  to{ transform:translate(var(--sx), var(--sy)); opacity:0; } }
+/* hover: descarga eléctrica continua */
+.bot__fab:hover{ border-color:#c4eef7; animation:fabSurge .9s steps(1,end) infinite;
+  box-shadow:0 0 26px 3px rgba(196,238,247,.45), inset 0 0 14px rgba(196,238,247,.25); }
+@keyframes fabSurge{ 0%{ transform:translate(0,0); } 12%{ transform:translate(-1px,1px); }
+  24%{ transform:translate(1px,-1px); } 36%{ transform:translate(0,0); filter:brightness(1.35); }
+  48%{ filter:none; } 70%{ transform:translate(1px,0); } 82%{ transform:translate(0,0); filter:brightness(1.2); } }
+.bot__fab:hover .fab__cur{ animation-duration:.7s; padding:2px;
+  background:conic-gradient(from var(--fa,0deg), transparent 0 55%, #e9fbff 70%, rgba(196,238,247,.9) 80%, transparent 88%); }
+.bot__fab:hover .fab__bolt{ animation:boltJolt .35s steps(2,end) infinite; filter:drop-shadow(0 0 6px #c4eef7); }
+@keyframes boltJolt{ 0%{ transform:scale(1.25) rotate(-8deg); } 50%{ transform:scale(1.05) rotate(6deg); } }
+.bot__fab:hover #fabLabel{ color:var(--c-void); font-weight:800; animation:fabFlickHv 1.1s steps(1,end) infinite; }
+@keyframes fabFlickHv{ 0%,100%{opacity:1} 8%{opacity:.55} 14%{opacity:1} 52%{opacity:.75} 58%{opacity:1} }
+.fab__spark{ position:absolute; width:3px; height:3px; background:#f2fdff; pointer-events:none; z-index:2;
+  box-shadow:0 0 8px 2px rgba(196,238,247,.95); animation:fabSpark .6s ease-out forwards; }
+.fab__spark--l{ width:12px; height:1.5px; transform-origin:left center; }
+@keyframes fabSpark{ from{ transform:translate(0,0) rotate(var(--sr,0deg)); opacity:1; }
+  to{ transform:translate(var(--sx), var(--sy)) rotate(var(--sr,0deg)); opacity:0; } }
 .bot[data-open="true"] .bot__fab{ animation:none; }
 
 /* mensajes: enlaces y acciones */
@@ -1510,7 +1517,7 @@ button, [role="button"], summary, label[for], select, input[type="submit"],
 }
 html.bot-lock, html.bot-lock body{ overflow:hidden; }
 @media (prefers-reduced-motion:reduce){
-  .bot__fab, .fab__cur, .fab__arc, #fabLabel, .msg--think .volt path{ animation:none !important; }
+  .bot__fab, .bot__fab:hover, .fab__cur, .fab__bolt, #fabLabel, .msg--think .volt path{ animation:none !important; }
 }
 </style>
 </head>
@@ -2518,11 +2525,6 @@ html.bot-lock, html.bot-lock body{ overflow:hidden; }
   </div>
 
   <button class="bot__fab" type="button" id="botFab" aria-expanded="false" aria-controls="botPanel">
-    <svg class="fab__arcs" viewBox="0 0 200 48" preserveAspectRatio="none" fill="none" aria-hidden="true">
-      <polyline class="fab__arc fab__arc--t" points="0,1 18,1 24,-5 30,6 36,-3 42,1 200,1"/>
-      <polyline class="fab__arc fab__arc--b" points="0,47 150,47 156,52 162,41 168,50 174,47 200,47"/>
-      <polyline class="fab__arc fab__arc--r" points="199,0 199,14 205,19 194,25 203,31 199,36 199,48"/>
-    </svg>
     <span class="fab__cur" aria-hidden="true"></span>
     <svg class="fab__bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
       <path d="M13 2 4 14h7l-1 8 9-12h-7z"/>
@@ -3265,23 +3267,35 @@ html.bot-lock, html.bot-lock body{ overflow:hidden; }
   (function(){
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reduce || !botFab) return;
-    function chispas(){
+    function chispas(n, lejos){
       var w = botFab.offsetWidth, h = botFab.offsetHeight;
-      for(var i = 0; i < 5; i++){
-        var sp = document.createElement('i'); sp.className = 'fab__spark';
+      for(var i = 0; i < n; i++){
+        var sp = document.createElement('i');
+        sp.className = 'fab__spark' + (Math.random() < .45 ? ' fab__spark--l' : '');
         var bordeX = Math.random() < .5;
-        sp.style.left = (bordeX ? Math.random() * w : (Math.random() < .5 ? 0 : w)) + 'px';
-        sp.style.top  = (bordeX ? (Math.random() < .5 ? 0 : h) : Math.random() * h) + 'px';
-        sp.style.setProperty('--sx', ((Math.random() - .5) * 46).toFixed(0) + 'px');
-        sp.style.setProperty('--sy', ((Math.random() - .5) * 40).toFixed(0) + 'px');
+        var x = bordeX ? Math.random() * w : (Math.random() < .5 ? 0 : w);
+        var y = bordeX ? (Math.random() < .5 ? 0 : h) : Math.random() * h;
+        var dx = (x - w / 2) / (w / 2), dy = (y - h / 2) / (h / 2);      // sale hacia afuera
+        var d = (lejos || 30) * (0.6 + Math.random() * 0.8);
+        sp.style.left = x + 'px'; sp.style.top = y + 'px';
+        sp.style.setProperty('--sx', (dx * d + (Math.random() - .5) * 14).toFixed(0) + 'px');
+        sp.style.setProperty('--sy', (dy * d * 0.9 + (Math.random() - .5) * 14).toFixed(0) + 'px');
+        sp.style.setProperty('--sr', (Math.atan2(dy, dx) * 57.3).toFixed(0) + 'deg');
         botFab.appendChild(sp);
-        setTimeout(function(n){ return function(){ n.remove(); }; }(sp), 600);
+        setTimeout(function(n){ return function(){ n.remove(); }; }(sp), 650);
       }
     }
+    var rafaga = null;
+    botFab.addEventListener('mouseenter', function(){
+      chispas(14, 44);
+      clearInterval(rafaga);
+      rafaga = setInterval(function(){ chispas(3, 36); }, 140);
+    });
+    botFab.addEventListener('mouseleave', function(){ clearInterval(rafaga); rafaga = null; });
     function zap(){
       if(bot.dataset.open !== 'true' && !document.hidden){
-        botFab.dataset.zap = ['t', 'b', 'r'][Math.floor(Math.random() * 3)];
-        chispas();
+        botFab.dataset.zap = '1';
+        chispas(8, 34);
         setTimeout(function(){ delete botFab.dataset.zap; }, 460);
       }
       setTimeout(zap, 2600 + Math.random() * 4200);
