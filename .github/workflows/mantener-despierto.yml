@@ -1,0 +1,63 @@
+# v26 · MANTENER DESPIERTO EL ENJAMBRE (costo $0: repo público = minutos ilimitados)
+# Hugging Face duerme un Space gratuito tras 48 h sin visitas. El fin de semana la
+# PC se suspende (sáb 19:05 → lun 8:40 ≈ 61 h) y nadie tocaba el Mando, así que el
+# lunes la página no podía registrar solicitudes hasta que alguien lo despertara.
+# Este flujo visita cada Space cada 30 min y revisa que la página responda.
+# Si algo falla 3 veces seguidas, la ejecución sale en rojo y GitHub te manda correo.
+name: Mantener despierto el enjambre
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  latido:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Visitar Spaces y página
+        run: |
+          fallos=0
+          revisar () {
+            nombre="$1"; url="$2"
+            for i in 1 2 3; do
+              code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 -L "$url" || echo 000)
+              if [ "$code" -ge 200 ] && [ "$code" -lt 500 ]; then
+                echo "✅ $nombre → $code"; return 0
+              fi
+              echo "… $nombre → $code (intento $i, esperando a que despierte)"; sleep 40
+            done
+            echo "::error::$nombre no respondió ($url)"; fallos=$((fallos+1))
+          }
+          revisar "Página web"   "https://energya.vercel.app/"
+          revisar "Mando"        "https://barolt666-mando-central-agentes-2.hf.space/api/health"
+          revisar "SDR"          "https://blueface35-agente-sdk.hf.space/"
+          revisar "Closer"       "https://kelin45-agente-closer.hf.space/"
+          revisar "Orquestador"  "https://kiracromo35-agente-orquestador.hf.space/"
+          revisar "Scout"        "https://peterocville35-agente-scout.hf.space/"
+          revisar "Gatekeeper"   "https://viarl199020-agente-gatekeep.hf.space/health"
+          exit $fallos
+
+      # GitHub apaga los flujos programados de un repo sin actividad en 60 días.
+      # Una vez al mes se deja una marca para que eso nunca pase.
+      - uses: actions/checkout@v4
+        if: github.event_name == 'schedule'
+      - name: Marca mensual de actividad
+        if: github.event_name == 'schedule'
+        run: |
+          ultimo=$(git log -1 --format=%ct)
+          ahora=$(date +%s)
+          if [ $(( (ahora - ultimo) / 86400 )) -ge 40 ]; then
+            date -u +%FT%TZ > .github/latido.txt
+            git config user.name "energya-latido"
+            git config user.email "actions@users.noreply.github.com"
+            git add .github/latido.txt
+            git commit -m "latido mensual (mantiene activo el flujo programado) [skip ci]"
+            git push
+          else
+            echo "Hubo actividad hace menos de 40 días, no hace falta marca."
+          fi

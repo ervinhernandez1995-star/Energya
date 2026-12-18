@@ -2849,6 +2849,60 @@ html.bot-lock, html.bot-lock body{ overflow:hidden; }
      Cambia esta URL si tu Space cambia de nombre o dueño. */
   var DASHBOARD_URL = 'https://barolt666-mando-central-agentes-2.hf.space';
 
+  /* v26 · ENVÍO A PRUEBA DE "SERVIDOR DORMIDO" ───────────────────────────
+     Hugging Face puede tardar unos segundos en responder si el Space se está
+     reiniciando. Se reintenta con esperas crecientes antes de rendirse; los
+     errores del propio servidor (400, 409) se devuelven tal cual. */
+  function enviarConReintento(ruta, cuerpo, avisar){
+    var esperas = [0, 4000, 10000, 20000];
+    function intento(i){
+      return new Promise(function(ok){ setTimeout(ok, esperas[i]); }).then(function(){
+        return fetch(DASHBOARD_URL + ruta, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo)
+        });
+      }).then(function(res){
+        if((res.status >= 500 || res.status === 429) && i < esperas.length - 1){ avisar && avisar(i + 1); return intento(i + 1); }
+        return res;
+      }, function(err){
+        if(i < esperas.length - 1){ avisar && avisar(i + 1); return intento(i + 1); }
+        throw err;
+      });
+    }
+    return intento(0);
+  }
+  function guardarPendiente(ruta, cuerpo){
+    try{ var L = JSON.parse(localStorage.getItem('energya_pend') || '[]');
+         L.push({ ruta: ruta === '/api/v1/calendar/book' ? '/api/appointments' : ruta, cuerpo: cuerpo, ts: Date.now() });
+         localStorage.setItem('energya_pend', JSON.stringify(L.slice(-5))); }catch(_){}
+  }
+  function ofrecerWhatsApp(c){
+    var txt = 'Hola ENERGYA, quiero agendar una visita.%0A' +
+      encodeURIComponent('Nombre: ' + (c.attendee_name || '') + '\nTeléfono: ' + (c.phone || '') +
+      '\nServicio: ' + (c.servicio || '') + ' (' + (c.unidades || '') + ' ' + (c.unidad_label || '') + ')' +
+      '\nZona: ' + (c.zona || '') + '\nDetalle: ' + (c.detalle || ''));
+    var a = document.getElementById('q-wa-respaldo');
+    if(!a){
+      a = document.createElement('a'); a.id = 'q-wa-respaldo'; a.target = '_blank'; a.rel = 'noopener';
+      a.className = 'btn'; a.style.cssText = 'display:inline-flex;margin-top:12px;background:#25d366;color:#04140a;border-color:#25d366;font-weight:700';
+      a.textContent = 'Enviar mi solicitud por WhatsApp';
+      var b = document.getElementById('quoteSubmit'); (b && b.parentNode ? b.parentNode : document.body).appendChild(a);
+    }
+    a.href = 'https://wa.me/525571977484?text=' + txt;
+  }
+  /* Reenvía solicitudes guardadas cuando el visitante vuelve a la página. */
+  setTimeout(function(){
+    try{
+      var L = JSON.parse(localStorage.getItem('energya_pend') || '[]'); if(!L.length) return;
+      var resto = [];
+      L.reduce(function(p, it){
+        return p.then(function(){
+          return fetch(DASHBOARD_URL + it.ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(it.cuerpo) })
+            .then(function(r){ if(r.status >= 500) resto.push(it); }, function(){ resto.push(it); });
+        });
+      }, Promise.resolve()).then(function(){ localStorage.setItem('energya_pend', JSON.stringify(resto)); });
+    }catch(_){}
+  }, 3000);
+
   /* ══════════════════════════════════════════════════════════════════
      v12.0 · AGENDA EN VIVO CONTRA EL MANDO CENTRAL
      ══════════════════════════════════════════════════════════════════
@@ -3047,10 +3101,10 @@ html.bot-lock, html.bot-lock body{ overflow:hidden; }
     };
     if(slot) cuerpo.starts_at = slot;
 
-    fetch(DASHBOARD_URL + ruta, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(cuerpo)
+    try{ window.energyaPulso && window.energyaPulso('formulario', cfg.name + ' · ' + zonaTxt); }catch(_){}
+    enviarConReintento(ruta, cuerpo, function(n){
+      btn.textContent = 'Conectando… (' + n + ')';
+      pushLog('[' + stamp() + '] El servidor está despertando, reintento ' + n + '…');
     })
     .then(function(res){
       return res.json().catch(function(){ return {}; }).then(function(j){
@@ -3092,10 +3146,15 @@ html.bot-lock, html.bot-lock body{ overflow:hidden; }
       schedCargar();
     })
     .catch(function(err){
+      /* v26 · NINGÚN CLIENTE SE PIERDE: si el Mando no contesta, la solicitud se
+         guarda en este navegador (se reenvía sola en la próxima visita) y se
+         ofrece mandarla por WhatsApp con todo escrito. */
+      guardarPendiente(ruta, cuerpo);
       btn.textContent = 'Reintentar envío';
-      outState.textContent = '● ERROR';
-      pushLog('[' + stamp() + '] No se pudo registrar: ' + err.message + '.');
-      pushLog('[' + stamp() + '] Verifica tu conexión e inténtalo de nuevo.');
+      outState.textContent = '● SIN CONEXIÓN';
+      pushLog('[' + stamp() + '] No se pudo registrar en línea (' + err.message + ').');
+      pushLog('[' + stamp() + '] Tu solicitud quedó guardada y se enviará sola. Para atención inmediata usa el botón de WhatsApp.');
+      ofrecerWhatsApp(cuerpo);
     })
     .finally(function(){
       setTimeout(function(){
@@ -3274,6 +3333,7 @@ html.bot-lock, html.bot-lock body{ overflow:hidden; }
     text = (text || '').trim();
     if(!text) return;
     bubble(text, 'me');
+    try{ window.energyaPulso && window.energyaPulso('chat', text); }catch(_){}
 
     var think = document.createElement('div');
     think.className = 'msg msg--bot msg--think';
@@ -3860,5 +3920,7 @@ html.bot-lock, html.bot-lock body{ overflow:hidden; }
     .catch(function(){ arrancar([]); });
 })();
 </script>
+<script src="/pulso.js" defer></script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
