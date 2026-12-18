@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050505">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ENERGYA Campo</title>
+<link rel="manifest" href="/campo/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/campo/icono-192.png">
+<link rel="apple-touch-icon" href="/campo/icono-192.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--void:#000;--bg:#050505;--bg2:#0c0d0e;--bg3:#141617;--line:#23272a;--line2:#33393c;--fg:#fff;--gray:#b9c3c7;--dim:#7c878b;--arc:#c4eef7;
+  --ok:#7ee2a8;--warn:#ffd479;--bad:#ff8f8f;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:14px;line-height:1.55;
+  background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.05) 1px,transparent 0);background-size:14px 14px;overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--fg)}
+.hide{display:none!important}
+/* ── marco ── */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safe-t)) 14px 10px;
+  background:rgba(5,5,5,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top svg{width:26px;height:26px;flex:none}
+.top b{letter-spacing:4px;font-size:13px}
+.top small{display:block;font-size:10px;letter-spacing:1.5px;color:var(--dim)}
+.top .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--line2);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--gray)}
+.dot{width:7px;height:7px;background:var(--dim);display:inline-block}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.dot.blink{animation:bl 1.4s steps(1,end) infinite}@keyframes bl{50%{opacity:.2}}
+main{padding:14px 14px calc(86px + var(--safe-b));max-width:760px;margin:0 auto}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);
+  background:rgba(5,5,5,.96);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+nav.tabs button{background:none;border:0;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);cursor:pointer}
+nav.tabs button svg{width:20px;height:20px}
+nav.tabs button[aria-current="true"]{color:var(--fg)}
+nav.tabs button[aria-current="true"] svg{color:var(--arc);filter:drop-shadow(0 0 4px rgba(196,238,247,.6))}
+nav.tabs .badge{position:absolute;margin:-4px 0 0 18px;background:var(--arc);color:#000;font-size:9px;padding:0 4px}
+/* ── primitivas ── */
+h1{font-size:18px;letter-spacing:2px;text-transform:uppercase;margin:4px 0 12px}
+h2{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gray);margin:18px 0 8px}
+.tag{display:inline-block;padding:3px 8px;border:1px solid var(--line2);font-size:10px;letter-spacing:1.5px;color:var(--gray);text-transform:uppercase}
+.tag::before{content:"[ "}.tag::after{content:" ]"}
+.card{background:var(--bg2);border:1px solid var(--line);padding:12px;margin-bottom:10px;position:relative}
+.card.click{cursor:pointer}.card.click:active{background:var(--bg3)}
+.row{display:flex;gap:8px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.muted{color:var(--dim);font-size:12px}
+.k{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim)}
+.big{font-size:22px;font-weight:800;letter-spacing:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid var(--fg);
+  background:transparent;font-weight:700;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;cursor:pointer}
+.btn:active{background:var(--fg);color:#000}
+.btn.solid{background:var(--fg);color:#000}
+.btn.dim{border-color:var(--line2);color:var(--gray)}
+.btn.ok{border-color:var(--ok);color:var(--ok)}
+.btn.bad{border-color:var(--bad);color:var(--bad)}
+.btn.full{width:100%}
+.btn.sm{min-height:34px;padding:6px 10px;font-size:10.5px}
+label.f{display:block;margin-bottom:10px}
+label.f span{display:block;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+input.i,select.i,textarea.i{width:100%;min-height:44px;padding:10px;background:var(--void);border:1px solid var(--line2);font-size:16px}
+textarea.i{min-height:80px;resize:vertical}
+input.i:focus,select.i:focus,textarea.i:focus{outline:none;border-color:var(--arc)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.chk input{width:22px;height:22px;accent-color:#c4eef7;flex:none;margin-top:1px}
+.toast{position:fixed;left:50%;bottom:calc(92px + var(--safe-b));transform:translateX(-50%);z-index:60;background:var(--fg);color:#000;
+  padding:10px 14px;font-weight:700;font-size:12px;letter-spacing:1px;max-width:90vw;box-shadow:0 0 22px rgba(196,238,247,.4)}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--bg);border-top:1px solid var(--line2);width:100%;max-width:760px;max-height:88dvh;overflow:auto;padding:16px 14px calc(16px + var(--safe-b))}
+.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;border:1px solid var(--line2)}
+.item{display:grid;grid-template-columns:1fr auto;gap:6px;padding:9px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:34px;height:34px;border:1px solid var(--line2);background:var(--void);font-weight:800;cursor:pointer}
+.qty input{width:52px;height:34px;text-align:center;background:var(--void);border:1px solid var(--line2);font-size:15px}
+.tot{border-top:2px solid var(--fg);margin-top:10px;padding-top:10px}
+.tot .r{display:flex;justify-content:space-between;padding:3px 0}
+#mapa,#mapaLev{height:62dvh;border:1px solid var(--line2);background:#111}
+#mapaLev{height:200px}
+.leaflet-container{background:#111}
+.estado{font-size:10px;letter-spacing:1px;padding:2px 6px;border:1px solid currentColor;text-transform:uppercase}
+.e-borrador{color:var(--dim)}.e-enviado{color:var(--arc)}.e-aceptado{color:var(--ok)}.e-rechazado{color:var(--bad)}
+.e-pendiente{color:var(--warn)}.e-en_camino{color:var(--arc)}.e-en_sitio{color:var(--ok)}.e-terminada{color:var(--dim)}
+canvas.firma{width:100%;height:160px;background:#fff;touch-action:none;border:1px solid var(--line2)}
+/* login */
+.login{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:28px 22px;max-width:420px;margin:0 auto}
+.login .logo{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.login .logo svg{width:62px;height:62px}
+.login .logo b{font-size:26px;letter-spacing:7px;display:block}
+.login .logo small{letter-spacing:3px;color:var(--arc);font-size:11px}
+.pin{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.pin i{width:16px;height:16px;border:1px solid var(--line2);display:block}
+.pin i.f{background:var(--arc);border-color:var(--arc);box-shadow:0 0 8px var(--arc)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{height:56px;border:1px solid var(--line2);background:var(--bg2);font-size:20px;font-weight:700;cursor:pointer}
+.pad button:active{background:var(--fg);color:#000}
+.volt{height:2px;background:linear-gradient(90deg,transparent,var(--arc),transparent);background-size:40% 100%;background-repeat:no-repeat;
+  animation:vr 1.6s linear infinite}@keyframes vr{from{background-position:-40% 0}to{background-position:140% 0}}
+@media print{.top,nav.tabs,.noprint{display:none!important}body{background:#fff;color:#000}main{padding:0}.card{border-color:#ccc;background:#fff}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ LOGIN ═══════════════ -->
+<section id="vLogin" class="login">
+  <div class="logo">
+    <svg viewBox="0 0 64 64" fill="none"><path d="M32 5 L61 58 L3 58 Z" stroke="#fff" stroke-width="2"/><circle cx="32" cy="30" r="14" stroke="#fff" stroke-width="1.6"/><circle cx="32" cy="30" r="10.6" stroke="#fff" stroke-width="1" opacity=".45"/><g stroke="#fff" stroke-width="1.8"><path d="M28.2 19.5v4.4M35.8 19.5v4.4"/><path d="M25.8 24.2h12.4v5.6a6.2 6.2 0 0 1-12.4 0z"/></g><path d="M33.4 25.4 L29.4 30.8 h2.9 l-1.2 4.1 L35 29.6 h-3z" fill="#c4eef7"/></svg>
+    <div><b>ENERGYA</b><small>CAMPO · ASOCIADOS</small></div>
+  </div>
+  <div class="volt"></div>
+  <label class="f" style="margin-top:18px"><span>Usuario</span><input class="i" id="lgUser" autocomplete="username" autocapitalize="none" placeholder="ej. tecnico1"></label>
+  <span class="k">PIN de 4 dígitos</span>
+  <div class="pin" id="pinDots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad"></div>
+  <p class="muted" id="lgMsg" style="margin-top:12px;min-height:20px"></p>
+  <p class="muted" style="margin-top:6px" id="lgModo"></p>
+</section>
+
+<!-- ═══════════════ APP ═══════════════ -->
+<div id="vApp" class="hide">
+  <header class="top">
+    <svg viewBox="0 0 64 64" fill="none"><path d="M32 5 L61 58 L3 58 Z" stroke="#fff" stroke-width="2.4"/><path d="M33.4 25.4 L29.4 30.8 h2.9 l-1.2 4.1 L35 29.6 h-3z" fill="#c4eef7"/></svg>
+    <div><b>ENERGYA</b><small id="topUser">—</small></div>
+    <span class="sp"></span>
+    <span class="pill" id="pillRed"><i class="dot" id="dotRed"></i><span id="txtRed">LOCAL</span></span>
+  </header>
+  <main id="main"></main>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+
+<div id="toast" class="toast hide"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   ENERGYA CAMPO · app de asociados (PWA)
+   ─────────────────────────────────────────────────────────────────────────
+   · Funciona SIN señal: todo se guarda en el teléfono (IndexedDB) y se
+     sincroniza con el Mando cuando hay red y la nube está activada.
+   · MODO DEMO (hasta que se active la integración): los datos viven sólo en
+     este teléfono. Usuarios de prueba: coordinador/1234 · tecnico1/1111.
+   · La ubicación se comparte SÓLO con la jornada iniciada y con el permiso
+     del asociado; al terminar la jornada se deja de enviar.
+   ══════════════════════════════════════════════════════════════════════════ */
+const API_BASE = 'https://barolt666-mando-central-agentes-2.hf.space';
+const NUBE = localStorage.getItem('campo_nube') === '1';      // se activa al integrar
+const IVA = 0.16;
+
+/* ── catálogo precargado (precio sugerido MXN sin IVA; el coordinador lo edita) ── */
+const CATALOGO_BASE = [
+ // eléctrico
+ {id:'el-contacto', cat:'Eléctrico', n:'Salida de contacto (incluye caja, cable y placa)', u:'salida', mo:650, mat:280},
+ {id:'el-apagador', cat:'Eléctrico', n:'Salida de apagador sencillo', u:'salida', mo:550, mat:180},
+ {id:'el-escalera', cat:'Eléctrico', n:'Apagador de escalera (3 vías, par)', u:'par', mo:950, mat:420},
+ {id:'el-luminaria',cat:'Eléctrico', n:'Salida de iluminación con luminaria LED', u:'salida', mo:600, mat:450},
+ {id:'el-especial', cat:'Eléctrico', n:'Circuito dedicado 220 V (aire, horno, bomba)', u:'circuito', mo:1400, mat:900},
+ {id:'el-cc',       cat:'Eléctrico', n:'Centro de carga 8 circuitos instalado', u:'pieza', mo:1800, mat:1600},
+ {id:'el-pastilla', cat:'Eléctrico', n:'Interruptor termomagnético (cambio)', u:'pieza', mo:250, mat:220},
+ {id:'el-tierra',   cat:'Eléctrico', n:'Sistema de tierra física (varilla, cable, registro, medición)', u:'sistema', mo:2200, mat:1800},
+ {id:'el-gfci',     cat:'Eléctrico', n:'Contacto con protección GFCI', u:'pieza', mo:350, mat:480},
+ {id:'el-cable',    cat:'Eléctrico', n:'Cableado THW cal. 12 por metro (canalizado)', u:'m', mo:28, mat:32},
+ {id:'el-uvie',     cat:'Eléctrico', n:'Acompañamiento de verificación UVIE', u:'trámite', mo:6500, mat:0},
+ // cámaras
+ {id:'cc-ip4',      cat:'Cámaras',   n:'Cámara IP 4 MP instalada (PoE)', u:'cámara', mo:950, mat:1500},
+ {id:'cc-an2',      cat:'Cámaras',   n:'Cámara analógica 2 MP instalada', u:'cámara', mo:750, mat:650},
+ {id:'cc-nvr8',     cat:'Cámaras',   n:'NVR 8 canales configurado (app en celular)', u:'pieza', mo:900, mat:2800},
+ {id:'cc-disco',    cat:'Cámaras',   n:'Disco duro videovigilancia 2 TB', u:'pieza', mo:0, mat:1700},
+ {id:'cc-utp',      cat:'Cámaras',   n:'Cable UTP Cat 6 por metro', u:'m', mo:18, mat:22},
+ {id:'cc-acceso',   cat:'Cámaras',   n:'Control de acceso biométrico con chapa', u:'puerta', mo:1500, mat:4200},
+ // redes
+ {id:'rd-nodo',     cat:'Redes',     n:'Nodo de red Cat 6 certificado', u:'nodo', mo:650, mat:350},
+ {id:'rd-ap',       cat:'Redes',     n:'Punto de acceso WiFi instalado', u:'pieza', mo:700, mat:1800},
+ {id:'rd-rack',     cat:'Redes',     n:'Rack de pared con organizador y patch panel', u:'pieza', mo:1200, mat:2600},
+ // plomería
+ {id:'pl-salida',   cat:'Plomería',  n:'Salida hidráulica (agua fría o caliente)', u:'salida', mo:1100, mat:450},
+ {id:'pl-fuga',     cat:'Plomería',  n:'Detección y reparación de fuga (prueba de presión)', u:'servicio', mo:1500, mat:350},
+ {id:'pl-presu',    cat:'Plomería',  n:'Presurizador instalado', u:'pieza', mo:1200, mat:3800},
+ {id:'pl-bomba',    cat:'Plomería',  n:'Bomba de cisterna 1/2 HP instalada con flotador', u:'pieza', mo:1300, mat:2600},
+ {id:'pl-wc',       cat:'Plomería',  n:'Instalación de WC o lavabo', u:'mueble', mo:900, mat:150},
+ // acabados
+ {id:'ac-muro',     cat:'Acabados',  n:'Muro de tablaroca (una cara) por m²', u:'m²', mo:280, mat:220},
+ {id:'ac-plafon',   cat:'Acabados',  n:'Plafón de tablaroca por m²', u:'m²', mo:320, mat:240},
+ {id:'ac-pintura',  cat:'Acabados',  n:'Pintura vinílica 2 manos por m²', u:'m²', mo:60, mat:40},
+ // servicios
+ {id:'sv-revision', cat:'Servicios', n:'Revisión / diagnóstico técnico', u:'visita', mo:0, mat:0},
+ {id:'sv-urgencia', cat:'Servicios', n:'Cargo por atención de urgencia', u:'servicio', mo:900, mat:0},
+ {id:'sv-traslado', cat:'Servicios', n:'Traslado zona conurbada / foránea', u:'viaje', mo:600, mat:0},
+ {id:'sv-mant',     cat:'Servicios', n:'Mantenimiento preventivo (por hora técnico)', u:'hora', mo:450, mat:0},
+];
+
+const CHECKLISTS = {
+ 'Eléctrico':['Tipo de suministro (mono/bi/trifásico)','Estado del centro de carga y pastillas','¿Hay tierra física?','Puntos calientes, olor a quemado o falsos contactos','Calibre de cables visible','Fotos del tablero, medidor y área de trabajo'],
+ 'Cámaras':['Puntos a vigilar (accesos, cajas, estacionamiento)','¿Hay internet y dónde está el módem?','Distancia aproximada de cada cámara al grabador','Ubicación propuesta del grabador','Iluminación nocturna de la zona','Fotos de cada punto propuesto'],
+ 'Plomería':['Fuente de agua (red, cisterna, tinaco)','Presión actual (baja / normal)','Ubicación de llaves de paso','Humedad o manchas visibles','Estado de bomba / presurizador','Fotos de la zona afectada'],
+ 'Redes':['Número de nodos necesarios','Ubicación del rack / módem','Recorrido de canalización','Equipos que se conectan','Fotos del área'],
+ 'Acabados':['Medidas (m²) de muros o plafones','Humedad detrás de la superficie','Tipo de acabado solicitado','Fotos del área'],
+};
+
+/* ══════════ almacenamiento local (IndexedDB) ══════════ */
+const DB = {
+  _db:null,
+  async abrir(){ if(this._db) return this._db; return this._db = await new Promise((ok,err)=>{
+    const r = indexedDB.open('energya_campo', 1);
+    r.onupgradeneeded = () => { const d=r.result; ['kv','levantamientos','presupuestos','mensajes','asignaciones','ubicaciones','cola']
+      .forEach(s => d.objectStoreNames.contains(s) || d.createObjectStore(s,{keyPath:'id'})); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => err(r.error); }); },
+  async tx(s,m='readonly'){ return (await this.abrir()).transaction(s,m).objectStore(s); },
+  async todos(s){ const st=await this.tx(s); return await new Promise(ok=>{const r=st.getAll(); r.onsuccess=()=>ok(r.result||[]);}); },
+  async get(s,id){ const st=await this.tx(s); return await new Promise(ok=>{const r=st.get(id); r.onsuccess=()=>ok(r.result);}); },
+  async put(s,o){ const st=await this.tx(s,'readwrite'); return await new Promise(ok=>{const r=st.put(o); r.onsuccess=()=>ok(o);}); },
+  async del(s,id){ const st=await this.tx(s,'readwrite'); return await new Promise(ok=>{const r=st.delete(id); r.onsuccess=()=>ok();}); },
+};
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const $ = (s,e=document) => e.querySelector(s);
+const esc = t => String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '$' + (Math.round(n||0)).toLocaleString('es-MX');
+const hoy = () => new Date().toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});
+function toast(t){ const e=$('#toast'); e.textContent=t; e.classList.remove('hide'); clearTimeout(toast._t); toast._t=setTimeout(()=>e.classList.add('hide'),2600); }
+async function hash(t){ return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('energya:'+t)))].map(b=>b.toString(16).padStart(2,'0')).join(''); }
+
+/* ══════════ sesión y usuarios ══════════ */
+const S = { yo:null, vista:'inicio', jornada:null, watch:null, mapa:null };
+async function usuariosDemo(){
+  let u = await DB.get('kv','usuarios');
+  if(!u){ u={id:'usuarios', lista:[
+      {usuario:'coordinador', nombre:'Coordinación ENERGYA', rol:'coordinador', pin: await hash('1234')},
+      {usuario:'tecnico1', nombre:'Técnico de prueba', rol:'tecnico', pin: await hash('1111')} ]};
+    await DB.put('kv',u); }
+  return u;
+}
+async function catalogo(){ const c = await DB.get('kv','catalogo'); return c ? c.items : CATALOGO_BASE; }
+
+async function login(usuario, pin){
+  usuario = (usuario||'').trim().toLowerCase();
+  if(NUBE){
+    try{ const r = await fetch(API_BASE+'/api/campo/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario,pin})});
+      const d = await r.json(); if(!d.ok) throw new Error(d.error||'credenciales');
+      return {usuario, nombre:d.nombre, rol:d.rol, token:d.token}; }
+    catch(e){ /* sin red: intenta con la última sesión guardada */ }
+  }
+  const u = (await usuariosDemo()).lista.find(x=>x.usuario===usuario);
+  if(!u || u.pin !== await hash(pin)) return null;
+  return {usuario:u.usuario, nombre:u.nombre, rol:u.rol, token:null};
+}
+
+/* ── pad de PIN ── */
+(function(){
+  let pin=''; const pad=$('#pad');
+  ['1','2','3','4','5','6','7','8','9','⌫','0','OK'].forEach(k=>{ const b=document.createElement('button'); b.textContent=k; b.type='button';
+    b.onclick=async()=>{ if(k==='⌫') pin=pin.slice(0,-1); else if(k==='OK') return entrar(); else if(pin.length<4) pin+=k;
+      [...$('#pinDots').children].forEach((d,i)=>d.classList.toggle('f',i<pin.length)); if(pin.length===4) entrar(); };
+    pad.appendChild(b); });
+  async function entrar(){ const yo = await login($('#lgUser').value, pin); pin=''; [...$('#pinDots').children].forEach(d=>d.classList.remove('f'));
+    if(!yo){ $('#lgMsg').textContent='Usuario o PIN incorrecto.'; navigator.vibrate&&navigator.vibrate(120); return; }
+    S.yo=yo; await DB.put('kv',{id:'sesion',...yo}); arrancar(); }
+  $('#lgModo').textContent = NUBE ? 'Conectado a la nube de ENERGYA.' : 'Modo demo: los datos se guardan sólo en este teléfono. Prueba con coordinador / 1234 o tecnico1 / 1111.';
+})();
+
+/* ══════════ navegación ══════════ */
+const ICON = {
+ inicio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11 12 3l9 8"/><path d="M5 9.5V21h14V9.5"/></svg>',
+ levantar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3" width="14" height="18"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+ presupuestos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+ mapa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+ mensajes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></svg>',
+};
+function tabs(){
+  const t=$('#tabs'); t.innerHTML='';
+  [['inicio','Inicio'],['levantar','Levantar'],['presupuestos','Presupuestos'],['mapa','Mapa'],['mensajes','Avisos']].forEach(([k,n])=>{
+    const b=document.createElement('button'); b.innerHTML=ICON[k]+n; b.setAttribute('aria-current',String(S.vista===k));
+    b.onclick=()=>ir(k); t.appendChild(b); });
+}
+async function ir(v, arg){ S.vista=v; tabs(); window.scrollTo(0,0); const m=$('#main'); m.innerHTML='';
+  if(S.mapa){ S.mapa.remove(); S.mapa=null; }
+  await VISTAS[v](m, arg); }
+
+/* ══════════ red / sincronización ══════════ */
+async function encolar(tipo, dato){ await DB.put('cola',{id:uid('q'), tipo, dato, ts:Date.now()}); sincronizar(); }
+async function sincronizar(){
+  const online = navigator.onLine;
+  $('#dotRed').className = 'dot' + (online && NUBE ? ' on' : '');
+  $('#txtRed').textContent = !NUBE ? 'DEMO' : online ? 'EN LÍNEA' : 'SIN SEÑAL';
+  if(!NUBE || !online || !S.yo || !S.yo.token) return;
+  const cola = (await DB.todos('cola')).sort((a,b)=>a.ts-b.ts);
+  for(const q of cola){
+    try{ const r = await fetch(API_BASE+'/api/campo/sync',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.yo.token},
+           body:JSON.stringify({tipo:q.tipo,dato:q.dato})});
+      if(r.ok) await DB.del('cola',q.id); else break; } catch(e){ break; } }
+  try{ const r = await fetch(API_BASE+'/api/campo/bandeja',{headers:{'Authorization':'Bearer '+S.yo.token}}); const d=await r.json();
+    for(const m of (d.mensajes||[])) await DB.put('mensajes',m);
+    for(const a of (d.asignaciones||[])) await DB.put('asignaciones',a); } catch(e){}
+}
+addEventListener('online',sincronizar); addEventListener('offline',sincronizar);
+setInterval(sincronizar, 60000);
+
+/* ══════════ jornada + ubicación (sólo con permiso y jornada activa) ══════════ */
+async function iniciarJornada(){
+  if(!('geolocation' in navigator)){ toast('Este teléfono no permite ubicación'); return; }
+  if(!confirm('Al iniciar tu jornada, ENERGYA verá tu ubicación SÓLO mientras la jornada esté activa, para asignarte visitas cercanas. ¿Aceptas?')) return;
+  S.jornada = {id:uid('j'), inicio:Date.now()}; await DB.put('kv',{id:'jornada',...S.jornada});
+  S.watch = navigator.geolocation.watchPosition(async p=>{
+    const u = {id:uid('u'), usuario:S.yo.usuario, nombre:S.yo.nombre, lat:p.coords.latitude, lng:p.coords.longitude, prec:Math.round(p.coords.accuracy), ts:Date.now()};
+    await DB.put('ubicaciones', u); S.ultima=u;
+    if(!S._ultEnvio || Date.now()-S._ultEnvio > 120000){ S._ultEnvio=Date.now(); encolar('ubicacion',u); }
+  }, e=>toast('No pude leer la ubicación: '+e.message), {enableHighAccuracy:true, maximumAge:30000, timeout:20000});
+  toast('Jornada iniciada · ubicación activa'); ir('inicio');
+}
+async function terminarJornada(){
+  if(S.watch!=null) navigator.geolocation.clearWatch(S.watch); S.watch=null;
+  encolar('jornada_fin',{usuario:S.yo.usuario, inicio:S.jornada&&S.jornada.inicio, fin:Date.now()});
+  S.jornada=null; await DB.del('kv','jornada'); toast('Jornada terminada · ubicación apagada'); ir('inicio');
+}
+function aquí(){ return new Promise(ok=>{ if(!navigator.geolocation) return ok(null);
+  navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude,prec:Math.round(p.coords.accuracy)}),()=>ok(null),{enableHighAccuracy:true,timeout:15000}); }); }
+async function direccionDe(lat,lng){
+  try{ const r=await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=jsonv2&zoom=18&addressdetails=1&accept-language=es`);
+    const a=(await r.json()).address||{};
+    return [ [a.road,a.house_number].filter(Boolean).join(' '), a.neighbourhood||a.suburb||'', a.city_district||a.town||a.city||a.municipality||'', a.postcode?('C.P. '+a.postcode):'' ].filter(Boolean).join(', ');
+  }catch(e){ return ''; } }
+
+/* ══════════ VISTAS ══════════ */
+const VISTAS = {};
+
+VISTAS.inicio = async m => {
+  const levs=await DB.todos('levantamientos'), pres=await DB.todos('presupuestos'), asig=(await DB.todos('asignaciones')).filter(a=>a.estado!=='terminada');
+  const mes = new Date(); mes.setDate(1); mes.setHours(0,0,0,0);
+  const vendido = pres.filter(p=>p.estado==='aceptado' && p.ts>=+mes).reduce((s,p)=>s+p.total,0);
+  m.innerHTML = `
+  <span class="tag">${S.yo.rol==='coordinador'?'Coordinación':'Asociado de campo'}</span>
+  <h1>Hola, ${esc(S.yo.nombre.split(' ')[0])}</h1>
+  <div class="card">
+    <div class="row"><div class="grow"><div class="k">Jornada</div>
+      <div class="big">${S.jornada?'<i class="dot on blink"></i> Activa':'Fuera de turno'}</div>
+      <div class="muted">${S.jornada?'Desde '+new Date(S.jornada.inicio).toLocaleTimeString('es-MX',{timeStyle:'short'})+' · ubicación compartida':'Tu ubicación no se comparte'}</div></div>
+      ${S.jornada?'<button class="btn bad" id="bJor">Terminar</button>':'<button class="btn solid" id="bJor">Iniciar</button>'}</div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="k">Levantamientos</div><div class="big">${levs.length}</div></div>
+    <div class="card"><div class="k">Presupuestos</div><div class="big">${pres.length}</div></div>
+    <div class="card"><div class="k">Visitas por atender</div><div class="big">${asig.length}</div></div>
+    <div class="card"><div class="k">Aceptado este mes</div><div class="big" style="font-size:18px">${money(vendido)}</div></div>
+  </div>
+  <h2>Visitas asignadas</h2>
+  <div id="lAsig">${asig.length?'':'<p class="muted">Sin visitas asignadas. Las citas que cierre Daniela aparecerán aquí con dirección y mapa.</p>'}</div>
+  <div class="row wrap" style="margin-top:14px">
+    <button class="btn" id="bNuevoLev">+ Levantamiento</button>
+    <button class="btn" id="bNuevoPre">+ Presupuesto</button>
+    ${S.yo.rol==='coordinador'?'<button class="btn dim" id="bCat">Catálogo de precios</button><button class="btn dim" id="bEquipo">Equipo</button>':''}
+  </div>
+  <p class="muted" style="margin-top:22px">${NUBE?'':'Modo demo · los datos viven sólo en este teléfono hasta activar la nube.'}</p>
+  <button class="btn dim sm" id="bSalir" style="margin-top:10px">Cerrar sesión</button>`;
+  $('#bJor').onclick = S.jornada ? terminarJornada : iniciarJornada;
+  $('#bNuevoLev').onclick = ()=>ir('levantar');
+  $('#bNuevoPre').onclick = ()=>editarPresupuesto();
+  $('#bSalir').onclick = async()=>{ await DB.del('kv','sesion'); location.reload(); };
+  if($('#bCat')) $('#bCat').onclick = editarCatalogo;
+  if($('#bEquipo')) $('#bEquipo').onclick = editarEquipo;
+  const l=$('#lAsig');
+  asig.sort((a,b)=>(a.cuando||'').localeCompare(b.cuando||'')).forEach(a=>{ const c=document.createElement('div'); c.className='card click';
+    c.innerHTML=`<div class="row"><div class="grow"><b>${esc(a.cliente||'Cliente')}</b><div class="muted">${esc(a.cuando||'')} · ${esc(a.direccion||'')}</div><div class="muted">${esc(a.motivo||'')}</div></div><span class="estado e-${a.estado}">${esc(a.estado.replace('_',' '))}</span></div>`;
+    c.onclick=()=>verAsignacion(a); l.appendChild(c); });
+};
+
+async function verAsignacion(a){
+  const sh=hoja(`<span class="tag">Visita asignada</span><h1>${esc(a.cliente||'Cliente')}</h1>
+   <p>${esc(a.direccion||'')}</p><p class="muted">${esc(a.cuando||'')} · ${esc(a.motivo||'')}</p>${a.telefono?`<p><a href="tel:${esc(a.telefono)}">Llamar ${esc(a.telefono)}</a></p>`:''}
+   <div class="row wrap" style="margin-top:12px">
+    ${a.lat?`<a class="btn" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}">Navegar</a>`:a.direccion?`<a class="btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.direccion)}">Navegar</a>`:''}
+    <button class="btn" data-e="en_camino">En camino</button><button class="btn ok" data-e="en_sitio">Llegué</button>
+    <button class="btn solid" data-l>Hacer levantamiento</button><button class="btn dim" data-e="terminada">Terminada</button></div>`);
+  sh.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{ a.estado=b.dataset.e; a.ts_estado=Date.now(); await DB.put('asignaciones',a);
+    encolar('asignacion_estado',{id:a.id,estado:a.estado,usuario:S.yo.usuario,ts:a.ts_estado,ubic:S.ultima||null}); cerrarHoja(); toast('Estado: '+a.estado.replace('_',' ')); ir('inicio'); });
+  sh.querySelector('[data-l]').onclick=()=>{ cerrarHoja(); ir('levantar',{asignacion:a}); };
+}
+
+/* ── levantamiento ── */
+VISTAS.levantar = async (m, arg={}) => {
+  const lista = (await DB.todos('levantamientos')).sort((a,b)=>b.ts-a.ts);
+  const a = arg.asignacion || {};
+  const L = arg.lev || {id:uid('L'), ts:Date.now(), autor:S.yo.usuario, cliente:a.cliente||'', telefono:a.telefono||'', direccion:a.direccion||'', lat:a.lat||null, lng:a.lng||null,
+    inmueble:'Casa / departamento', servicios:[], checks:{}, notas:a.motivo||'', fotos:[], firma:null, asignacion:a.id||null, estado:'borrador'};
+  m.innerHTML = `
+  <span class="tag">Levantamiento en sitio</span><h1>${arg.lev?'Editar':'Nuevo'} levantamiento</h1>
+  <label class="f"><span>Cliente / negocio</span><input class="i" id="lvCli" value="${esc(L.cliente)}"></label>
+  <label class="f"><span>Teléfono</span><input class="i" id="lvTel" inputmode="tel" value="${esc(L.telefono)}"></label>
+  <label class="f"><span>Dirección</span><textarea class="i" id="lvDir" style="min-height:60px">${esc(L.direccion)}</textarea></label>
+  <button class="btn sm" id="lvGps">📍 Usar mi ubicación actual</button>
+  <div id="mapaLev" style="margin-top:8px" class="${L.lat?'':'hide'}"></div>
+  <label class="f" style="margin-top:12px"><span>Tipo de inmueble</span><select class="i" id="lvInm">
+    ${['Casa / departamento','Condominio / fraccionamiento','Local comercial','Restaurante','Oficina / corporativo','Plaza comercial','Nave industrial / bodega','Escuela','Clínica','Otro'].map(o=>`<option ${o===L.inmueble?'selected':''}>${o}</option>`).join('')}</select></label>
+  <h2>Servicios a revisar</h2><div class="row wrap" id="lvServ">
+    ${Object.keys(CHECKLISTS).map(s=>`<button class="btn sm ${L.servicios.includes(s)?'solid':'dim'}" data-s="${s}">${s}</button>`).join('')}</div>
+  <div id="lvChecks"></div>
+  <h2>Fotos</h2><div class="photos" id="lvFotos"></div>
+  <label class="btn dim sm" style="margin-top:8px">📷 Tomar / agregar fotos<input type="file" accept="image/*" capture="environment" multiple id="lvFile" hidden></label>
+  <label class="f" style="margin-top:12px"><span>Notas del técnico</span><textarea class="i" id="lvNotas">${esc(L.notas)}</textarea></label>
+  <h2>Firma del cliente (opcional)</h2><canvas class="firma" id="lvFirma"></canvas>
+  <div class="row" style="margin-top:6px"><button class="btn dim sm" id="lvBorrar">Borrar firma</button></div>
+  <div class="row wrap" style="margin-top:16px"><button class="btn solid" id="lvGuardar">Guardar</button><button class="btn" id="lvPres">Guardar y presupuestar</button></div>
+  <h2 style="margin-top:28px">Levantamientos anteriores</h2><div id="lvLista">${lista.length?'':'<p class="muted">Todavía no hay levantamientos.</p>'}</div>`;
+  const pintarChecks=()=>{ $('#lvChecks').innerHTML = L.servicios.map(s=>`<h2>${s}</h2>`+CHECKLISTS[s].map((c,i)=>{const k=s+'|'+i;
+      return `<label class="chk"><input type="checkbox" data-k="${esc(k)}" ${L.checks[k]?'checked':''}><span>${esc(c)}</span></label>`;}).join('')).join('');
+    $('#lvChecks').querySelectorAll('input').forEach(c=>c.onchange=()=>{L.checks[c.dataset.k]=c.checked;}); };
+  const pintarFotos=()=>{ $('#lvFotos').innerHTML=L.fotos.map((f,i)=>`<img src="${f}" data-i="${i}" alt="foto ${i+1}">`).join('');
+    $('#lvFotos').querySelectorAll('img').forEach(im=>im.onclick=()=>{ if(confirm('¿Quitar esta foto?')){ L.fotos.splice(+im.dataset.i,1); pintarFotos(); } }); };
+  const pintarMapa=()=>{ if(!L.lat||!window.L) return; $('#mapaLev').classList.remove('hide');
+    if(S.mapa){ S.mapa.remove(); } S.mapa=window.L.map('mapaLev',{zoomControl:false}).setView([L.lat,L.lng],17);
+    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(S.mapa);
+    window.L.circleMarker([L.lat,L.lng],{radius:9,color:'#c4eef7'}).addTo(S.mapa); };
+  pintarChecks(); pintarFotos(); pintarMapa();
+  $('#lvServ').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const s=b.dataset.s; const i=L.servicios.indexOf(s);
+    i<0?L.servicios.push(s):L.servicios.splice(i,1); b.className='btn sm '+(i<0?'solid':'dim'); pintarChecks(); });
+  $('#lvGps').onclick=async()=>{ toast('Buscando ubicación…'); const p=await aquí(); if(!p) return toast('No se pudo leer la ubicación');
+    L.lat=p.lat; L.lng=p.lng; pintarMapa(); const d=await direccionDe(p.lat,p.lng); if(d && !$('#lvDir').value.trim()) $('#lvDir').value=d; toast('Ubicación capturada (±'+p.prec+' m)'); };
+  $('#lvFile').onchange=async e=>{ for(const f of e.target.files){ L.fotos.push(await comprimir(f)); } pintarFotos(); e.target.value=''; };
+  const firma = lienzoFirma($('#lvFirma'), L.firma); $('#lvBorrar').onclick=()=>firma.borrar();
+  const guardar=async()=>{ Object.assign(L,{cliente:$('#lvCli').value.trim(),telefono:$('#lvTel').value.trim(),direccion:$('#lvDir').value.trim(),
+      inmueble:$('#lvInm').value,notas:$('#lvNotas').value.trim(),firma:firma.valor(),estado:'guardado',ts_mod:Date.now()});
+    if(!L.cliente) { toast('Escribe el nombre del cliente'); return null; }
+    await DB.put('levantamientos',L); encolar('levantamiento',L); return L; };
+  $('#lvGuardar').onclick=async()=>{ if(await guardar()){ toast('Levantamiento guardado'); ir('levantar'); } };
+  $('#lvPres').onclick=async()=>{ const l=await guardar(); if(l) editarPresupuesto(null,l); };
+  const ll=$('#lvLista'); lista.forEach(x=>{ const c=document.createElement('div'); c.className='card click';
+    c.innerHTML=`<b>${esc(x.cliente)}</b><div class="muted">${new Date(x.ts).toLocaleDateString('es-MX')} · ${esc(x.servicios.join(', ')||'sin servicio')} · ${x.fotos.length} foto(s)</div><div class="muted">${esc(x.direccion)}</div>`;
+    c.onclick=()=>ir('levantar',{lev:x}); ll.appendChild(c); });
+};
+
+function comprimir(file, max=1280){ return new Promise(ok=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,max/Math.max(im.width,im.height));
+  const c=document.createElement('canvas'); c.width=im.width*k; c.height=im.height*k; c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  URL.revokeObjectURL(im.src); ok(c.toDataURL('image/jpeg',.72)); }; im.src=URL.createObjectURL(file); }); }
+function lienzoFirma(cv, valor){ const r=()=>{ const b=cv.getBoundingClientRect(); cv.width=b.width*2; cv.height=b.height*2; const x=cv.getContext('2d');
+    x.scale(2,2); x.lineWidth=2.2; x.lineCap='round'; x.strokeStyle='#000'; if(valor){ const im=new Image(); im.onload=()=>x.drawImage(im,0,0,b.width,b.height); im.src=valor; } };
+  setTimeout(r,30); let d=false, usada=!!valor; const ctx=()=>cv.getContext('2d');
+  const pos=e=>{ const b=cv.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; return [t.clientX-b.left,t.clientY-b.top]; };
+  const ini=e=>{ d=true; usada=true; const [x,y]=pos(e); ctx().beginPath(); ctx().moveTo(x,y); e.preventDefault(); };
+  const mov=e=>{ if(!d) return; const [x,y]=pos(e); ctx().lineTo(x,y); ctx().stroke(); e.preventDefault(); };
+  const fin=()=>d=false;
+  cv.addEventListener('pointerdown',ini); cv.addEventListener('pointermove',mov); addEventListener('pointerup',fin);
+  return { borrar(){ ctx().clearRect(0,0,cv.width,cv.height); usada=false; valor=null; }, valor(){ return usada ? cv.toDataURL('image/png') : null; } }; }
+
+/* ── presupuestos ── */
+VISTAS.presupuestos = async m => {
+  const lista=(await DB.todos('presupuestos')).sort((a,b)=>b.ts-a.ts);
+  m.innerHTML=`<span class="tag">Presupuestos</span><h1>Presupuestos</h1>
+   <button class="btn solid full" id="pNuevo">+ Nuevo presupuesto</button><div id="pLista" style="margin-top:14px">${lista.length?'':'<p class="muted">Aún no hay presupuestos.</p>'}</div>`;
+  $('#pNuevo').onclick=()=>editarPresupuesto();
+  const l=$('#pLista'); lista.forEach(p=>{ const c=document.createElement('div'); c.className='card click';
+    c.innerHTML=`<div class="row"><div class="grow"><b>${esc(p.folio)} · ${esc(p.cliente)}</b><div class="muted">${new Date(p.ts).toLocaleDateString('es-MX')} · ${p.partidas.length} partida(s)</div></div>
+      <div style="text-align:right"><div><b>${money(p.total)}</b></div><span class="estado e-${p.estado}">${p.estado}</span></div></div>`;
+    c.onclick=()=>editarPresupuesto(p); l.appendChild(c); });
+};
+
+async function editarPresupuesto(p, lev){
+  const cat=await catalogo(); const nPres=(await DB.todos('presupuestos')).length;
+  p = p || {id:uid('P'), folio:'EN-'+new Date().getFullYear().toString().slice(2)+String(nPres+1).padStart(4,'0'), ts:Date.now(), autor:S.yo.usuario,
+    cliente:lev?lev.cliente:'', telefono:lev?lev.telefono:'', direccion:lev?lev.direccion:'', levantamiento:lev?lev.id:null,
+    partidas:[], descuento:0, iva:true, vigencia:15, notas:'Precios en MXN. Garantía por escrito de 6 meses en mano de obra y materiales.', estado:'borrador'};
+  if(lev && !p.partidas.length){ const sug={'Eléctrico':'el-contacto','Cámaras':'cc-ip4','Plomería':'pl-salida','Redes':'rd-nodo','Acabados':'ac-muro'};
+    lev.servicios.forEach(s=>{ const c=cat.find(x=>x.id===sug[s]); if(c) p.partidas.push({...c,cant:1}); }); }
+  const m=$('#main'); S.vista='presupuestos'; tabs(); m.innerHTML='';
+  const calc=()=>{ const sub=p.partidas.reduce((s,x)=>s+(x.mo+x.mat)*x.cant,0); const des=sub*(p.descuento/100); const base=sub-des; const iva=p.iva?base*IVA:0;
+    p.subtotal=sub; p.total=base+iva; return {sub,des,base,iva}; };
+  const pintar=()=>{ const t=calc();
+    m.innerHTML=`<span class="tag">Presupuesto ${esc(p.folio)}</span><h1>${p.cliente?esc(p.cliente):'Nuevo presupuesto'}</h1>
+    <label class="f"><span>Cliente</span><input class="i" id="pcCli" value="${esc(p.cliente)}"></label>
+    <div class="grid2"><label class="f"><span>Teléfono</span><input class="i" id="pcTel" inputmode="tel" value="${esc(p.telefono)}"></label>
+     <label class="f"><span>Vigencia (días)</span><input class="i" id="pcVig" inputmode="numeric" value="${p.vigencia}"></label></div>
+    <label class="f"><span>Dirección</span><input class="i" id="pcDir" value="${esc(p.direccion)}"></label>
+    <h2>Partidas</h2><div id="pcItems">${p.partidas.length?'':'<p class="muted">Agrega partidas del catálogo.</p>'}</div>
+    <button class="btn full" id="pcAdd" style="margin-top:8px">+ Agregar del catálogo</button>
+    <div class="grid2" style="margin-top:12px"><label class="f"><span>Descuento %</span><input class="i" id="pcDes" inputmode="decimal" value="${p.descuento}"></label>
+     <label class="f"><span>IVA 16%</span><select class="i" id="pcIva"><option value="1" ${p.iva?'selected':''}>Incluir</option><option value="0" ${!p.iva?'selected':''}>Sin IVA</option></select></label></div>
+    <div class="tot"><div class="r"><span>Subtotal</span><b>${money(t.sub)}</b></div>${t.des?`<div class="r"><span>Descuento</span><b>-${money(t.des)}</b></div>`:''}
+     ${p.iva?`<div class="r"><span>IVA</span><b>${money(t.iva)}</b></div>`:''}<div class="r" style="font-size:18px"><span>TOTAL</span><b>${money(p.total)}</b></div></div>
+    <label class="f" style="margin-top:12px"><span>Notas y condiciones</span><textarea class="i" id="pcNotas">${esc(p.notas)}</textarea></label>
+    <div class="row wrap noprint"><button class="btn solid" id="pcGuardar">Guardar</button><button class="btn" id="pcWa">Enviar por WhatsApp</button>
+     <button class="btn dim" id="pcPrint">Imprimir / PDF</button></div>
+    <div class="row wrap noprint" style="margin-top:8px"><span class="muted">Estado:</span>${['borrador','enviado','aceptado','rechazado'].map(e=>`<button class="btn sm ${p.estado===e?'solid':'dim'}" data-e="${e}">${e}</button>`).join('')}</div>`;
+    const it=$('#pcItems'); p.partidas.forEach((x,i)=>{ const d=document.createElement('div'); d.className='item';
+      d.innerHTML=`<div><b style="font-size:13px">${esc(x.n)}</b><div class="muted">${money(x.mo+x.mat)} / ${esc(x.u)} · MO ${money(x.mo)} + mat. ${money(x.mat)}</div><div><b>${money((x.mo+x.mat)*x.cant)}</b></div></div>
+       <div class="qty"><button data-a="-">−</button><input inputmode="decimal" value="${x.cant}"><button data-a="+">+</button></div>`;
+      d.querySelector('[data-a="-"]').onclick=()=>{ x.cant=Math.max(0,+(x.cant-1).toFixed(2)); if(!x.cant) p.partidas.splice(i,1); leer(); pintar(); };
+      d.querySelector('[data-a="+"]').onclick=()=>{ x.cant=+(x.cant+1).toFixed(2); leer(); pintar(); };
+      d.querySelector('input').onchange=e=>{ x.cant=Math.max(0,parseFloat(e.target.value)||0); if(!x.cant) p.partidas.splice(i,1); leer(); pintar(); };
+      it.appendChild(d); });
+    $('#pcAdd').onclick=()=>{ leer(); elegirPartida(cat, c=>{ const ya=p.partidas.find(x=>x.id===c.id); ya?ya.cant++:p.partidas.push({...c,cant:1}); pintar(); }); };
+    ['pcDes','pcIva'].forEach(id=>$('#'+id).onchange=()=>{ leer(); pintar(); });
+    $('#pcGuardar').onclick=async()=>{ leer(); await guardarP(); toast('Presupuesto guardado'); ir('presupuestos'); };
+    $('#pcWa').onclick=async()=>{ leer(); await guardarP(); const tel=(p.telefono||'').replace(/\D/g,'');
+      const txt=`*ENERGYA · Presupuesto ${p.folio}*\nCliente: ${p.cliente}\n\n`+p.partidas.map(x=>`• ${x.cant} ${x.u} · ${x.n}: ${money((x.mo+x.mat)*x.cant)}`).join('\n')+
+        `\n\nSubtotal: ${money(calc().sub)}${p.descuento?`\nDescuento ${p.descuento}%`:''}${p.iva?`\nIVA 16%: ${money(calc().iva)}`:''}\n*Total: ${money(p.total)}*\n\nVigencia ${p.vigencia} días. ${p.notas}\nhttps://energya.vercel.app`;
+      if(p.estado==='borrador'){ p.estado='enviado'; await guardarP(); }
+      window.open((tel?`https://wa.me/52${tel.slice(-10)}`:'https://wa.me/')+'?text='+encodeURIComponent(txt),'_blank'); };
+    $('#pcPrint').onclick=()=>{ leer(); window.print(); };
+    m.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{ leer(); p.estado=b.dataset.e; await guardarP(); pintar(); toast('Estado: '+p.estado); });
+  };
+  const leer=()=>{ if(!$('#pcCli')) return; p.cliente=$('#pcCli').value.trim(); p.telefono=$('#pcTel').value.trim(); p.direccion=$('#pcDir').value.trim();
+    p.vigencia=parseInt($('#pcVig').value)||15; p.descuento=Math.min(50,Math.max(0,parseFloat($('#pcDes').value)||0)); p.iva=$('#pcIva').value==='1'; p.notas=$('#pcNotas').value; };
+  const guardarP=async()=>{ calc(); p.ts_mod=Date.now(); await DB.put('presupuestos',p); encolar('presupuesto',p); };
+  pintar();
+}
+
+function elegirPartida(cat, ok){
+  const cats=[...new Set(cat.map(c=>c.cat))];
+  const sh=hoja(`<span class="tag">Catálogo</span><h1>Agregar partida</h1><input class="i" id="bq" placeholder="Buscar: contacto, cámara, fuga…">
+    <div class="row wrap" style="margin:10px 0" id="cats">${cats.map(c=>`<button class="btn sm dim" data-c="${c}">${c}</button>`).join('')}</div><div id="cl"></div>`);
+  let filtro='';
+  const pintar=()=>{ const q=($('#bq').value||'').toLowerCase(); $('#cl').innerHTML='';
+    cat.filter(c=>(!filtro||c.cat===filtro)&&(!q||c.n.toLowerCase().includes(q))).forEach(c=>{ const d=document.createElement('div'); d.className='card click';
+      d.innerHTML=`<div class="row"><div class="grow"><b style="font-size:13px">${esc(c.n)}</b><div class="muted">${esc(c.cat)} · por ${esc(c.u)}</div></div><b>${money(c.mo+c.mat)}</b></div>`;
+      d.onclick=()=>{ cerrarHoja(); ok(c); }; $('#cl').appendChild(d); }); };
+  $('#bq').oninput=pintar; sh.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ filtro=filtro===b.dataset.c?'':b.dataset.c;
+    sh.querySelectorAll('[data-c]').forEach(x=>x.className='btn sm '+(x.dataset.c===filtro?'solid':'dim')); pintar(); }); pintar();
+}
+
+async function editarCatalogo(){
+  const cat=JSON.parse(JSON.stringify(await catalogo()));
+  const sh=hoja(`<span class="tag">Coordinación</span><h1>Catálogo de precios</h1><p class="muted">Mano de obra + material, MXN sin IVA. Los cambios aplican a los presupuestos nuevos.</p><div id="cc"></div>
+    <div class="row" style="margin-top:12px"><button class="btn solid" id="ccG">Guardar catálogo</button><button class="btn dim" id="ccR">Restaurar sugeridos</button></div>`);
+  $('#cc').innerHTML=cat.map((c,i)=>`<div class="item"><div><b style="font-size:12.5px">${esc(c.n)}</b><div class="muted">${esc(c.cat)} · ${esc(c.u)}</div></div>
+    <div class="row"><input class="i" style="width:84px;min-height:36px;font-size:14px" data-i="${i}" data-k="mo" value="${c.mo}"><input class="i" style="width:84px;min-height:36px;font-size:14px" data-i="${i}" data-k="mat" value="${c.mat}"></div></div>`).join('');
+  $('#ccG').onclick=async()=>{ sh.querySelectorAll('input[data-i]').forEach(x=>cat[+x.dataset.i][x.dataset.k]=parseFloat(x.value)||0);
+    await DB.put('kv',{id:'catalogo',items:cat}); encolar('catalogo',cat); cerrarHoja(); toast('Catálogo guardado'); };
+  $('#ccR').onclick=async()=>{ await DB.del('kv','catalogo'); cerrarHoja(); toast('Precios sugeridos restaurados'); };
+}
+
+async function editarEquipo(){
+  const u=await usuariosDemo();
+  const sh=hoja(`<span class="tag">Coordinación</span><h1>Equipo</h1><div id="eq"></div>
+   <h2>Agregar asociado</h2><label class="f"><span>Nombre</span><input class="i" id="eqN"></label>
+   <div class="grid2"><label class="f"><span>Usuario</span><input class="i" id="eqU" autocapitalize="none"></label><label class="f"><span>PIN (4 dígitos)</span><input class="i" id="eqP" inputmode="numeric" maxlength="4"></label></div>
+   <label class="f"><span>Rol</span><select class="i" id="eqR"><option value="tecnico">Técnico</option><option value="coordinador">Coordinador</option></select></label>
+   <button class="btn solid" id="eqA">Agregar</button>`);
+  $('#eq').innerHTML=u.lista.map(x=>`<div class="item"><div><b>${esc(x.nombre)}</b><div class="muted">${esc(x.usuario)} · ${esc(x.rol)}</div></div></div>`).join('');
+  $('#eqA').onclick=async()=>{ const n=$('#eqN').value.trim(), us=$('#eqU').value.trim().toLowerCase(), pin=$('#eqP').value.trim();
+    if(!n||!us||!/^\d{4}$/.test(pin)) return toast('Completa nombre, usuario y PIN de 4 dígitos');
+    if(u.lista.some(x=>x.usuario===us)) return toast('Ese usuario ya existe');
+    u.lista.push({usuario:us,nombre:n,rol:$('#eqR').value,pin:await hash(pin)}); await DB.put('kv',u);
+    encolar('usuario_alta',{usuario:us,nombre:n,rol:$('#eqR').value}); cerrarHoja(); toast('Asociado agregado'); };
+}
+
+/* ── mapa (técnico: su posición y visitas · coordinador: el equipo) ── */
+VISTAS.mapa = async m => {
+  m.innerHTML=`<span class="tag">${S.yo.rol==='coordinador'?'Equipo en campo':'Mi mapa'}</span><h1>Mapa</h1><div id="mapa"></div><p class="muted" id="mpTxt" style="margin-top:8px"></p>`;
+  if(!window.L){ $('#mpTxt').textContent='El mapa necesita señal para cargar.'; return; }
+  S.mapa=window.L.map('mapa').setView([19.36,-99.08],11);
+  window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(S.mapa);
+  const pts=[];
+  const ubic=await DB.todos('ubicaciones'); const ult={}; ubic.forEach(u=>{ if(!ult[u.usuario]||u.ts>ult[u.usuario].ts) ult[u.usuario]=u; });
+  if(NUBE && S.yo.rol==='coordinador' && S.yo.token){ try{ const r=await fetch(API_BASE+'/api/campo/equipo',{headers:{Authorization:'Bearer '+S.yo.token}});
+    (await r.json()).equipo.forEach(u=>ult[u.usuario]=u); }catch(e){} }
+  Object.values(ult).forEach(u=>{ const mk=window.L.circleMarker([u.lat,u.lng],{radius:9,color:'#7ee2a8',fillOpacity:.8}).addTo(S.mapa)
+    .bindPopup(`<b>${esc(u.nombre||u.usuario)}</b><br>${new Date(u.ts).toLocaleTimeString('es-MX',{timeStyle:'short'})}`); pts.push([u.lat,u.lng]); });
+  (await DB.todos('asignaciones')).filter(a=>a.lat&&a.estado!=='terminada').forEach(a=>{ window.L.circleMarker([a.lat,a.lng],{radius:8,color:'#ffd479'}).addTo(S.mapa)
+    .bindPopup(`<b>${esc(a.cliente)}</b><br>${esc(a.cuando||'')}`); pts.push([a.lat,a.lng]); });
+  (await DB.todos('levantamientos')).filter(l=>l.lat).forEach(l=>{ window.L.circleMarker([l.lat,l.lng],{radius:6,color:'#c4eef7'}).addTo(S.mapa)
+    .bindPopup(`<b>${esc(l.cliente)}</b><br>Levantamiento`); pts.push([l.lat,l.lng]); });
+  if(pts.length) S.mapa.fitBounds(pts,{padding:[30,30],maxZoom:15});
+  $('#mpTxt').textContent='Verde: asociados en jornada · Amarillo: visitas asignadas · Azul: levantamientos.';
+};
+
+/* ── avisos / mensajes ── */
+VISTAS.mensajes = async m => {
+  const ms=(await DB.todos('mensajes')).sort((a,b)=>b.ts-a.ts);
+  m.innerHTML=`<span class="tag">Avisos</span><h1>Avisos y mensajes</h1>
+   ${S.yo.rol==='coordinador'?`<div class="card"><label class="f"><span>Mensaje para el equipo</span><textarea class="i" id="msT"></textarea></label>
+     <button class="btn solid" id="msE">Enviar a todos</button></div>`:''}
+   <div id="msL">${ms.length?'':'<p class="muted">Sin avisos. Aquí llegan las visitas nuevas que agenda Daniela y los mensajes de coordinación.</p>'}</div>`;
+  if($('#msE')) $('#msE').onclick=async()=>{ const t=$('#msT').value.trim(); if(!t) return;
+    const msg={id:uid('M'),de:S.yo.nombre,texto:t,ts:Date.now(),para:'todos'}; await DB.put('mensajes',msg); encolar('mensaje',msg); toast('Mensaje enviado'); ir('mensajes'); };
+  ms.forEach(x=>{ const c=document.createElement('div'); c.className='card';
+    c.innerHTML=`<div class="k">${esc(x.de||'ENERGYA')} · ${new Date(x.ts).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'})}</div><p style="margin-top:4px;color:var(--fg)">${esc(x.texto)}</p>`;
+    $('#msL').appendChild(c); });
+};
+
+/* ── hoja inferior ── */
+function hoja(html){ cerrarHoja(); const d=document.createElement('div'); d.className='sheet'; d.id='hoja';
+  d.innerHTML=`<div class="in"><div class="row" style="justify-content:flex-end"><button class="btn dim sm" id="hojaX">Cerrar ✕</button></div>${html}</div>`;
+  d.onclick=e=>{ if(e.target===d) cerrarHoja(); }; document.body.appendChild(d); $('#hojaX').onclick=cerrarHoja; return d; }
+function cerrarHoja(){ const h=$('#hoja'); if(h) h.remove(); }
+
+/* ══════════ arranque ══════════ */
+async function arrancar(){
+  $('#vLogin').classList.add('hide'); $('#vApp').classList.remove('hide');
+  $('#topUser').textContent = (S.yo.nombre||S.yo.usuario).toUpperCase() + ' · ' + S.yo.rol.toUpperCase();
+  const j=await DB.get('kv','jornada'); if(j){ S.jornada=j; iniciarJornadaSilenciosa(); }
+  await demoSemilla(); sincronizar(); ir('inicio');
+}
+function iniciarJornadaSilenciosa(){ if(!navigator.geolocation) return;
+  S.watch=navigator.geolocation.watchPosition(async p=>{ const u={id:uid('u'),usuario:S.yo.usuario,nombre:S.yo.nombre,lat:p.coords.latitude,lng:p.coords.longitude,prec:Math.round(p.coords.accuracy),ts:Date.now()};
+    await DB.put('ubicaciones',u); S.ultima=u; if(!S._ultEnvio||Date.now()-S._ultEnvio>120000){ S._ultEnvio=Date.now(); encolar('ubicacion',u); } },()=>{},{enableHighAccuracy:true,maximumAge:30000}); }
+async function demoSemilla(){ if(NUBE || await DB.get('kv','semilla')) return;
+  await DB.put('asignaciones',{id:'A-demo',cliente:'Cliente de ejemplo · Taquería El Güero',direccion:'Av. Cuauhtémoc, Valle de Chalco',lat:19.2915,lng:-98.9472,
+    cuando:'Hoy 11:00',motivo:'Se bota la pastilla en hora pico (cita agendada por Daniela)',telefono:'',estado:'pendiente'});
+  await DB.put('mensajes',{id:'M-demo',de:'Coordinación',texto:'Bienvenido a ENERGYA Campo. Esto es una demostración: inicia tu jornada, abre la visita de ejemplo y haz un levantamiento con fotos.',ts:Date.now()});
+  await DB.put('kv',{id:'semilla',ok:1}); }
+(async()=>{ const s=await DB.get('kv','sesion'); if(s){ S.yo=s; arrancar(); } })();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/campo/sw.js').catch(()=>{});
+</script>
+</body>
+</html>
