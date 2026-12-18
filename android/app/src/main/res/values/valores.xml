@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="negro">#050505</color>
+  <string name="asset_statements">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://energya.vercel.app\"} }]</string>
+  <style name="Tema.Lanzador" parent="Theme.AppCompat.NoActionBar">
+    <item name="android:windowBackground">@color/negro</item>
+    <item name="android:statusBarColor">@color/negro</item>
+  </style>
+</resources>
