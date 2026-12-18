@@ -19,6 +19,9 @@ const TERMINOS_BASE = [
  '**Cambios de alcance:** todo concepto adicional, cambio de cantidades o modificación durante la obra se cotiza por separado y se autoriza **por escrito** antes de ejecutarse.',
  '**Entrega:** al término se realizan pruebas en presencia del responsable designado por el cliente y se levanta la constancia de entrega.',
  '**Facturación:** precios con **IVA desglosado al 16 %**. Para el CFDI se requieren razón social, RFC, régimen fiscal, uso de CFDI, código postal del domicilio fiscal y correo de recepción.',
+ '**Cancelación:** si el cliente cancela antes de iniciar, se reembolsa el anticipo descontando sólo el costo comprobable del material o equipo ya adquirido que no pueda devolverse, el cual se le entrega.',
+ '**Pagos seguros:** ENERGYA nunca solicita pagos a cuentas personales de sus técnicos. Ante cualquier solicitud distinta, comuníquese a nuestros teléfonos oficiales.',
+ '**Datos personales:** se tratan conforme al aviso de privacidad publicado en energya.vercel.app/legal/privacidad/. Términos generales del servicio en energya.vercel.app/legal/terminos/.',
  '**Aceptación:** la firma de este documento o el pago del anticipo constituyen la aceptación de conceptos, cantidades, precios y condiciones aquí descritos.',
 ];
 const NO_INCLUYE_BASE = '**No incluye** (por no formar parte del alcance contratado): servicio de internet, enlace de datos, IP pública, licencias de software, aplicaciones móviles, almacenamiento en la nube ni monitoreo; obra civil mayor, demolición, resane, aplanado y pintura de muros; andamios o maniobras especiales en altura no indicados; trámites ante la compañía suministradora de energía; ni trabajos no descritos en este documento.';

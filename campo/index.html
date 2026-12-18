@@ -202,10 +202,10 @@ details.blk[open]>summary{margin-bottom:10px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="/campo/imagenes.js?v=2"></script>
-<script src="/campo/motor.js?v=2"></script>
-<script src="/campo/pdf.js?v=2"></script>
-<script src="/campo/app-presupuestos.js?v=2"></script>
+<script src="/campo/imagenes.js?v=3"></script>
+<script src="/campo/motor.js?v=3"></script>
+<script src="/campo/pdf.js?v=3"></script>
+<script src="/campo/app-presupuestos.js?v=3"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
    ENERGYA CAMPO · app de asociados (PWA)
@@ -426,7 +426,9 @@ VISTAS.inicio = async m => {
     ${S.yo.rol==='coordinador'?'<button class="btn dim" id="bCat">Catálogo de costos</button><button class="btn dim" id="bAj">Ajustes de precios y PDF</button><button class="btn dim" id="bEquipo">Equipo</button>':''}
     <button class="btn dim sm" id="bComo">¿Cómo se calculan los precios?</button>
   </div>
+  ${new URLSearchParams(location.search).get('src')==='apk' || matchMedia('(display-mode: standalone)').matches ? '' : '<a class="btn dim sm" href="/campo/descargar/" style="margin-top:14px">⬇ Instalar la app en Android</a>'}
   <p class="muted" style="margin-top:22px">${NUBE?'':'Modo demo · los datos viven sólo en este teléfono hasta activar la nube.'}</p>
+  <p class="muted"><a href="/legal/asociados/" target="_blank" style="color:var(--dim)">Términos y privacidad</a> · <a href="/legal/terminos/" target="_blank" style="color:var(--dim)">Términos para clientes</a></p>
   <button class="btn dim sm" id="bSalir" style="margin-top:10px">Cerrar sesión</button>`;
   $('#bJor').onclick = S.jornada ? terminarJornada : iniciarJornada;
   $('#bNuevoLev').onclick = ()=>ir('levantar');
@@ -579,8 +581,34 @@ function cerrarHoja(){ const h=$('#hoja'); if(h) h.remove(); }
 async function arrancar(){
   $('#vLogin').classList.add('hide'); $('#vApp').classList.remove('hide');
   $('#topUser').textContent = (S.yo.nombre||S.yo.usuario).toUpperCase() + ' · ' + S.yo.rol.toUpperCase();
+  if(!(await aceptacionLegal())) return;
   const j=await DB.get('kv','jornada'); if(j){ S.jornada=j; iniciarJornadaSilenciosa(); }
   await demoSemilla(); sincronizar(); ir('inicio');
+}
+/* aceptación de términos y aviso de privacidad para asociados (una vez por usuario y versión) */
+const LEGAL_VER = '1.0';
+async function aceptacionLegal(){
+  const k = 'legal_'+S.yo.usuario; const a = await DB.get('kv', k);
+  if(a && a.version===LEGAL_VER) return true;
+  return new Promise(ok=>{
+    const m=$('#main'); $('#tabs').innerHTML='';
+    m.innerHTML = `<span class="tag">Antes de empezar</span><h1>Términos y privacidad</h1>
+      <div class="card"><p>Para usar ENERGYA Campo necesitas aceptar:</p>
+      <ul style="margin:8px 0 0 18px;line-height:1.7">
+        <li>Los <b>términos de uso</b> de la app: cuenta personal, presupuestos sólo con la plantilla y precios oficiales, <b>cobros sólo a cuentas de ENERGYA</b>, confidencialidad de clientes y precios, y seguridad en obra.</li>
+        <li>El <b>aviso de privacidad para asociados</b>: tu ubicación se comparte <b>sólo con la jornada activa</b>, para asignar visitas cercanas y por tu seguridad.</li>
+        <li>Que el <b>Asesor con IA</b> es orientativo: descuentos, cambios de alcance y seguridad se consultan con el jefe.</li></ul>
+      <p style="margin-top:10px"><a href="/legal/asociados/" target="_blank" style="color:var(--arc)">Leer el documento completo ↗</a></p></div>
+      <label class="chk"><input type="checkbox" id="lgAcep"><span>Leí y acepto los términos de uso y el aviso de privacidad para asociados (versión ${LEGAL_VER}).</span></label>
+      <label class="chk"><input type="checkbox" id="lgUbic"><span>Autorizo compartir mi ubicación únicamente mientras mi jornada esté activa.</span></label>
+      <button class="btn solid full" id="lgOk" style="margin-top:14px" disabled>Aceptar y continuar</button>
+      <button class="btn dim full" id="lgNo" style="margin-top:8px">No acepto · cerrar sesión</button>`;
+    const chk=()=>{ $('#lgOk').disabled = !($('#lgAcep').checked && $('#lgUbic').checked); };
+    $('#lgAcep').onchange=chk; $('#lgUbic').onchange=chk;
+    $('#lgOk').onclick=async()=>{ const reg={id:k, version:LEGAL_VER, usuario:S.yo.usuario, ts:Date.now(), ubicacion:true, agente:navigator.userAgent.slice(0,120)};
+      await DB.put('kv',reg); encolar('mensaje',{tipo:'aceptacion_legal', ...reg}); ok(true); };
+    $('#lgNo').onclick=async()=>{ await DB.del('kv','sesion'); location.reload(); ok(false); };
+  });
 }
 function iniciarJornadaSilenciosa(){ if(!navigator.geolocation) return;
   S.watch=navigator.geolocation.watchPosition(async p=>{ const u={id:uid('u'),usuario:S.yo.usuario,nombre:S.yo.nombre,lat:p.coords.latitude,lng:p.coords.longitude,prec:Math.round(p.coords.accuracy),ts:Date.now()};
