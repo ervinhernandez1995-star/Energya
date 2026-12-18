@@ -35,10 +35,10 @@ a{color:var(--fg)}
 .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 .dot.blink{animation:bl 1.4s steps(1,end) infinite}@keyframes bl{50%{opacity:.2}}
 main{padding:14px 14px calc(86px + var(--safe-b));max-width:760px;margin:0 auto}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);
   background:rgba(5,5,5,.96);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
 nav.tabs button{background:none;border:0;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;
-  font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);cursor:pointer}
+  font-size:9px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);cursor:pointer}
 nav.tabs button svg{width:20px;height:20px}
 nav.tabs button[aria-current="true"]{color:var(--fg)}
 nav.tabs button[aria-current="true"] svg{color:var(--arc);filter:drop-shadow(0 0 4px rgba(196,238,247,.6))}
@@ -106,6 +106,66 @@ canvas.firma{width:100%;height:160px;background:#fff;touch-action:none;border:1p
 .pad button:active{background:var(--fg);color:#000}
 .volt{height:2px;background:linear-gradient(90deg,transparent,var(--arc),transparent);background-size:40% 100%;background-repeat:no-repeat;
   animation:vr 1.6s linear infinite}@keyframes vr{from{background-position:-40% 0}to{background-position:140% 0}}
+
+/* ── presupuestos v2 ── */
+details.blk>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+details.blk>summary::-webkit-details-marker{display:none}
+details.blk>summary b::after{content:" ▾";color:var(--dim)}details.blk[open]>summary b::after{content:" ▴"}
+details.blk[open]>summary{margin-bottom:10px}
+.seg{display:flex;border:1px solid var(--line2);margin-top:10px}
+.seg button{flex:1;background:none;border:0;border-right:1px solid var(--line2);padding:10px 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--gray);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--fg);color:#000;font-weight:800}
+.seg.w{flex-wrap:wrap;margin-top:4px}.seg.w button{flex:1 1 30%;border-bottom:1px solid var(--line2);font-size:10.5px;padding:9px 4px;text-transform:none;letter-spacing:.3px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--line2);background:var(--void);padding:6px 10px;font-size:11.5px;color:var(--gray);cursor:pointer;text-align:left}
+.chip.on{border-color:var(--arc);color:var(--arc)}
+.chip.sm{padding:1px 6px;font-size:10.5px;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.secH{display:flex;justify-content:space-between;background:var(--fg);color:#000;padding:6px 10px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:800;margin-top:12px}
+.subH{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--arc);padding:8px 2px 4px;border-bottom:1px solid var(--line)}
+.pt{display:flex;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.pt:active{background:var(--bg3)}
+.pn{width:24px;height:24px;flex:none;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--gray)}
+.ptT{font-weight:700;font-size:13px;line-height:1.35}
+.intp{border:1px solid var(--line2);padding:10px;margin-top:8px;background:var(--void)}
+.intp.nada{border-color:var(--warn)}
+.intp input[type=checkbox]{width:20px;height:20px;accent-color:#c4eef7;flex:none;margin-top:2px}
+.mini{width:70px!important;min-height:34px!important;padding:4px 6px!important;font-size:14px!important;display:inline-block}
+.mini2{min-height:36px!important;padding:4px 8px!important;font-size:13px!important;margin-top:6px}
+.cit{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.cit:active{background:var(--bg3)}
+.cit img{width:38px;height:38px;object-fit:cover;background:#fff;flex:none}
+.catl{max-height:52dvh;overflow:auto}
+.tgl{display:flex;gap:8px;align-items:center;padding:8px 0;cursor:pointer}
+.tgl input{width:20px;height:20px;accent-color:#c4eef7}
+.tgl.in{display:inline-flex;padding:0}
+.tot .r.grande{border-top:1px solid var(--line2);margin-top:6px;padding-top:8px;font-size:18px}
+.tot .r.grande b{font-size:22px;color:var(--arc);text-shadow:0 0 12px rgba(196,238,247,.35)}
+.aviso{border:1px solid var(--warn);padding:10px;margin-top:10px;font-size:12.5px}
+.aviso.bad{border-color:var(--bad);color:#ffd2d2}.aviso.ok{border-color:var(--ok);color:var(--ok)}
+.ok{color:var(--ok)}em.ok{font-style:normal}
+.reparto{margin-top:12px;border-top:1px dashed var(--line2);padding-top:10px}
+.reparto summary{cursor:pointer;font-size:12px;color:var(--gray)}
+.rr{display:flex;justify-content:space-between;padding:3px 0;font-size:12.5px;border-bottom:1px dotted var(--line)}
+.rr.fuerte{font-size:14px;border-bottom:0;padding-top:8px}
+.rbar{display:flex;height:12px;margin:10px 0 6px;border:1px solid var(--line2)}.rbar i{display:block;height:100%}
+.rleg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:10.5px;color:var(--dim);margin-bottom:8px}.rleg i{display:inline-block;width:8px;height:8px;margin-right:4px}
+.barTot{position:sticky;bottom:calc(64px + var(--safe-b));z-index:15;display:flex;gap:8px;align-items:center;margin:16px -14px 0;padding:10px 14px;
+  background:rgba(5,5,5,.96);border-top:1px solid var(--line2);backdrop-filter:blur(8px)}
+.barTot .big{font-size:19px;color:var(--arc)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.prev{border:1px solid var(--line2);background:var(--void);padding:10px;margin-top:8px}
+.chat{display:flex;flex-direction:column;gap:8px}
+.msg{max-width:88%;padding:10px 12px;font-size:13px;line-height:1.5;border:1px solid var(--line2);background:var(--bg2)}
+.msg.yo{align-self:flex-end;background:var(--fg);color:#000;border-color:var(--fg)}
+.msg.ia{align-self:flex-start;border-left:2px solid var(--arc)}
+.msg.ia.dudosa{border-left-color:var(--warn)}
+.msg .via{font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin-top:6px}
+.msg a{color:var(--arc)}
+.chatIn{position:sticky;bottom:calc(64px + var(--safe-b));display:flex;gap:6px;align-items:flex-end;background:rgba(5,5,5,.96);padding:8px 0}
+.chatIn textarea{min-height:44px!important;max-height:120px}
+.volt-txt{background:linear-gradient(90deg,var(--dim),var(--arc),var(--dim));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:vt 1.2s linear infinite}
+@keyframes vt{from{background-position:200% 0}to{background-position:0 0}}
 @media print{.top,nav.tabs,.noprint{display:none!important}body{background:#fff;color:#000}main{padding:0}.card{border-color:#ccc;background:#fff}}
 </style>
 </head>
@@ -141,6 +201,11 @@ canvas.firma{width:100%;height:160px;background:#fff;touch-action:none;border:1p
 <div id="toast" class="toast hide"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="/campo/imagenes.js?v=2"></script>
+<script src="/campo/motor.js?v=2"></script>
+<script src="/campo/pdf.js?v=2"></script>
+<script src="/campo/app-presupuestos.js?v=2"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
    ENERGYA CAMPO · app de asociados (PWA)
@@ -272,11 +337,12 @@ const ICON = {
  levantar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="3" width="14" height="18"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
  presupuestos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
  mapa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+ asesor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4z"/><path d="M12.6 7.5 10.4 11h2.4l-1.2 3"/></svg>',
  mensajes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></svg>',
 };
 function tabs(){
   const t=$('#tabs'); t.innerHTML='';
-  [['inicio','Inicio'],['levantar','Levantar'],['presupuestos','Presupuestos'],['mapa','Mapa'],['mensajes','Avisos']].forEach(([k,n])=>{
+  [['inicio','Inicio'],['levantar','Levantar'],['presupuestos','Presupuestos'],['asesor','Asesor'],['mapa','Mapa'],['mensajes','Avisos']].forEach(([k,n])=>{
     const b=document.createElement('button'); b.innerHTML=ICON[k]+n; b.setAttribute('aria-current',String(S.vista===k));
     b.onclick=()=>ir(k); t.appendChild(b); });
 }
@@ -330,6 +396,7 @@ async function direccionDe(lat,lng){
 
 /* ══════════ VISTAS ══════════ */
 const VISTAS = {};
+Object.assign(VISTAS, VISTAS_EXTRA);
 
 VISTAS.inicio = async m => {
   const levs=await DB.todos('levantamientos'), pres=await DB.todos('presupuestos'), asig=(await DB.todos('asignaciones')).filter(a=>a.estado!=='terminada');
@@ -355,7 +422,9 @@ VISTAS.inicio = async m => {
   <div class="row wrap" style="margin-top:14px">
     <button class="btn" id="bNuevoLev">+ Levantamiento</button>
     <button class="btn" id="bNuevoPre">+ Presupuesto</button>
-    ${S.yo.rol==='coordinador'?'<button class="btn dim" id="bCat">Catálogo de precios</button><button class="btn dim" id="bEquipo">Equipo</button>':''}
+    <button class="btn" id="bAses">Asesor / jefe</button>
+    ${S.yo.rol==='coordinador'?'<button class="btn dim" id="bCat">Catálogo de costos</button><button class="btn dim" id="bAj">Ajustes de precios y PDF</button><button class="btn dim" id="bEquipo">Equipo</button>':''}
+    <button class="btn dim sm" id="bComo">¿Cómo se calculan los precios?</button>
   </div>
   <p class="muted" style="margin-top:22px">${NUBE?'':'Modo demo · los datos viven sólo en este teléfono hasta activar la nube.'}</p>
   <button class="btn dim sm" id="bSalir" style="margin-top:10px">Cerrar sesión</button>`;
@@ -364,6 +433,9 @@ VISTAS.inicio = async m => {
   $('#bNuevoPre').onclick = ()=>editarPresupuesto();
   $('#bSalir').onclick = async()=>{ await DB.del('kv','sesion'); location.reload(); };
   if($('#bCat')) $('#bCat').onclick = editarCatalogo;
+  if($('#bAj')) $('#bAj').onclick = editarAjustes;
+  $('#bAses').onclick = ()=>ir('asesor');
+  $('#bComo').onclick = comoSeCalcula;
   if($('#bEquipo')) $('#bEquipo').onclick = editarEquipo;
   const l=$('#lAsig');
   asig.sort((a,b)=>(a.cuando||'').localeCompare(b.cuando||'')).forEach(a=>{ const c=document.createElement('div'); c.className='card click';
@@ -447,92 +519,6 @@ function lienzoFirma(cv, valor){ const r=()=>{ const b=cv.getBoundingClientRect(
   const fin=()=>d=false;
   cv.addEventListener('pointerdown',ini); cv.addEventListener('pointermove',mov); addEventListener('pointerup',fin);
   return { borrar(){ ctx().clearRect(0,0,cv.width,cv.height); usada=false; valor=null; }, valor(){ return usada ? cv.toDataURL('image/png') : null; } }; }
-
-/* ── presupuestos ── */
-VISTAS.presupuestos = async m => {
-  const lista=(await DB.todos('presupuestos')).sort((a,b)=>b.ts-a.ts);
-  m.innerHTML=`<span class="tag">Presupuestos</span><h1>Presupuestos</h1>
-   <button class="btn solid full" id="pNuevo">+ Nuevo presupuesto</button><div id="pLista" style="margin-top:14px">${lista.length?'':'<p class="muted">Aún no hay presupuestos.</p>'}</div>`;
-  $('#pNuevo').onclick=()=>editarPresupuesto();
-  const l=$('#pLista'); lista.forEach(p=>{ const c=document.createElement('div'); c.className='card click';
-    c.innerHTML=`<div class="row"><div class="grow"><b>${esc(p.folio)} · ${esc(p.cliente)}</b><div class="muted">${new Date(p.ts).toLocaleDateString('es-MX')} · ${p.partidas.length} partida(s)</div></div>
-      <div style="text-align:right"><div><b>${money(p.total)}</b></div><span class="estado e-${p.estado}">${p.estado}</span></div></div>`;
-    c.onclick=()=>editarPresupuesto(p); l.appendChild(c); });
-};
-
-async function editarPresupuesto(p, lev){
-  const cat=await catalogo(); const nPres=(await DB.todos('presupuestos')).length;
-  p = p || {id:uid('P'), folio:'EN-'+new Date().getFullYear().toString().slice(2)+String(nPres+1).padStart(4,'0'), ts:Date.now(), autor:S.yo.usuario,
-    cliente:lev?lev.cliente:'', telefono:lev?lev.telefono:'', direccion:lev?lev.direccion:'', levantamiento:lev?lev.id:null,
-    partidas:[], descuento:0, iva:true, vigencia:15, notas:'Precios en MXN. Garantía por escrito de 6 meses en mano de obra y materiales.', estado:'borrador'};
-  if(lev && !p.partidas.length){ const sug={'Eléctrico':'el-contacto','Cámaras':'cc-ip4','Plomería':'pl-salida','Redes':'rd-nodo','Acabados':'ac-muro'};
-    lev.servicios.forEach(s=>{ const c=cat.find(x=>x.id===sug[s]); if(c) p.partidas.push({...c,cant:1}); }); }
-  const m=$('#main'); S.vista='presupuestos'; tabs(); m.innerHTML='';
-  const calc=()=>{ const sub=p.partidas.reduce((s,x)=>s+(x.mo+x.mat)*x.cant,0); const des=sub*(p.descuento/100); const base=sub-des; const iva=p.iva?base*IVA:0;
-    p.subtotal=sub; p.total=base+iva; return {sub,des,base,iva}; };
-  const pintar=()=>{ const t=calc();
-    m.innerHTML=`<span class="tag">Presupuesto ${esc(p.folio)}</span><h1>${p.cliente?esc(p.cliente):'Nuevo presupuesto'}</h1>
-    <label class="f"><span>Cliente</span><input class="i" id="pcCli" value="${esc(p.cliente)}"></label>
-    <div class="grid2"><label class="f"><span>Teléfono</span><input class="i" id="pcTel" inputmode="tel" value="${esc(p.telefono)}"></label>
-     <label class="f"><span>Vigencia (días)</span><input class="i" id="pcVig" inputmode="numeric" value="${p.vigencia}"></label></div>
-    <label class="f"><span>Dirección</span><input class="i" id="pcDir" value="${esc(p.direccion)}"></label>
-    <h2>Partidas</h2><div id="pcItems">${p.partidas.length?'':'<p class="muted">Agrega partidas del catálogo.</p>'}</div>
-    <button class="btn full" id="pcAdd" style="margin-top:8px">+ Agregar del catálogo</button>
-    <div class="grid2" style="margin-top:12px"><label class="f"><span>Descuento %</span><input class="i" id="pcDes" inputmode="decimal" value="${p.descuento}"></label>
-     <label class="f"><span>IVA 16%</span><select class="i" id="pcIva"><option value="1" ${p.iva?'selected':''}>Incluir</option><option value="0" ${!p.iva?'selected':''}>Sin IVA</option></select></label></div>
-    <div class="tot"><div class="r"><span>Subtotal</span><b>${money(t.sub)}</b></div>${t.des?`<div class="r"><span>Descuento</span><b>-${money(t.des)}</b></div>`:''}
-     ${p.iva?`<div class="r"><span>IVA</span><b>${money(t.iva)}</b></div>`:''}<div class="r" style="font-size:18px"><span>TOTAL</span><b>${money(p.total)}</b></div></div>
-    <label class="f" style="margin-top:12px"><span>Notas y condiciones</span><textarea class="i" id="pcNotas">${esc(p.notas)}</textarea></label>
-    <div class="row wrap noprint"><button class="btn solid" id="pcGuardar">Guardar</button><button class="btn" id="pcWa">Enviar por WhatsApp</button>
-     <button class="btn dim" id="pcPrint">Imprimir / PDF</button></div>
-    <div class="row wrap noprint" style="margin-top:8px"><span class="muted">Estado:</span>${['borrador','enviado','aceptado','rechazado'].map(e=>`<button class="btn sm ${p.estado===e?'solid':'dim'}" data-e="${e}">${e}</button>`).join('')}</div>`;
-    const it=$('#pcItems'); p.partidas.forEach((x,i)=>{ const d=document.createElement('div'); d.className='item';
-      d.innerHTML=`<div><b style="font-size:13px">${esc(x.n)}</b><div class="muted">${money(x.mo+x.mat)} / ${esc(x.u)} · MO ${money(x.mo)} + mat. ${money(x.mat)}</div><div><b>${money((x.mo+x.mat)*x.cant)}</b></div></div>
-       <div class="qty"><button data-a="-">−</button><input inputmode="decimal" value="${x.cant}"><button data-a="+">+</button></div>`;
-      d.querySelector('[data-a="-"]').onclick=()=>{ x.cant=Math.max(0,+(x.cant-1).toFixed(2)); if(!x.cant) p.partidas.splice(i,1); leer(); pintar(); };
-      d.querySelector('[data-a="+"]').onclick=()=>{ x.cant=+(x.cant+1).toFixed(2); leer(); pintar(); };
-      d.querySelector('input').onchange=e=>{ x.cant=Math.max(0,parseFloat(e.target.value)||0); if(!x.cant) p.partidas.splice(i,1); leer(); pintar(); };
-      it.appendChild(d); });
-    $('#pcAdd').onclick=()=>{ leer(); elegirPartida(cat, c=>{ const ya=p.partidas.find(x=>x.id===c.id); ya?ya.cant++:p.partidas.push({...c,cant:1}); pintar(); }); };
-    ['pcDes','pcIva'].forEach(id=>$('#'+id).onchange=()=>{ leer(); pintar(); });
-    $('#pcGuardar').onclick=async()=>{ leer(); await guardarP(); toast('Presupuesto guardado'); ir('presupuestos'); };
-    $('#pcWa').onclick=async()=>{ leer(); await guardarP(); const tel=(p.telefono||'').replace(/\D/g,'');
-      const txt=`*ENERGYA · Presupuesto ${p.folio}*\nCliente: ${p.cliente}\n\n`+p.partidas.map(x=>`• ${x.cant} ${x.u} · ${x.n}: ${money((x.mo+x.mat)*x.cant)}`).join('\n')+
-        `\n\nSubtotal: ${money(calc().sub)}${p.descuento?`\nDescuento ${p.descuento}%`:''}${p.iva?`\nIVA 16%: ${money(calc().iva)}`:''}\n*Total: ${money(p.total)}*\n\nVigencia ${p.vigencia} días. ${p.notas}\nhttps://energya.vercel.app`;
-      if(p.estado==='borrador'){ p.estado='enviado'; await guardarP(); }
-      window.open((tel?`https://wa.me/52${tel.slice(-10)}`:'https://wa.me/')+'?text='+encodeURIComponent(txt),'_blank'); };
-    $('#pcPrint').onclick=()=>{ leer(); window.print(); };
-    m.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{ leer(); p.estado=b.dataset.e; await guardarP(); pintar(); toast('Estado: '+p.estado); });
-  };
-  const leer=()=>{ if(!$('#pcCli')) return; p.cliente=$('#pcCli').value.trim(); p.telefono=$('#pcTel').value.trim(); p.direccion=$('#pcDir').value.trim();
-    p.vigencia=parseInt($('#pcVig').value)||15; p.descuento=Math.min(50,Math.max(0,parseFloat($('#pcDes').value)||0)); p.iva=$('#pcIva').value==='1'; p.notas=$('#pcNotas').value; };
-  const guardarP=async()=>{ calc(); p.ts_mod=Date.now(); await DB.put('presupuestos',p); encolar('presupuesto',p); };
-  pintar();
-}
-
-function elegirPartida(cat, ok){
-  const cats=[...new Set(cat.map(c=>c.cat))];
-  const sh=hoja(`<span class="tag">Catálogo</span><h1>Agregar partida</h1><input class="i" id="bq" placeholder="Buscar: contacto, cámara, fuga…">
-    <div class="row wrap" style="margin:10px 0" id="cats">${cats.map(c=>`<button class="btn sm dim" data-c="${c}">${c}</button>`).join('')}</div><div id="cl"></div>`);
-  let filtro='';
-  const pintar=()=>{ const q=($('#bq').value||'').toLowerCase(); $('#cl').innerHTML='';
-    cat.filter(c=>(!filtro||c.cat===filtro)&&(!q||c.n.toLowerCase().includes(q))).forEach(c=>{ const d=document.createElement('div'); d.className='card click';
-      d.innerHTML=`<div class="row"><div class="grow"><b style="font-size:13px">${esc(c.n)}</b><div class="muted">${esc(c.cat)} · por ${esc(c.u)}</div></div><b>${money(c.mo+c.mat)}</b></div>`;
-      d.onclick=()=>{ cerrarHoja(); ok(c); }; $('#cl').appendChild(d); }); };
-  $('#bq').oninput=pintar; sh.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ filtro=filtro===b.dataset.c?'':b.dataset.c;
-    sh.querySelectorAll('[data-c]').forEach(x=>x.className='btn sm '+(x.dataset.c===filtro?'solid':'dim')); pintar(); }); pintar();
-}
-
-async function editarCatalogo(){
-  const cat=JSON.parse(JSON.stringify(await catalogo()));
-  const sh=hoja(`<span class="tag">Coordinación</span><h1>Catálogo de precios</h1><p class="muted">Mano de obra + material, MXN sin IVA. Los cambios aplican a los presupuestos nuevos.</p><div id="cc"></div>
-    <div class="row" style="margin-top:12px"><button class="btn solid" id="ccG">Guardar catálogo</button><button class="btn dim" id="ccR">Restaurar sugeridos</button></div>`);
-  $('#cc').innerHTML=cat.map((c,i)=>`<div class="item"><div><b style="font-size:12.5px">${esc(c.n)}</b><div class="muted">${esc(c.cat)} · ${esc(c.u)}</div></div>
-    <div class="row"><input class="i" style="width:84px;min-height:36px;font-size:14px" data-i="${i}" data-k="mo" value="${c.mo}"><input class="i" style="width:84px;min-height:36px;font-size:14px" data-i="${i}" data-k="mat" value="${c.mat}"></div></div>`).join('');
-  $('#ccG').onclick=async()=>{ sh.querySelectorAll('input[data-i]').forEach(x=>cat[+x.dataset.i][x.dataset.k]=parseFloat(x.value)||0);
-    await DB.put('kv',{id:'catalogo',items:cat}); encolar('catalogo',cat); cerrarHoja(); toast('Catálogo guardado'); };
-  $('#ccR').onclick=async()=>{ await DB.del('kv','catalogo'); cerrarHoja(); toast('Precios sugeridos restaurados'); };
-}
 
 async function editarEquipo(){
   const u=await usuariosDemo();

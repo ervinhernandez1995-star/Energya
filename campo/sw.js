@@ -1,6 +1,8 @@
 /* ENERGYA Campo · service worker: la app abre sin señal; los datos viven en IndexedDB */
-const CACHE = 'energya-campo-v1';
+const CACHE = 'energya-campo-v2';
 const BASICO = ['/campo/', '/campo/index.html', '/campo/manifest.webmanifest', '/campo/icono-192.png',
+  '/campo/imagenes.js?v=2', '/campo/motor.js?v=2', '/campo/pdf.js?v=2', '/campo/app-presupuestos.js?v=2',
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASICO)).then(() => self.skipWaiting())); });
