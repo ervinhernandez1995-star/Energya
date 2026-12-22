@@ -1552,6 +1552,37 @@ html.bot-lock, html.bot-lock body{ overflow:hidden; }
 .faq details p{ padding:0 var(--s-md) var(--s-md); color:var(--c-gray); font-size:var(--t-sm); line-height:1.8; }
 .zonas-seo{ margin-top:var(--s-xl); color:var(--c-dim); font-size:var(--t-nano); letter-spacing:var(--tr-mid); line-height:2; text-transform:uppercase; }
 .zonas-seo b{ color:var(--c-gray); }
+
+/* ── v27 · RAYOS EN TITULARES ─────────────────────────────────────────
+   Un arco eléctrico fino cruza el titular al entrar en pantalla y vuelve
+   a descargar cada pocos segundos. SVG encima del texto, sin mover nada
+   del maquetado; el titular destella un instante con el impacto. */
+.zap{ position:relative; }
+.zap-svg{ position:absolute; left:-2%; top:-18%; width:104%; height:136%;
+  pointer-events:none; overflow:visible; z-index:2; }
+.zap-svg path{ fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.zap-svg .zb{ stroke:#eafcff; stroke-width:1.5;
+  filter:drop-shadow(0 0 2px #c4eef7) drop-shadow(0 0 9px rgba(120,220,255,.85)); }
+.zap-svg .zr{ stroke:rgba(150,230,255,.75); stroke-width:.8;
+  filter:drop-shadow(0 0 4px rgba(120,220,255,.7)); }
+.zap-svg.go path{ animation:zapDraw 520ms cubic-bezier(.2,.8,.2,1) forwards; }
+.zap-svg.go .zr{ animation-delay:90ms; }
+@keyframes zapDraw{
+  0%  { stroke-dashoffset:var(--L); opacity:1; }
+  35% { stroke-dashoffset:0; opacity:1; }
+  48% { opacity:.25; } 58% { opacity:1; }
+  100%{ stroke-dashoffset:0; opacity:0; }
+}
+.zap.zap-hit{ animation:zapFlash 520ms ease-out; }
+@keyframes zapFlash{
+  0%,100%{ filter:none; }
+  30%{ filter:brightness(1.55) drop-shadow(0 0 10px rgba(150,230,255,.75)); }
+  45%{ filter:brightness(1.05); }
+  60%{ filter:brightness(1.35) drop-shadow(0 0 6px rgba(150,230,255,.6)); }
+}
+@media (prefers-reduced-motion: reduce){
+  .zap-svg{ display:none !important; } .zap.zap-hit{ animation:none !important; }
+}
 </style>
 </head>
 <body>
@@ -2472,7 +2503,7 @@ html.bot-lock, html.bot-lock body{ overflow:hidden; }
 
     <div class="foot__stmt reveal">
       <div class="hr" aria-hidden="true"><i></i></div>
-      <h2 class="volt" style="margin-top:var(--s-lg)">Una obra bien hecha no se nota.<br><em>Una mal hecha se paga dos veces.</em></h2>
+      <h2 class="volt" style="margin-top:var(--s-lg)">La electricidad no da segundas oportunidades.<br><em>Por eso lo hacemos bien a la primera.</em></h2>
     </div>
 
     <div class="foot__cols">
@@ -3922,5 +3953,61 @@ html.bot-lock, html.bot-lock body{ overflow:hidden; }
 </script>
 <script src="/pulso.js" defer></script>
 <script defer src="/_vercel/insights/script.js"></script>
+
+<script>
+/* v27 · RAYOS EN TITULARES: h1, frase final y títulos de cada sección */
+(function(){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var NS='http://www.w3.org/2000/svg';
+  var heads=[].slice.call(document.querySelectorAll('h1, .foot__stmt h2, .sechead h2'));
+  if(!heads.length) return;
+  function bolt(x0,y0,x1,y1,jag,steps){
+    var d='M'+x0.toFixed(1)+' '+y0.toFixed(1), pts=[[x0,y0]];
+    for(var k=1;k<steps;k++){
+      var t=k/steps, x=x0+(x1-x0)*t+(Math.random()-.5)*jag*.6,
+          y=y0+(y1-y0)*t+(Math.random()-.5)*jag;
+      d+=' L'+x.toFixed(1)+' '+y.toFixed(1); pts.push([x,y]);
+    }
+    d+=' L'+x1.toFixed(1)+' '+y1.toFixed(1); pts.push([x1,y1]);
+    return {d:d,pts:pts};
+  }
+  function strike(el){
+    var r=el.getBoundingClientRect(); if(!r.width) return;
+    var svg=el.querySelector(':scope > .zap-svg');
+    if(!svg){ svg=document.createElementNS(NS,'svg'); svg.setAttribute('class','zap-svg');
+      svg.setAttribute('aria-hidden','true'); el.appendChild(svg); }
+    var W=r.width*1.04, H=r.height*1.36; svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    svg.setAttribute('preserveAspectRatio','none'); svg.innerHTML='';
+    var ltr=Math.random()<.5, ya=H*(.25+Math.random()*.5), yb=H*(.25+Math.random()*.5);
+    var main=bolt(ltr?0:W, ya, ltr?W:0, yb, Math.min(H*.55,52), Math.max(11,Math.round(W/30)));
+    var paths=[[main.d,'zb']];
+    for(var b=0;b<2+Math.floor(Math.random()*2);b++){
+      var p=main.pts[2+Math.floor(Math.random()*(main.pts.length-4))];
+      var br=bolt(p[0],p[1],p[0]+(Math.random()-.5)*W*.22,p[1]+(Math.random()<.5?-1:1)*H*(.25+Math.random()*.25),14,5);
+      paths.push([br.d,'zr']);
+    }
+    paths.forEach(function(q){ var e=document.createElementNS(NS,'path'); e.setAttribute('d',q[0]);
+      e.setAttribute('class',q[1]); svg.appendChild(e);
+      var L=e.getTotalLength(); e.style.strokeDasharray=L; e.style.setProperty('--L',L); e.style.strokeDashoffset=L; });
+    svg.classList.remove('go'); void svg.getBoundingClientRect(); svg.classList.add('go');
+    el.classList.remove('zap-hit'); void el.offsetWidth; el.classList.add('zap-hit');
+  }
+  var visibles=new Set();
+  var io=new IntersectionObserver(function(ents){
+    ents.forEach(function(en){
+      if(en.isIntersecting){ if(!en.target.__zapped){ en.target.__zapped=1; setTimeout(function(){strike(en.target);}, en.target.tagName==='H1'?1300:250); }
+        visibles.add(en.target); }
+      else visibles.delete(en.target);
+    });
+  },{threshold:.6});
+  heads.forEach(function(h){ h.classList.add('zap'); io.observe(h); });
+  (function loop(){
+    setTimeout(function(){
+      if(!document.hidden && visibles.size){ var a=Array.from(visibles); strike(a[Math.floor(Math.random()*a.length)]); }
+      loop();
+    }, 5000+Math.random()*5000);
+  })();
+})();
+</script>
 </body>
 </html>
