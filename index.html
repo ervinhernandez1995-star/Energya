@@ -1583,6 +1583,34 @@ html.bot-lock, html.bot-lock body{ overflow:hidden; }
 @media (prefers-reduced-motion: reduce){
   .zap-svg{ display:none !important; } .zap.zap-hit{ animation:none !important; }
 }
+
+/* ── v28 · RENDIMIENTO EN CELULARES ─────────────────────────────────────
+   Más de 140 animaciones corrían a la vez aunque no se vieran, y en
+   celulares de gama media saturaban el procesador: la página se congelaba,
+   el navegador la recargaba ("me sacó") y los campos no respondían.
+   1) Lo que está fuera de pantalla se pausa (no cambia nada visible).
+   2) En celular se quitan los resplandores con filtro de las líneas
+      animadas y el temblor de fondo del cuerpo; el diseño se ve igual. */
+.anim-off, .anim-off *, .anim-off *::before, .anim-off *::after{ animation-play-state:paused !important; }
+html.lite body::after{ animation:none !important; }
+html.lite .fx-run, html.lite .zap-svg .zb, html.lite .zap-svg .zr,
+html.lite .gnd-line, html.lite [class*="wire"], html.lite .msg--think .volt path{ filter:none !important; }
+html.lite .zap.zap-hit{ animation:none !important; }
+html.lite .volt.is-live .w{ animation:wIgnite 620ms ease-out both !important; animation-delay:calc(var(--i) * 64ms) !important; }
+html.lite svg, html.lite svg *{ filter:none !important; }
+
+/* v28 · cotizador: botones − / + para la cantidad (en celular el teclado
+   numérico a veces no deja borrar o no abre) y letra de 16 px en los campos
+   para que el iPhone no haga zoom al tocarlos. */
+.stepper{ display:grid; grid-template-columns:46px 1fr 46px; gap:6px; align-items:stretch; }
+.stepper input{ text-align:center; -moz-appearance:textfield; }
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+.stepper__b{ border:1px solid var(--c-line-2); border-radius:var(--r); background:var(--c-void); color:var(--c-fg);
+  font:500 20px/1 var(--font-mono); cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  transition:border-color var(--d-fast) var(--ease-out), background-color var(--d-fast) var(--ease-out); }
+.stepper__b:hover{ border-color:var(--c-arc, #c4eef7); }
+.stepper__b:active{ background:rgba(196,238,247,.08); }
+@media (max-width:820px), (pointer:coarse){ .field input,.field select,.field textarea{ font-size:16px; } }
 </style>
 </head>
 <body>
@@ -2360,8 +2388,12 @@ html.bot-lock, html.bot-lock body{ overflow:hidden; }
                 </span>
               </span>
             </div>
-            <input type="number" id="q-units" name="units" min="1" max="9999" step="1" value="12" inputmode="numeric"
-                   aria-describedby="q-units-hint">
+            <div class="stepper">
+              <button type="button" class="stepper__b" data-paso="-1" aria-label="Quitar un punto">−</button>
+              <input type="text" id="q-units" name="units" value="12" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"
+                     aria-describedby="q-units-hint">
+              <button type="button" class="stepper__b" data-paso="1" aria-label="Agregar un punto">+</button>
+            </div>
             <span class="field__hint" id="q-units-hint">1 punto = 1 contacto, apagador, salida de iluminación o tablero secundario.</span>
           </div>
 
@@ -2655,7 +2687,7 @@ html.bot-lock, html.bot-lock body{ overflow:hidden; }
     var cell = 16, cols = 0, rows = 0, dpr = 1;
 
     function size(){
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = matchMedia('(pointer:coarse)').matches ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       var w = window.innerWidth, h = window.innerHeight;
       cv.width  = Math.floor(w * dpr);
       cv.height = Math.floor(h * dpr);
@@ -2703,7 +2735,8 @@ html.bot-lock, html.bot-lock body{ overflow:hidden; }
     if(reduced){ base(); }
     else{
       flicker();
-      setInterval(function(){ if(!document.hidden) flicker(); }, 130);
+      var liteCv = document.documentElement.classList.contains('lite') || matchMedia('(pointer:coarse)').matches;
+      setInterval(function(){ if(!document.hidden) flicker(); }, liteCv ? 450 : 130);
     }
 
     var rt;
@@ -2835,6 +2868,19 @@ html.bot-lock, html.bot-lock body{ overflow:hidden; }
     }, reduced ? 0 : 260);
   }
 
+  // v28 · botones − / + y selección completa al tocar el campo
+  document.querySelectorAll('.stepper__b').forEach(function(b){
+    b.addEventListener('click', function(){
+      var v = parseInt(elUnits.value, 10) || 0;
+      elUnits.value = Math.max(1, Math.min(9999, v + (+b.dataset.paso)));
+      elUnits.dispatchEvent(new Event('input', {bubbles:true}));
+    });
+  });
+  elUnits.addEventListener('input', function(){ var d = this.value.replace(/\D/g,'').slice(0,4); if(d !== this.value) this.value = d; });
+  elUnits.addEventListener('focus', function(){ var el = this; setTimeout(function(){ try{ el.select(); }catch(e){} }, 30); });
+  elUnits.addEventListener('blur', function(){
+    var v = parseInt(this.value, 10); if(!(v >= 1)){ this.value = 1; recalc(); } else if(v > 9999){ this.value = 9999; recalc(); }
+  });
   [elSvc, elUnits, elPrio, elProp, elZone].forEach(function(el){
     el.addEventListener('input',  recalc);
     el.addEventListener('change', recalc);
@@ -3954,6 +4000,19 @@ html.bot-lock, html.bot-lock body{ overflow:hidden; }
 <script src="/pulso.js" defer></script>
 <script defer src="/_vercel/insights/script.js"></script>
 
+<script>
+/* v28 · pausa de animaciones fuera de pantalla + modo ligero en celular */
+(function(){
+  var lite = matchMedia('(pointer:coarse)').matches || (navigator.hardwareConcurrency||8) <= 4 || (navigator.deviceMemory||8) <= 4;
+  if(lite) document.documentElement.classList.add('lite');
+  if(!('IntersectionObserver' in window)) return;
+  var zonas = document.querySelectorAll('main > section, footer.foot, .hero');
+  var io = new IntersectionObserver(function(ents){
+    ents.forEach(function(e){ e.target.classList.toggle('anim-off', !e.isIntersecting); });
+  }, {rootMargin:'150px 0px'});
+  zonas.forEach(function(z){ io.observe(z); });
+})();
+</script>
 <script>
 /* v27 · RAYOS EN TITULARES: h1, frase final y títulos de cada sección */
 (function(){
