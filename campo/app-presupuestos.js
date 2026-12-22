@@ -97,7 +97,7 @@ async function editarPresupuesto(p, lev){
       <div class="grid2"><label class="f"><span>Teléfono (WhatsApp)</span><input class="i" id="pTel" inputmode="tel" value="${esc(p.telefono)}"></label>
         <label class="f"><span>Vigencia (días)</span><input class="i" id="pVig" inputmode="numeric" value="${p.vigencia}"></label></div>
       <label class="f"><span>Dirección de la obra</span><textarea class="i" id="pDir" style="min-height:56px" placeholder="Calle, número, colonia, alcaldía o municipio">${esc(p.direccion)}</textarea></label>
-      <button class="btn sm dim" id="pGps">📍 Usar mi ubicación</button>
+      <button class="btn sm" id="pGps"><i class="ph ph-map-pin"></i>Usar mi ubicación</button>
       <label class="f" style="margin-top:12px"><span>Zona de precios ${zAuto?'<em class="ok">· detectada: '+esc(zAuto.n.split(' (')[0])+'</em>':''}</span>
         <select class="i" id="pZona">${ZONAS.map(x=>`<option value="${x.id}" ${x.id===p.zona?'selected':''}>${esc(x.n)} · ×${x.f.toFixed(2)}</option>`).join('')}</select></label>
       <label class="f"><span>Título del trabajo (va en el PDF)</span><input class="i" id="pTit" value="${esc(p.titulo)}" placeholder="ej. Instalación eléctrica y sistema de videovigilancia"></label>
@@ -108,9 +108,9 @@ async function editarPresupuesto(p, lev){
     <div class="card blk">
       <b>2 · Agregar conceptos</b>
       <div class="seg" id="segModo">
-        <button data-m="texto" class="${modo==='texto'?'on':''}">✍ Como lo pide</button>
-        <button data-m="catalogo" class="${modo==='catalogo'?'on':''}">☰ Catálogo</button>
-        <button data-m="libre" class="${modo==='libre'?'on':''}">✚ Libre</button>
+        <button data-m="texto" class="${modo==='texto'?'on':''}">Como lo pide</button>
+        <button data-m="catalogo" class="${modo==='catalogo'?'on':''}">Catálogo</button>
+        <button data-m="libre" class="${modo==='libre'?'on':''}">Libre</button>
       </div>
       <div id="modoCuerpo"></div>
     </div>
@@ -124,7 +124,7 @@ async function editarPresupuesto(p, lev){
       <div class="tot">
         <div class="r"><span>Subtotal</span><b>${money2(k.sub)}</b></div>
         ${k.minimo?`<div class="r"><span>Ajuste a cobro mínimo</span><b>${money2(k.minimo)}</b></div>`:''}
-        <div class="r"><span>Descuento <input class="i mini" id="pDes" inputmode="decimal" value="${p.descuento||0}"> %</span><b>${k.desc?'-'+money2(k.desc):'—'}</b></div>
+        <div class="r"><span>Descuento <input class="i mini" id="pDes" inputmode="decimal" value="${p.descuento||0}"> %</span><b>${k.desc?'-'+money2(k.desc):'$0'}</b></div>
         <div class="r"><span><label class="tgl in"><input type="checkbox" id="pIva" ${p.sinIva?'':'checked'}> IVA 16 %</label></span><b>${money2(k.iva)}</b></div>
         <div class="r grande"><span>TOTAL</span><b>${money2(k.total)}</b></div>
       </div>
@@ -181,9 +181,10 @@ async function editarPresupuesto(p, lev){
     document.querySelectorAll('#segModo button').forEach(b=>b.onclick=()=>{ leer(); modo=b.dataset.m; pintar(); });
     if($('#pRecalc')) $('#pRecalc').onclick=()=>{ if(!confirm('¿Quitar los precios fijos y calcular todo con el motor según la zona?')) return; p.partidas.forEach(L=>L.fijo=null); pintar(); };
     if($('#autWa')) $('#autWa').onclick=()=>{ leer(); waJefe(aj, `Hola, soy ${S.yo.nombre} (ENERGYA Campo). Pido autorización de descuento:\n\nPresupuesto ${p.folio} · ${p.cliente}\nZona: ${z.n}\nSubtotal: ${money2(k.sub)}\nDescuento solicitado: ${p.descuento} % (${money2(k.desc)})\nTotal con IVA: ${money2(k.total)}\nUtilidad ENERGYA quedaría en ${pct(k.margenEmp)}.\n\n¿Lo autorizas?`); };
-    if($('#autClave')) $('#autClave').onclick=async()=>{ const c=prompt('Clave (PIN) del coordinador o jefe:'); if(!c) return;
-      const us=(await usuariosDemo()).lista.filter(u=>u.rol==='coordinador'); const h=await hash(c); const quien=us.find(u=>u.pin===h);
-      if(!quien) return toast('Clave incorrecta'); p.autorizado={por:quien.nombre, ts:Date.now(), descuento:p.descuento}; await guardar(true); pintar(); toast('Descuento autorizado'); };
+    if($('#autClave')) $('#autClave').onclick=async()=>{ const c=prompt('Clave del jefe o contraseña de un coordinador:'); if(!c) return;
+      let d={}; try{ const r=await fetch(API_BASE+'/api/campo/autorizar',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.yo.token},body:JSON.stringify({clave:c})});
+        if(r.status===401) return sesionInvalida(); d=await r.json(); }catch(e){ return toast('Se necesita señal para validar la clave'); }
+      if(!d.ok) return toast(d.error||'Clave incorrecta'); p.autorizado={por:d.por, ts:Date.now(), descuento:p.descuento}; await guardar(true); pintar(); toast('Descuento autorizado'); };
     m.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{ leer(); p.estado=b.dataset.e; await guardar(true); pintar(); toast('Estado: '+p.estado); });
     $('#pGuardar').onclick = async()=>{ leer(); if(!p.cliente) return toast('Escribe el nombre del cliente'); await guardar(); };
     $('#pPdf').onclick = async()=>{ leer(); if(!p.cliente) { toast('Escribe el nombre del cliente'); $('#pCli').closest('details').open=true; $('#pCli').focus(); return; } await guardar(true); hojaPDF(p, aj); };
@@ -222,7 +223,7 @@ async function editarPresupuesto(p, lev){
     if(modo==='texto'){
       b.innerHTML = `<p class="muted" style="margin:8px 0">Escribe o dicta lo que pide el cliente. Puedes poner varios conceptos, uno por línea o separados con "y".</p>
         <textarea class="i" id="txIn" placeholder="5 salidas de alumbrado en sala comedor altura 5 metros&#10;3 contactos ocultos en cocina&#10;4 cámaras en estacionamiento a 30 metros del grabador">${esc(p._borrador||p._sugerencia||'')}</textarea>
-        <div class="row wrap" style="margin-top:8px"><button class="btn solid" id="txGo">Interpretar ⚡</button>${('webkitSpeechRecognition' in window||'SpeechRecognition' in window)?'<button class="btn dim" id="txMic">🎙 Dictar</button>':''}</div>
+        <div class="row wrap" style="margin-top:8px"><button class="btn solid" id="txGo"><i class="ph ph-sparkle"></i>Interpretar</button>${('webkitSpeechRecognition' in window||'SpeechRecognition' in window)?'<button class="btn dim" id="txMic">Dictar</button>':''}</div>
         <div id="txRes"></div>`;
       $('#txIn').oninput=e=>{ p._borrador=e.target.value; };
       $('#txGo').onclick=()=>{ interpretado = interpretar($('#txIn').value, cat); pintarInterpretado(); };
@@ -237,7 +238,7 @@ async function editarPresupuesto(p, lev){
           const pz = precioRef(c); const d=document.createElement('div'); d.className='cit';
           d.innerHTML=`${c.img&&IMG[c.img]?`<img src="${IMG[c.img]}" alt="">`:''}<div class="grow"><div>${esc(c.n)}</div><div class="muted">por ${esc(c.u)}${c.tipo==='equipo'?' · suministro':''}${c.ref?' · precio de referencia':''}</div></div><b>${money2(pz)}</b>`;
           d.onclick=()=>editarPartida(nuevaPartida(c,1,{}), p, aj, true, ()=>pintar()); l.appendChild(d); });
-        if(!items.length) l.innerHTML='<p class="muted">No está en el catálogo. Usa "✚ Libre" o pregúntale al Asesor.</p>'; };
+        if(!items.length) l.innerHTML='<p class="muted">No está en el catálogo. Usa «Libre» o pregúntale al Asesor.</p>'; };
       $('#ctB').oninput=pintarC; b.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{ filtro=filtro===x.dataset.g?'':x.dataset.g; b.querySelectorAll('[data-g]').forEach(y=>y.classList.toggle('on',y.dataset.g===filtro)); pintarC(); }); pintarC();
     } else {
       b.innerHTML = `<p class="muted" style="margin:8px 0">Para trabajos fuera de catálogo. Pon tu costo de material y las horas de cuadrilla: el motor agrega fondo, indirectos, utilidades y zona. O fija el precio directo.</p>
@@ -294,7 +295,7 @@ async function editarPresupuesto(p, lev){
 
 function chips(L){
   const P=L.params||{}; const c=[];
-  if(L.area) c.push('📍 '+L.area);
+  if(L.area) c.push(L.area);
   if(+P.altura>0) c.push('↕ '+P.altura+' m');
   if(L.p.includes('c') && P.canal && CANAL[P.canal]) c.push(CANAL[P.canal].n);
   if(L.p.includes('s') && P.sup && SUP[P.sup]) c.push(SUP[P.sup].n);
@@ -337,7 +338,7 @@ function editarPartida(L0, p, aj, esNuevo, alTerminar){
       ${L.tipo==='equipo'?`<div class="grid2"><label class="f"><span>Marca</span><input class="i" id="eMa" value="${esc(L.marca)}"></label><label class="f"><span>Modelo</span><input class="i" id="eMo" value="${esc(L.modelo)}"></label></div>`:''}
       <div class="grid2"><label class="f"><span>${L.tipo==='equipo'?'Costo proveedor':'Costo material'} c/u $</span><input class="i" id="eMat" inputmode="decimal" value="${L.mat}"></label>
         ${L.tipo!=='equipo'?`<label class="f"><span>Horas cuadrilla c/u</span><input class="i" id="eHH" inputmode="decimal" value="${L.hh}"></label>`:'<span></span>'}</div>
-      <label class="btn dim sm">📷 Foto para el PDF<input type="file" accept="image/*" id="eFoto" hidden></label> <span class="muted" id="eFotoTxt">${L.foto?'con foto':''}</span>
+      <label class="btn sm"><i class="ph ph-camera"></i>Foto para el PDF<input type="file" accept="image/*" id="eFoto" hidden></label> <span class="muted" id="eFotoTxt">${L.foto?'con foto':''}</span>
     </details>
     <div class="row wrap" style="margin-top:12px"><button class="btn solid" id="eOk">${esNuevo?'Agregar':'Guardar'}</button>
       ${esNuevo?'':'<button class="btn dim" id="eDup">Duplicar</button><button class="btn bad" id="eDel">Quitar</button>'}</div>`);
@@ -412,11 +413,11 @@ async function vistaAsesor(m){
   const aj = await ajustes();
   const hist = ((await DB.get('kv','asesor'))||{}).lista || [];
   m.innerHTML = `<span class="tag">Asesor</span><h1>¿Dudas en obra?</h1>
-    <div class="grid2"><button class="btn ok" id="asWa">💬 WhatsApp al jefe</button><button class="btn" id="asTel">📞 Llamar al jefe</button></div>
+    <div class="grid2"><button class="btn ok" id="asWa"><i class="ph ph-whatsapp-logo"></i>WhatsApp al jefe</button><button class="btn" id="asTel"><i class="ph ph-phone"></i>Llamar al jefe</button></div>
     <p class="muted" style="margin:8px 0 12px">Pregúntale primero a la IA (técnica, precios, normas). Si no queda claro, o es un descuento, un cambio de alcance o algo de seguridad, consulta a ${esc(aj.jefeNombre)}.</p>
     <div id="chat" class="chat"></div>
     <div class="row wrap" id="sugs" style="margin:8px 0">${['¿Qué calibre uso para un minisplit de 1.5 toneladas a 20 m?','¿Cuánto cobro por 5 contactos ocultos en Polanco?','¿Cómo mido una tierra física y qué valor es bueno?','El cliente pide 15 % de descuento'].map(s=>`<button class="chip">${esc(s)}</button>`).join('')}</div>
-    <div class="chatIn"><textarea class="i" id="asIn" rows="1" placeholder="Escribe tu duda…"></textarea>${('webkitSpeechRecognition' in window||'SpeechRecognition' in window)?'<button class="btn dim" id="asMic" aria-label="Dictar">🎙</button>':''}<button class="btn solid" id="asGo">Enviar</button></div>
+    <div class="chatIn"><textarea class="i" id="asIn" rows="1" placeholder="Escribe tu duda…"></textarea>${('webkitSpeechRecognition' in window||'SpeechRecognition' in window)?'<button class="btn dim" id="asMic" aria-label="Dictar">Dictar</button>':''}<button class="btn solid" id="asGo">Enviar</button></div>
     <button class="btn dim sm" id="asLimpiar" style="margin-top:10px">Borrar conversación</button>`;
   const chat=$('#chat');
   const burbuja=(quien, html, extra)=>{ const d=document.createElement('div'); d.className='msg '+quien; d.innerHTML=html; if(extra) d.appendChild(extra); chat.appendChild(d); d.scrollIntoView({block:'end', behavior:'smooth'}); return d; };

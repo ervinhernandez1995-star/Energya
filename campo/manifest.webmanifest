@@ -7,8 +7,8 @@
   "scope": "/campo/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#050505",
-  "theme_color": "#050505",
+  "background_color": "#0a0a0b",
+  "theme_color": "#0a0a0b",
   "categories": ["business", "productivity"],
   "icons": [
     {"src": "/campo/icono-192.png", "sizes": "192x192", "type": "image/png"},
