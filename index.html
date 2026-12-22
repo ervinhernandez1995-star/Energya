@@ -1611,6 +1611,85 @@ html.lite svg, html.lite svg *{ filter:none !important; }
 .stepper__b:hover{ border-color:var(--c-arc, #c4eef7); }
 .stepper__b:active{ background:rgba(196,238,247,.08); }
 @media (max-width:820px), (pointer:coarse){ .field input,.field select,.field textarea{ font-size:16px; } }
+/* ═══ v29 · COTIZADOR "PRECIO JUSTO" ═══
+.qz [hidden], .qz-tarifa[hidden], .qz-ahorro[hidden], .qz-sug[hidden]{ display:none !important; }════════════════════════════════════ */
+.qz{ gap:10px; }
+.qz__t{ display:flex; align-items:center; gap:10px; font-size:var(--t-sm); letter-spacing:var(--tr-mid); text-transform:uppercase; color:var(--c-fg); }
+.qz__n{ width:24px; height:24px; display:grid; place-items:center; border:1px solid var(--c-line-3); font-size:var(--t-xs); color:var(--c-gray); flex:none; }
+.qz-svc{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+@media (min-width:700px){ .qz-svc{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.qz-op{ all:unset; box-sizing:border-box; cursor:pointer; display:grid; grid-template-columns:auto 1fr; grid-template-areas:"i b" "s s"; gap:6px 10px; align-items:center; align-content:start;
+  padding:12px; border:1px solid var(--c-line-2); background:var(--c-void); transition:border-color .15s, background-color .15s;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent; min-height:64px; }
+.qz-op i{ grid-area:i; font-style:normal; font-size:20px; line-height:1; }
+.qz-op b{ grid-area:b; font-size:var(--t-base); font-weight:600; color:var(--c-fg); line-height:1.25; }
+.qz-op small{ grid-area:s; font-size:var(--t-xs); color:var(--c-dim); line-height:1.4; }
+.qz-op:hover{ border-color:var(--c-line-3); }
+.qz-op[aria-checked="true"]{ border-color:var(--c-fg); background:var(--a-08); box-shadow:inset 0 0 0 1px var(--c-fg); }
+.qz-op:focus-visible, .qz-pill:focus-visible, .qz-chip:focus-visible{ outline:2px solid var(--c-ok); outline-offset:2px; }
+.qz-paq{ border:1px dashed var(--c-line-2); padding:10px 12px; }
+.qz-paq__t{ font-size:var(--t-xs); color:var(--c-gray); margin-bottom:8px; letter-spacing:var(--tr-tight); }
+.qz-paq__t b{ color:var(--c-ok); font-weight:600; }
+.qz-paq__l{ display:flex; flex-wrap:wrap; gap:6px; }
+.qz-chip{ all:unset; box-sizing:border-box; cursor:pointer; padding:8px 11px; border:1px solid var(--c-line-2); font-size:var(--t-xs);
+  color:var(--c-fg); line-height:1.3; touch-action:manipulation; transition:border-color .15s, background-color .15s; }
+.qz-chip span{ color:var(--c-ok); margin-left:6px; white-space:nowrap; }
+.qz-chip:hover{ border-color:var(--c-line-3); }
+.qz-chip[aria-pressed="true"]{ border-color:var(--c-ok-line); background:var(--c-ok-soft); }
+.qz-cant{ display:flex; align-items:center; gap:12px; }
+.qz-cant .stepper{ flex:0 1 260px; }
+.qz-cant__u{ font-size:var(--t-sm); color:var(--c-gray); }
+#qzCant[data-off="true"] .qz-cant{ opacity:.35; pointer-events:none; }
+.qz-check{ display:flex; align-items:flex-start; gap:10px; font-size:var(--t-sm); color:var(--c-gray); cursor:pointer; line-height:1.45; }
+.qz .qz-check::before{ content:none; }
+.qz .qz-check{ text-transform:none; letter-spacing:normal; font-size:var(--t-sm); color:var(--c-gray); }
+.qz .qz-check input{ width:18px; height:18px; margin:1px 0 0; accent-color:#00c853; flex:none; appearance:auto; -webkit-appearance:checkbox; padding:0; border:0; background:none; }
+.qz-check b{ color:var(--c-ok); font-weight:600; }
+.qz-zona{ position:relative; }
+.qz-sug{ position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:30; background:#0b0b0b; border:1px solid var(--c-line-3);
+  max-height:300px; overflow-y:auto; box-shadow:0 18px 40px rgba(0,0,0,.6); }
+.qz-sug button{ all:unset; box-sizing:border-box; width:100%; cursor:pointer; display:flex; justify-content:space-between; gap:10px;
+  padding:10px 12px; font-size:var(--t-sm); color:var(--c-fg); border-bottom:1px solid var(--c-line); }
+.qz-sug button small{ color:var(--c-dim); font-size:var(--t-xs); }
+.qz-sug button em{ font-style:normal; font-size:var(--t-nano); letter-spacing:var(--tr-mid); text-transform:uppercase; padding:2px 6px; border:1px solid currentColor; white-space:nowrap; align-self:center; }
+.qz-sug button:hover, .qz-sug button[aria-selected="true"]{ background:var(--a-08); }
+.qz-sug .qz-sug__vacio{ padding:12px; font-size:var(--t-xs); color:var(--c-gray); line-height:1.5; }
+.qz-tarifa{ display:grid; grid-template-columns:auto 1fr; gap:4px 12px; align-items:center; padding:12px; border:1px solid; border-color:var(--zc,#333);
+  background:color-mix(in srgb, var(--zc,#333) 7%, transparent); }
+.qz-tarifa b{ font-size:var(--t-sm); color:var(--zc); letter-spacing:var(--tr-tight); }
+.qz-tarifa strong{ font-size:var(--t-md); color:var(--zc); justify-self:end; }
+.qz-tarifa p{ grid-column:1 / -1; margin:0; font-size:var(--t-xs); color:var(--c-gray); line-height:1.5; }
+.qz-pills{ display:flex; flex-wrap:wrap; gap:6px; }
+.qz-pill{ all:unset; box-sizing:border-box; cursor:pointer; padding:9px 12px; border:1px solid var(--c-line-2); font-size:var(--t-xs); color:var(--c-gray);
+  touch-action:manipulation; transition:all .15s; }
+.qz-pill:hover{ border-color:var(--c-line-3); color:var(--c-fg); }
+.qz-pill[aria-checked="true"]{ border-color:var(--c-fg); color:var(--c-fg); background:var(--a-08); }
+.qz-pill.urg[aria-checked="true"]{ border-color:var(--c-led); color:var(--c-led); }
+/* resultado */
+.qz-res__que{ font-size:var(--t-sm); color:var(--c-gray); margin:4px 0 6px; letter-spacing:var(--tr-tight); }
+.qz-ahorro{ margin:12px 0 4px; padding:10px 12px; border:1px solid var(--c-ok-line); background:var(--c-ok-soft); color:var(--c-ok);
+  font-size:var(--t-sm); line-height:1.45; box-shadow:var(--glow-ok); }
+.qz-ahorro b{ font-size:var(--t-md); }
+.qz-des{ margin:14px 0 0; }
+.qz-des .crow dd.v-ok{ color:var(--c-ok); }
+.qz-des .crow dd.v-up{ color:var(--c-led); }
+.qz-benef{ margin-top:16px; border-top:1px solid var(--c-line); padding-top:12px; }
+.qz-benef__t{ font-size:var(--t-nano); letter-spacing:var(--tr-wide); text-transform:uppercase; color:var(--c-dim); margin-bottom:8px; }
+.qz-benef ul{ list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.qz-benef li{ font-size:var(--t-xs); color:var(--c-gray); line-height:1.45; padding-left:18px; position:relative; }
+.qz-benef li::before{ content:"✓"; position:absolute; left:0; color:var(--c-ok); }
+
+/* barra fija de precio en celular: el precio siempre a la vista mientras eliges */
+.qz-barra{ position:fixed; left:10px; right:10px; bottom:10px; z-index:80; display:none; align-items:center; gap:12px;
+  padding:12px 14px; background:rgba(8,8,8,.96); border:1px solid var(--c-line-3); box-shadow:0 12px 30px rgba(0,0,0,.6);
+  cursor:pointer; -webkit-tap-highlight-color:transparent; backdrop-filter:blur(8px); }
+.qz-barra small{ display:block; font-size:var(--t-nano); letter-spacing:var(--tr-wide); text-transform:uppercase; color:var(--c-dim); }
+.qz-barra b{ font-size:var(--t-md); color:var(--c-fg); }
+.qz-barra span.ah{ margin-left:auto; font-size:var(--t-xs); color:var(--c-ok); text-align:right; }
+@media (max-width:900px){ body.qz-on .qz-barra{ display:flex; } body.qz-on .bot__fab{ opacity:0; pointer-events:none; } }
+.qz-promos{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.qz-promos span{ font-size:var(--t-xs); color:var(--c-gray); border:1px solid var(--c-line-2); padding:6px 10px; }
+.qz-promos b{ color:var(--c-ok); font-weight:600; margin-right:4px; }
 </style>
 </head>
 <body>
@@ -2348,8 +2427,15 @@ html.lite svg, html.lite svg *{ filter:none !important; }
 
     <div class="sechead reveal">
       <span class="tag">MODULO.03 / COTIZADOR</span>
-      <h2>[ Cotizador y programación de visita ]</h2>
-      <p>Configura el alcance y obtén un rango preliminar al instante. El monto se ajusta conforme cambias los campos.</p>
+      <h2>[ Cotiza en 1 minuto · precio justo para tu zona ]</h2>
+      <p>Elige qué necesitas y dónde: te damos el precio al instante, con descuento si estás cerca de nosotros. La visita para confirmarlo no cuesta.</p>
+      <div class="qz-promos" aria-label="Promociones vigentes">
+        <span><b>−10%</b> en tu primer servicio</span>
+        <span><b>hasta −12%</b> Tarifa Vecino en el oriente</span>
+        <span><b>−5%</b> si nos dejas elegir el día</span>
+        <span><b>−5%</b> para ti y tu vecino</span>
+        <span><b>$0</b> visita y diagnóstico</span>
+      </div>
     </div>
 
     <div class="quote">
@@ -2364,68 +2450,48 @@ html.lite svg, html.lite svg *{ filter:none !important; }
 
         <div class="form__grid">
 
-          <div class="field field--wide">
-            <label for="q-service">Servicio requerido</label>
-            <select id="q-service" name="service">
-              <option value="electrico">Instalaciones eléctricas · media y baja tensión / UVIE</option>
-              <option value="cctv">Videovigilancia CCTV y control de acceso</option>
-              <option value="mantenimiento">Mantenimiento comercial y de plazas</option>
-              <option value="redes">Cableado estructurado, voz y datos</option>
-              <option value="plomeria">Plomería e hidrosanitaria industrial</option>
-              <option value="acabados">Tablaroca, carpintería y acabados</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <div class="field__head">
-              <label for="q-units" id="q-units-label">Cantidad de puntos / salidas</label>
-              <span class="hint">
-                <button class="hint__btn" type="button" id="ptHint" aria-expanded="false"
-                        aria-controls="ptCard" aria-label="Qué es un punto o salida">[?]</button>
-                <span class="hint__card" id="ptCard" role="tooltip">
-                  En ingeniería, un <b>punto</b> o <b>salida</b> es cada elemento individual
-                  que requiere canalización, cableado o conexión en la obra.
-                </span>
-              </span>
+          <!-- ═══ v29 · COTIZADOR "PRECIO JUSTO" — 4 pasos, sin tecnicismos ═══ -->
+          <div class="field field--wide qz">
+            <div class="qz__t"><b class="qz__n">1</b><span>¿Qué necesitas?</span></div>
+            <div class="qz-svc" id="qzSvc" role="radiogroup" aria-label="Servicio"></div>
+            <div class="qz-paq" id="qzPaqBox">
+              <div class="qz-paq__t">Trabajos frecuentes con <b>precio cerrado</b></div>
+              <div class="qz-paq__l" id="qzPaq"></div>
             </div>
-            <div class="stepper">
-              <button type="button" class="stepper__b" data-paso="-1" aria-label="Quitar un punto">−</button>
-              <input type="text" id="q-units" name="units" value="12" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"
-                     aria-describedby="q-units-hint">
-              <button type="button" class="stepper__b" data-paso="1" aria-label="Agregar un punto">+</button>
+          </div>
+
+          <div class="field field--wide qz" id="qzCant">
+            <div class="qz__t"><b class="qz__n">2</b><span id="q-units-label">¿Cuántos?</span></div>
+            <div class="qz-cant">
+              <div class="stepper">
+                <button type="button" class="stepper__b" data-paso="-1" aria-label="Quitar uno">−</button>
+                <input type="text" id="q-units" name="units" value="6" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off"
+                       aria-labelledby="q-units-label" aria-describedby="q-units-hint">
+                <button type="button" class="stepper__b" data-paso="1" aria-label="Agregar uno">+</button>
+              </div>
+              <span class="qz-cant__u" id="qzUnidad">puntos</span>
             </div>
-            <span class="field__hint" id="q-units-hint">1 punto = 1 contacto, apagador, salida de iluminación o tablero secundario.</span>
+            <span class="field__hint" id="q-units-hint"></span>
+            <label class="qz-check"><input type="checkbox" id="qzNoSe"> <span>No sé cuántos — que lo revisen en la visita gratis</span></label>
           </div>
 
-          <div class="field">
-            <label for="q-priority">Prioridad</label>
-            <select id="q-priority" name="priority">
-              <option value="1">Programada · calendario abierto</option>
-              <option value="1.18">Prioritaria · dentro de 72 h</option>
-              <option value="1.45">Emergencia · atención inmediata</option>
-            </select>
+          <div class="field field--wide qz">
+            <div class="qz__t"><b class="qz__n">3</b><span>¿Dónde es?</span></div>
+            <div class="qz-zona">
+              <input type="text" id="qzZona" autocomplete="off" spellcheck="false"
+                     placeholder="Tu colonia o alcaldía (ej. Cerro de la Estrella)"
+                     role="combobox" aria-expanded="false" aria-controls="qzSug" aria-autocomplete="list">
+              <div class="qz-sug" id="qzSug" role="listbox" hidden></div>
+            </div>
+            <div class="qz-tarifa" id="qzTarifa" hidden></div>
           </div>
 
-          <div class="field">
-            <label for="q-property">Tipo de inmueble</label>
-            <select id="q-property" name="property">
-              <option value="1">Local comercial</option>
-              <option value="1.12">Plaza / corporativo</option>
-              <option value="1.25">Nave industrial</option>
-              <option value="0.95">Casa / departamento (residencial)</option>
-              <option value="0.951">Condominio / fraccionamiento</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="q-zone">Zona</label>
-            <select id="q-zone" name="zone">
-              <option value="0">[ZONA CENTRO] · Cuauhtémoc, Benito Juárez, M. Hidalgo, V. Carranza</option>
-              <option value="0">[ZONA NORTE] · GAM, Azcapotzalco, Tlalnepantla, Naucalpan, Atizapán</option>
-              <option value="0">[ZONA SUR] · Coyoacán, Tlalpan, Á. Obregón, Cuajimalpa, Xochimilco</option>
-              <option value="1800">[ZONA CONURBADA] · Ecatepec, Neza, Chimalhuacán, Chalco, Tecámac</option>
-              <option value="4500">[FORÁNEO / PROYECTO] · EdoMex extenso, Hidalgo, Morelos, Puebla</option>
-            </select>
+          <div class="field field--wide qz">
+            <div class="qz__t"><b class="qz__n">4</b><span>Unos detalles</span></div>
+            <div class="qz-pills" id="qzInm" role="radiogroup" aria-label="Tipo de inmueble"></div>
+            <div class="qz-pills" id="qzUrg" role="radiogroup" aria-label="Urgencia"></div>
+            <label class="qz-check"><input type="checkbox" id="qzFlex"> <span>Día flexible: ustedes eligen el día de esta semana <b>−5%</b></span></label>
+            <label class="qz-check"><input type="checkbox" id="qzVecino"> <span>Un vecino también quiere el servicio <b>−5% para los dos</b></span></label>
           </div>
 
           <div class="field">
@@ -2482,24 +2548,26 @@ html.lite svg, html.lite svg *{ filter:none !important; }
         <span class="xh xh--tr" aria-hidden="true">+</span>
         <span class="xh xh--bl" aria-hidden="true">+</span>
 
-        <div class="readout__hd"><span>[ OUTPUT.ESTIMACION ]</span><span id="calcState">● LISTO</span></div>
+        <div class="readout__hd"><span>[ TU PRECIO JUSTO ]</span><span id="calcState">● LISTO</span></div>
 
-        <div class="readout__amount" id="amount">$16,200 – $21,900</div>
-        <div class="readout__cur">MXN · IVA NO INCLUIDO</div>
+        <div class="qz-res__que" id="qzQue">Electricidad · 6 puntos</div>
+        <div class="readout__amount" id="amount">$—</div>
+        <div class="readout__cur" id="amountNota">MXN · IVA NO INCLUIDO · RANGO PRELIMINAR</div>
+        <div class="qz-ahorro" id="qzAhorro" hidden></div>
 
-        <div class="readout__meter" aria-hidden="true"><i id="meter"></i></div>
-        <div class="readout__scale" aria-hidden="true"><span>0</span><span>100K</span><span>200K</span><span>300K</span><span>400K+</span></div>
+        <dl class="qz-des" id="qzDes"></dl>
 
-        <dl>
-          <div class="crow"><dt>Partida</dt><dd id="rService">ELÉCTRICO / UVIE</dd></div>
-          <div class="crow"><dt>Volumen</dt><dd id="rUnits">12 puntos / salidas físicas</dd></div>
-          <div class="crow"><dt>Duración estimada</dt><dd class="dim" id="rDays">5 días hábiles</dd></div>
-          <div class="crow"><dt>Ventana de visita</dt><dd id="rEta">&lt; 48 h</dd></div>
-        </dl>
+        <div class="qz-benef">
+          <div class="qz-benef__t">Siempre incluido</div>
+          <ul id="qzBenef"></ul>
+        </div>
 
         <div class="readout__log" id="log" role="status"></div>
       </aside>
 
+    </div>
+    <div class="qz-barra" id="qzBarra" role="button" tabindex="0" aria-label="Ver el detalle del precio">
+      <div><small>Tu precio estimado</small><b id="qzBarraP">—</b></div><span class="ah" id="qzBarraA"></span>
     </div>
   </div>
 </section>
@@ -2513,7 +2581,7 @@ html.lite svg, html.lite svg *{ filter:none !important; }
     </div>
     <div class="faq">
       <details><summary>¿Cuánto cuesta la visita técnica?</summary><p>La visita de levantamiento es sin costo: medimos, tomamos fotos y te enviamos un presupuesto desglosado con calendario de obra.</p></details>
-      <details><summary>¿En qué zonas trabajan?</summary><p>En toda la Ciudad de México y el Estado de México con cuadrilla propia: zona centro en menos de 2 horas, norte y sur en menos de 3 y zona conurbada (Ecatepec, Neza, Chalco, Valle de Chalco, Ixtapaluca, Tecámac) en menos de 4.</p></details>
+      <details><summary>¿En qué zonas trabajan?</summary><p>En toda la Ciudad de México (las 16 alcaldías) y la zona metropolitana del Estado de México. El precio se ajusta a tu zona: en el oriente (Iztapalapa, Tláhuac, Valle de Chalco, Chalco, Ixtapaluca, Neza, La Paz) tienes Tarifa Vecino con hasta 12% de descuento porque estamos cerca; en el resto de la ciudad pagas el precio base, sin cargos ocultos por traslado. Escribe tu colonia en el cotizador y te decimos tu tarifa al instante.</p></details>
       <details><summary>¿Dan garantía?</summary><p>Sí. Damos garantía por escrito de 6 meses en mano de obra y de 1 año en los materiales que instalamos. Los equipos (cámaras, grabadores, bombas, etc.) tienen la garantía de su marca, que se tramita con el proveedor, y te apoyamos en el trámite.</p></details>
       <details><summary>¿Hacen la verificación UVIE?</summary><p>Sí. Ejecutamos la instalación conforme a la NOM-001-SEDE y acompañamos el trámite con la Unidad de Verificación hasta que el dictamen queda aprobado.</p></details>
       <details><summary>¿Atienden casas y condominios?</summary><p>Sí. Además de comercios, plazas e industria, atendemos casas, departamentos, condominios y fraccionamientos: instalación eléctrica, cámaras, bombas, fugas y mantenimiento de áreas comunes.</p></details>
@@ -2660,6 +2728,7 @@ html.lite svg, html.lite svg *{ filter:none !important; }
 
 </div>
 
+<script src="/tarifas.js"></script>
 <script>
 (function(){
   'use strict';
@@ -2777,127 +2846,233 @@ html.lite svg, html.lite svg *{ filter:none !important; }
     });
   }
 
-  /* ── 6 · COTIZADOR ─────────────────────────────────────── */
-  var CATALOG = {
-    electrico:    { name:'ELÉCTRICO / UVIE',    unit:'punto',  plural:'puntos',  base:5200, per:980,  days:.38,
-                    tail:' / salidas físicas',
-                    def:'1 punto = 1 contacto, apagador, salida de iluminación o tablero secundario.' },
-    cctv:         { name:'CCTV / ACCESOS',      unit:'cámara', plural:'cámaras', base:6800, per:2450, days:.5,
-                    tail:' / puntos de vigilancia',
-                    def:'1 punto = 1 cámara, lector biométrico o sensor de acceso.' },
-    mantenimiento:{ name:'MANTENIMIENTO',       unit:'m²',     plural:'m²',      base:3600, per:48,   days:.022,
-                    tail:' / área de intervención',
-                    def:'1 punto = 1 área de intervención o tramo de 10 m².' },
-    redes:        { name:'VOZ Y DATOS',         unit:'nodo',   plural:'nodos',   base:5400, per:1180, days:.3,
-                    tail:' / salidas de red',
-                    def:'1 punto = 1 nodo de red / jack RJ45 doble o caída de fibra.' },
-    plomeria:     { name:'HIDROSANITARIO',      unit:'salida', plural:'salidas', base:4400, per:1380, days:.45,
-                    tail:' / salidas físicas',
-                    def:'1 punto = 1 mueble sanitario, toma de agua, bomba o bajada.' },
-    acabados:     { name:'TABLAROCA / ACABADOS',unit:'m²',     plural:'m²',      base:2900, per:640,  days:.075,
-                    tail:' / área de intervención',
-                    def:'1 punto = 1 área de intervención o tramo de 10 m².' }
-  };
-  var ETA = { '1':'< 48 H', '1.18':'< 24 H', '1.45':'< 2 H' };
-
+  /* ── 6 · COTIZADOR "PRECIO JUSTO" (v29) ────────────────────
+     Todo el cálculo vive en /tarifas.js (lo comparte la app del cliente).
+     Aquí solo se pinta: 4 pasos, precio por zona y promociones. */
+  var TAR = window.ENERGYA_TARIFAS;
   var form   = $('#quoteForm');
-  var elSvc  = $('#q-service'),  elUnits = $('#q-units'), elPrio = $('#q-priority');
-  var elProp = $('#q-property'), elZone  = $('#q-zone');
-  var unitsHint  = $('#q-units-hint');
-  var outAmount = $('#amount'), outMeter = $('#meter'), outState = $('#calcState');
-  var outSvc = $('#rService'),  outUnits = $('#rUnits'), outDays = $('#rDays'), outEta = $('#rEta');
+  var elUnits = $('#q-units');
+  var unitsHint = $('#q-units-hint');
+  var outAmount = $('#amount'), outState = $('#calcState');
   var logBox = $('#log');
   var busy = null;
-
-  function money(n){
-    return '$' + (Math.max(0, Math.round(n / 100) * 100)).toLocaleString('es-MX');
-  }
+  var QZ = { servicio:'electrico', paquete:null, unidades:6, noSe:false, inmueble:'casa', urgencia:'programada',
+             zona:null, promos:{ bienvenida:true, flexible:false, vecinos:false } };
+  var ULTIMO = null;
 
   function stamp(){
     var d = new Date();
     return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
   }
-
   function pushLog(text){
     var s = document.createElement('span');
     s.textContent = text;
     logBox.appendChild(s);
-    while(logBox.children.length > 14) logBox.removeChild(logBox.firstChild);
+    while(logBox.children.length > 8) logBox.removeChild(logBox.firstChild);
     logBox.scrollTop = logBox.scrollHeight;
+  }
+  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var $$q = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  // ── construir opciones ──
+  (function construir(){
+    $('#qzSvc').innerHTML = Object.keys(TAR.SERVICIOS).map(function(k){
+      var s = TAR.SERVICIOS[k];
+      return '<button type="button" class="qz-op" role="radio" data-s="' + k + '" aria-checked="false"><i>' + s.icono + '</i><b>' +
+             esc(s.nombre) + '</b><small>' + esc(s.desc) + '</small></button>';
+    }).join('');
+    $('#qzInm').innerHTML = Object.keys(TAR.INMUEBLES).map(function(k){
+      return '<button type="button" class="qz-pill" role="radio" data-i="' + k + '" aria-checked="false">' + esc(TAR.INMUEBLES[k].nombre) + '</button>';
+    }).join('');
+    $('#qzUrg').innerHTML = Object.keys(TAR.URGENCIAS).map(function(k){
+      return '<button type="button" class="qz-pill urg" role="radio" data-u="' + k + '" aria-checked="false">' +
+             (k === 'emergencia' ? '🚨 ' : k === 'pronto' ? '⏱ ' : '📅 ') + esc(TAR.URGENCIAS[k].nombre) + '</button>';
+    }).join('');
+    $('#qzBenef').innerHTML = TAR.BENEFICIOS.map(function(b){ return '<li>' + esc(b) + '</li>'; }).join('');
+  })();
+
+  function pintarPaquetes(){
+    var L = TAR.PAQUETES.filter(function(p){ return p.servicio === QZ.servicio; });
+    $('#qzPaqBox').hidden = !L.length;
+    $('#qzPaq').innerHTML = L.map(function(p){
+      var r = TAR.cotizar({ servicio:p.servicio, paquete:p.id, inmueble:QZ.inmueble, urgencia:QZ.urgencia, zona:QZ.zona, promos:QZ.promos });
+      return '<button type="button" class="qz-chip" data-p="' + p.id + '" aria-pressed="' + (QZ.paquete === p.id) + '" title="' + esc(p.incluye) + '">' +
+             esc(p.nombre) + '<span>' + TAR.dinero(r.final) + '</span></button>';
+    }).join('');
   }
 
   function calc(announce){
-    var cfg   = CATALOG[elSvc.value];
-    var units = Math.max(1, Math.min(9999, parseInt(elUnits.value, 10) || 1));
-    var prio  = parseFloat(elPrio.value) || 1;
-    var prop  = parseFloat(elProp.value) || 1;
-    var zone  = parseFloat(elZone.value) || 0;
+    var s = TAR.SERVICIOS[QZ.servicio];
+    var r = TAR.cotizar({ servicio:QZ.servicio, paquete:QZ.paquete, unidades:QZ.noSe ? s.def : QZ.unidades,
+                          inmueble:QZ.inmueble, urgencia:QZ.urgencia, zona:QZ.zona, promos:QZ.promos });
+    ULTIMO = r;
+    // marcas visuales
+    $$q('#qzSvc .qz-op').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.s === QZ.servicio); });
+    $$q('#qzInm .qz-pill').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.i === QZ.inmueble); });
+    $$q('#qzUrg .qz-pill').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.u === QZ.urgencia); });
+    $('#qzUnidad').textContent = (QZ.unidades == 1 ? s.unidad : s.plural);
+    unitsHint.textContent = QZ.paquete ? r.paquete.incluye : s.ayuda;
+    $('#qzCant').dataset.off = (QZ.paquete || QZ.noSe) ? 'true' : 'false';
+    $('#qzFlex').disabled = QZ.urgencia !== 'programada';
+    if(QZ.urgencia !== 'programada'){ $('#qzFlex').checked = false; QZ.promos.flexible = false; }
+    pintarPaquetes();
 
-    // descuento por volumen: hasta 12% en alcances grandes
-    var scale = Math.max(.88, 1 - Math.log10(Math.max(1, units)) * .045);
-    var core  = (cfg.base + cfg.per * units * scale) * prio * prop + zone;
-    var low   = core * .88, high = core * 1.14;
-    var days  = Math.max(1, Math.ceil(cfg.days * units * (prio > 1.2 ? .8 : 1)));
-
-    outAmount.textContent = money(low) + ' – ' + money(high);
-    outSvc.textContent    = cfg.name;
-    outUnits.textContent  = units + ' ' + (units === 1 ? cfg.unit : cfg.plural) + cfg.tail;
-    outDays.textContent   = days + (days === 1 ? ' DÍA HÁBIL' : ' DÍAS HÁBILES');
-    outEta.textContent    = ETA[elPrio.value] || '< 48 H';
-
-    // el rótulo se mantiene estable; el subtexto vivo es el que enseña
-    unitsHint.textContent = cfg.def;
-    elUnits.setAttribute('aria-label', 'Cantidad de ' + cfg.plural);
-
-    // medidor: posición relativa dentro de un rango 0 – 400k
-    var pct = Math.max(6, Math.min(100, (core / 400000) * 100));
-    outMeter.style.width = pct.toFixed(1) + '%';
-
-    if(announce){
-      pushLog('[' + stamp() + '] ' + cfg.name + ' · ' + units + ' ' + cfg.plural + ' · factor ' + (prio * prop).toFixed(2));
-      if(zone > 0) pushLog('[' + stamp() + '] Cargo por traslado aplicado: $' + zone.toLocaleString('es-MX'));
-    }
+    // resultado
+    var que = r.paquete ? r.paquete.nombre : (s.nombre + ' · ' + (QZ.noSe ? 'cantidad por definir' : r.unidades + ' ' + (r.unidades === 1 ? s.unidad : s.plural)));
+    $('#qzQue').textContent = que + ' · ' + r.inmueble.nombre.toLowerCase();
+    outAmount.textContent = QZ.noSe ? 'Desde ' + TAR.dinero(r.min) : (TAR.dinero(r.min) + ' – ' + TAR.dinero(r.max));
+    $('#amountNota').textContent = r.paquete ? 'MXN · IVA NO INCLUIDO · PRECIO CERRADO' : 'MXN · IVA NO INCLUIDO · RANGO PRELIMINAR';
+    var ah = $('#qzAhorro');
+    if(r.ahorro > 0){ ah.hidden = false; ah.innerHTML = 'Te ahorras <b>' + TAR.dinero(r.ahorro) + '</b> frente al precio normal' + (QZ.zona ? ' en ' + esc(QZ.zona.nombre) : '') + '.'; }
+    else ah.hidden = true;
+    var filas = [['Servicio', TAR.dinero(r.base), '']];
+    if(QZ.zona){ filas.push([r.tarifa.nombre, (r.ajusteZona > 0 ? '+' : r.ajusteZona < 0 ? '−' : '') + TAR.dinero(Math.abs(r.ajusteZona)), r.ajusteZona < 0 ? 'v-ok' : r.ajusteZona > 0 ? 'v-up' : '']); }
+    else filas.push(['Tu zona', 'elige tu colonia ↖', '']);
+    r.promos.forEach(function(p){ filas.push([p.nombre + ' (−' + Math.round(p.pct * 100) + '%)', '', 'v-ok']); });
+    if(r.descuento > 0) filas.push(['Promociones' + (r.topado ? ' (tope 22%)' : ''), '−' + TAR.dinero(r.descuento), 'v-ok']);
+    filas.push(['Duración', r.dias + (r.dias === 1 ? ' día' : ' días'), '']);
+    filas.push(['Visita', r.urgencia.ventana, '']);
+    $('#qzDes').innerHTML = filas.map(function(f){ return '<div class="crow"><dt>' + esc(f[0]) + '</dt><dd class="' + f[2] + '">' + esc(f[1]) + '</dd></div>'; }).join('');
+    var bp = $('#qzBarraP'); if(bp){ bp.textContent = outAmount.textContent; $('#qzBarraA').textContent = r.ahorro > 0 ? 'ahorras ' + TAR.dinero(r.ahorro) + ' ›' : 'ver detalle ›'; }
+    if(announce){ pushLog('[' + stamp() + '] ' + que + ' · ' + (QZ.zona ? r.tarifa.nombre : 'sin zona') + ' · ' + outAmount.textContent); }
   }
-
   function recalc(){
     clearTimeout(busy);
     outState.textContent = '● CALCULANDO';
-    busy = setTimeout(function(){
-      calc(true);
-      outState.textContent = '● LISTO';
-    }, reduced ? 0 : 260);
+    busy = setTimeout(function(){ calc(true); outState.textContent = '● LISTO'; }, reduced ? 0 : 180);
   }
 
-  // v28 · botones − / + y selección completa al tocar el campo
-  document.querySelectorAll('.stepper__b').forEach(function(b){
+  // ── eventos ──
+  $('#qzSvc').addEventListener('click', function(e){
+    var b = e.target.closest('.qz-op'); if(!b) return;
+    if(QZ.servicio !== b.dataset.s){ QZ.servicio = b.dataset.s; QZ.paquete = null; QZ.unidades = TAR.SERVICIOS[QZ.servicio].def; elUnits.value = QZ.unidades; }
+    recalc();
+  });
+  $('#qzPaq').addEventListener('click', function(e){
+    var b = e.target.closest('.qz-chip'); if(!b) return;
+    QZ.paquete = (QZ.paquete === b.dataset.p) ? null : b.dataset.p;
+    var p = TAR.PAQUETES.filter(function(x){ return x.id === QZ.paquete; })[0];
+    if(p && p.unidades){ QZ.unidades = p.unidades; elUnits.value = p.unidades; }
+    recalc();
+  });
+  $('#qzInm').addEventListener('click', function(e){ var b = e.target.closest('.qz-pill'); if(b){ QZ.inmueble = b.dataset.i; recalc(); } });
+  $('#qzUrg').addEventListener('click', function(e){ var b = e.target.closest('.qz-pill'); if(b){ QZ.urgencia = b.dataset.u; recalc(); } });
+  $('#qzNoSe').addEventListener('change', function(){ QZ.noSe = this.checked; recalc(); });
+  $('#qzFlex').addEventListener('change', function(){ QZ.promos.flexible = this.checked; recalc(); });
+  $('#qzVecino').addEventListener('change', function(){ QZ.promos.vecinos = this.checked; recalc(); });
+  // flechas en los grupos de opciones
+  $$q('#qzSvc, #qzInm, #qzUrg').forEach(function(g){
+    g.addEventListener('keydown', function(e){
+      if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].indexOf(e.key) < 0) return;
+      var bs = $$q('[role="radio"]', g), i = bs.indexOf(document.activeElement); if(i < 0) return;
+      e.preventDefault(); var n = bs[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length]; n.focus(); n.click();
+    });
+  });
+  // cantidad
+  $$q('.stepper__b').forEach(function(b){
     b.addEventListener('click', function(){
+      var s = TAR.SERVICIOS[QZ.servicio], paso = s.paso || 1;
       var v = parseInt(elUnits.value, 10) || 0;
-      elUnits.value = Math.max(1, Math.min(9999, v + (+b.dataset.paso)));
+      elUnits.value = Math.max(1, Math.min(s.max || 9999, v + (+b.dataset.paso) * paso));
       elUnits.dispatchEvent(new Event('input', {bubbles:true}));
     });
   });
-  elUnits.addEventListener('input', function(){ var d = this.value.replace(/\D/g,'').slice(0,4); if(d !== this.value) this.value = d; });
+  elUnits.addEventListener('input', function(){
+    var d = this.value.replace(/\D/g,'').slice(0,5); if(d !== this.value) this.value = d;
+    QZ.unidades = parseInt(d, 10) || 1; QZ.paquete = null; recalc();
+  });
   elUnits.addEventListener('focus', function(){ var el = this; setTimeout(function(){ try{ el.select(); }catch(e){} }, 30); });
   elUnits.addEventListener('blur', function(){
-    var v = parseInt(this.value, 10); if(!(v >= 1)){ this.value = 1; recalc(); } else if(v > 9999){ this.value = 9999; recalc(); }
-  });
-  [elSvc, elUnits, elPrio, elProp, elZone].forEach(function(el){
-    el.addEventListener('input',  recalc);
-    el.addEventListener('change', recalc);
+    var s = TAR.SERVICIOS[QZ.servicio], v = parseInt(this.value, 10);
+    if(!(v >= 1)) v = 1; if(v > (s.max || 9999)) v = s.max || 9999;
+    this.value = v; QZ.unidades = v; recalc();
   });
 
-  // v20 · "Cotizar para mi casa" deja el cotizador listo en residencial
-  document.querySelectorAll('[data-inmueble="residencial"]').forEach(function(a){
-    a.addEventListener('click', function(){
-      elProp.value = '0.95';
-      elProp.dispatchEvent(new Event('change'));
-      pushLog('[' + stamp() + '] Perfil residencial cargado · factor 0.95.');
+  // zona: buscador con sugerencias
+  (function zona(){
+    var inp = $('#qzZona'), box = $('#qzSug'), act = -1, res = [];
+    function cerrar(){ box.hidden = true; inp.setAttribute('aria-expanded','false'); act = -1; }
+    function elegir(z){
+      QZ.zona = z; inp.value = z.nombre + (z.tipo === 'colonia' ? ', ' + z.municipio : '') ;
+      cerrar();
+      var t = TAR.TARIFAS[z.tarifa], d = $('#qzTarifa');
+      d.hidden = false; d.style.setProperty('--zc', t.color);
+      d.innerHTML = '<b>' + esc(t.nombre) + '</b><strong>' + (t.ajuste < 0 ? '−' : t.ajuste > 0 ? '+' : '') + Math.round(Math.abs(t.ajuste) * 100) + '%</strong>' +
+                    '<p>' + esc(t.porque) + '</p>';
+      try{ localStorage.setItem('energya_zona', JSON.stringify(z)); }catch(_){}
+      recalc();
+    }
+    function pintar(){
+      res = TAR.buscarZona(inp.value, 8);
+      if(inp.value.trim().length < 2){ cerrar(); return; }
+      box.hidden = false; inp.setAttribute('aria-expanded','true');
+      if(!res.length){
+        box.innerHTML = '<div class="qz-sug__vacio">No encontramos esa colonia. Escribe tu <b>alcaldía o municipio</b> (por ejemplo “Iztapalapa” o “Ecatepec”). Atendemos toda la CDMX y la zona metropolitana del Estado de México.</div>';
+        return;
+      }
+      box.innerHTML = res.map(function(z, i){
+        var t = TAR.TARIFAS[z.tarifa];
+        return '<button type="button" role="option" data-i="' + i + '" aria-selected="' + (i === act) + '"><span>' + esc(z.nombre) +
+               (z.tipo === 'colonia' ? ' <small>' + esc(z.municipio) + '</small>' : ' <small>' + esc(z.entidad) + ' · toda la alcaldía</small>') +
+               '</span><em style="color:' + t.color + '">' + esc(t.nombre.replace('Tarifa ','')) + '</em></button>';
+      }).join('');
+    }
+    inp.addEventListener('input', function(){ act = -1; QZ.zona = null; $('#qzTarifa').hidden = true; pintar(); recalc(); });
+    inp.addEventListener('focus', function(){ if(inp.value.trim().length >= 2 && !QZ.zona) pintar(); });
+    inp.addEventListener('keydown', function(e){
+      if(box.hidden) return;
+      if(e.key === 'ArrowDown'){ e.preventDefault(); act = Math.min(res.length - 1, act + 1); pintar(); }
+      else if(e.key === 'ArrowUp'){ e.preventDefault(); act = Math.max(0, act - 1); pintar(); }
+      else if(e.key === 'Enter'){ if(res.length){ e.preventDefault(); elegir(res[Math.max(0, act)]); } }
+      else if(e.key === 'Escape'){ cerrar(); }
     });
+    box.addEventListener('mousedown', function(e){ e.preventDefault(); });
+    box.addEventListener('click', function(e){ var b = e.target.closest('button[data-i]'); if(b) elegir(res[+b.dataset.i]); });
+    document.addEventListener('click', function(e){ if(!e.target.closest('.qz-zona')) cerrar(); });
+    try{ var z = JSON.parse(localStorage.getItem('energya_zona') || 'null'); if(z && z.tarifa && TAR.TARIFAS[z.tarifa]) elegir(z); }catch(_){}
+  })();
+
+  // "Cotizar para mi casa" deja el cotizador listo en residencial
+  document.querySelectorAll('[data-inmueble="residencial"]').forEach(function(a){
+    a.addEventListener('click', function(){ QZ.inmueble = 'casa'; recalc(); });
+  });
+  // los botones "Cotizar" de cada servicio preseleccionan el servicio
+  document.querySelectorAll('.card__link[href="#cotizador"]').forEach(function(a){
+    var card = a.closest('.card'); if(!card) return;
+    var txt = TAR.sinAcentos(card.textContent);
+    var k = /camara|cctv|videovig/.test(txt) ? 'cctv' : /plomer|hidro|agua/.test(txt) ? 'plomeria' : /red|datos|voz/.test(txt) ? 'redes' :
+            /tablaroca|acabado|carpint/.test(txt) ? 'acabados' : /manten/.test(txt) ? 'mantenimiento' : /electr/.test(txt) ? 'electrico' : null;
+    if(k) a.addEventListener('click', function(){ QZ.servicio = k; QZ.paquete = null; QZ.unidades = TAR.SERVICIOS[k].def; elUnits.value = QZ.unidades; recalc(); });
   });
 
+  // texto para el aviso al Mando (lo usa el envío)
+  function qzResumen(){
+    var r = ULTIMO, s = TAR.SERVICIOS[QZ.servicio];
+    return {
+      cfg: { name: r.paquete ? r.paquete.nombre : s.corto, unit: s.unidad, plural: s.plural },
+      unidades: QZ.noSe ? 'por definir' : String(r.unidades),
+      prio: r.urgencia.nombre,
+      zona: QZ.zona ? (QZ.zona.nombre + (QZ.zona.tipo === 'colonia' ? ', ' + QZ.zona.municipio : '') + ' · ' + r.tarifa.nombre) : 'sin zona indicada',
+      prop: r.inmueble.nombre,
+      promos: r.promos.map(function(p){ return p.nombre; }).join(', ')
+    };
+  }
+
+  (function barra(){
+    var b = $('#qzBarra'), sec = $('#cotizador'), ro = $('.readout'); if(!b || !sec) return;
+    var dentro = false, viendoRo = false;
+    function upd(){ document.body.classList.toggle('qz-on', dentro && !viendoRo); }
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(e){ dentro = e[0].isIntersecting; upd(); }, { rootMargin:'-20% 0px -20% 0px' }).observe(sec);
+      new IntersectionObserver(function(e){ viendoRo = e[0].isIntersecting; upd(); }, { threshold:.25 }).observe(ro);
+    }
+    function ir(){ ro.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block:'center' }); }
+    b.addEventListener('click', ir); b.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); ir(); } });
+  })();
+
+  elUnits.value = QZ.unidades;
   calc(false);
-  pushLog('[' + stamp() + '] Motor de estimación inicializado.');
-  pushLog('[' + stamp() + '] Tarifario vigente cargado · MXN sin IVA.');
+  pushLog('[' + stamp() + '] Elige tu servicio y tu colonia: el precio se ajusta solo.');
 
   /* validación + envío */
   function validate(){
@@ -3140,24 +3315,19 @@ html.lite svg, html.lite svg *{ filter:none !important; }
     var name  = $('#q-name').value.trim();
     var phone = $('#q-phone').value.replace(/\D/g, '');
     var notes = $('#q-notes').value.trim();
-    var cfg   = CATALOG[elSvc.value];
-    var etiquetaPrio = { '1':'Programada', '1.18':'Prioritaria (<72h)', '1.45':'Emergencia' }[elPrio.value] || 'Programada';
-
-    /* v12.3 · LOS DATOS VAN POR SEPARADO, NO EN UNA SOLA CADENA
-       Antes se concatenaba todo en `motivo`. Esa cadena superaba los 200
-       caracteres a los que la alerta recortaba la nota, y lo primero que se
-       perdía era el detalle escrito por el cliente: llegaba el aviso de la
-       cita sin lo único que dice qué hay que hacer. Ahora cada dato viaja en
-       su campo y el servidor los compone en líneas legibles.
-       `motivo` se conserva para el endpoint antiguo, que espera un solo campo. */
-    var zonaTxt   = elZone.options[elZone.selectedIndex] ? elZone.options[elZone.selectedIndex].text : '';
-    var propTxt   = (elProp && elProp.options[elProp.selectedIndex]) ? elProp.options[elProp.selectedIndex].text : '';
-    var unidadTxt = (elUnits.value == 1 ? cfg.unit : cfg.plural);
+    var QR = qzResumen();
+    var cfg   = QR.cfg;
+    var etiquetaPrio = QR.prio;
+    var zonaTxt   = QR.zona;
+    var propTxt   = QR.prop;
+    var unidadTxt = (QR.unidades === '1' ? cfg.unit : cfg.plural);
+    elUnits.value = QR.unidades === 'por definir' ? elUnits.value : QR.unidades;
 
     var motivo = 'Solicitud vía sitio web — ' + cfg.name +
-                 ' · ' + elUnits.value + ' ' + unidadTxt +
-                 ' · Prioridad: ' + etiquetaPrio +
+                 ' · ' + QR.unidades + ' ' + unidadTxt +
+                 ' · ' + etiquetaPrio + ' · ' + zonaTxt +
                  ' · Estimado: ' + outAmount.textContent +
+                 (QR.promos ? ' · Promos: ' + QR.promos : '') +
                  (notes ? ' · Detalle: ' + notes : '');
 
     pushLog('[' + stamp() + '] Solicitud registrada para ' + name + '.');
@@ -3173,7 +3343,7 @@ html.lite svg, html.lite svg *{ filter:none !important; }
       note: motivo,               // el endpoint antiguo espera un solo campo
       servicio: cfg.name, unidades: elUnits.value, unidad_label: unidadTxt,
       prioridad: etiquetaPrio, estimado: outAmount.textContent,
-      zona: zonaTxt, propiedad: propTxt,
+      zona: zonaTxt, propiedad: propTxt, promociones: QR.promos, unidades_txt: QR.unidades,
       detalle: notes              // literalmente lo que escribió el cliente
     };
     if(slot) cuerpo.starts_at = slot;
@@ -3677,13 +3847,13 @@ html.lite svg, html.lite svg *{ filter:none !important; }
 
     var ZONES = [
       { code:'CENTRO',    eta:'&lt; 2 H', x:100, y:100, crews:[2,3],
-        areas:['Cuauhtémoc','Benito Juárez','Miguel Hidalgo','Venustiano Carranza'] },
+        areas:['Cuauhtémoc','Benito Juárez','Miguel Hidalgo','Venustiano Carranza','Iztacalco','Iztapalapa'] },
       { code:'NORTE',     eta:'&lt; 3 H', x:88,  y:52,  crews:[1,3],
         areas:['Gustavo A. Madero','Azcapotzalco','Tlalnepantla','Naucalpan','Atizapán'] },
       { code:'SUR',       eta:'&lt; 3 H', x:108, y:152, crews:[1,2],
-        areas:['Coyoacán','Tlalpan','Álvaro Obregón','Cuajimalpa','Magdalena Contreras','Xochimilco'] },
+        areas:['Coyoacán','Tlalpan','Álvaro Obregón','Cuajimalpa','Magdalena Contreras','Xochimilco','Tláhuac','Milpa Alta'] },
       { code:'CONURBADA', eta:'&lt; 4 H', x:152, y:78,  crews:[1,2],
-        areas:['Ecatepec','Nezahualcóyotl','Chimalhuacán','Ixtapaluca','Chalco','Coacalco','Tecámac'] },
+        areas:['Valle de Chalco','Chalco','Ixtapaluca','La Paz','Chicoloapan','Nezahualcóyotl','Chimalhuacán','Texcoco','Ecatepec','Coacalco','Tecámac'] },
       { code:'FORÁNEO',   eta:'A PROGRAMAR', x:170, y:158, crews:[0,1],
         areas:['Estado de México extenso','Hidalgo','Morelos','Puebla','Proyectos industriales en toda la República'] }
     ];
@@ -3756,10 +3926,8 @@ html.lite svg, html.lite svg *{ filter:none !important; }
       var target = document.getElementById('cotizador');
       if(target) target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block:'start' });
       setTimeout(function(){
-        if(elZone){
-          elZone.focus({ preventScroll:true });
-          pushLog('[' + stamp() + '] Nodo ' + ZONES[active].code + ' cargado en el cotizador.');
-        }
+        var zi = document.getElementById('qzZona');
+        if(zi){ zi.focus({ preventScroll:true }); }
       }, reduced ? 0 : 620);
     });
 
