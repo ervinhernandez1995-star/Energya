@@ -192,6 +192,25 @@
     'Técnico identificado: te mandamos su nombre y foto antes de llegar'
   ];
 
+  /* ── 5b · PLANES DE MANTENIMIENTO (modelo híbrido) ──────────────────────
+     No se venden en frío: se desbloquean después del primer servicio, o
+     cuando ENERGYA invita al cliente desde el CRM. Precios = propuesta. */
+  var PLANES = [
+    { id: 'hogar', nombre: 'Cuidado Hogar', para: 'Casas y departamentos', mensual: 299, icono: '🏠',
+      incluye: ['1 revisión preventiva al año (eléctrica y plomería)', 'Visitas sin costo, siempre',
+                '10% de descuento en cualquier reparación', 'Atención prioritaria: menos de 72 h',
+                'Recordatorios de mantenimiento (cisterna, tierra física, cámaras)'] },
+    { id: 'negocio', nombre: 'Negocio Protege', para: 'Locales, consultorios, restaurantes', mensual: 699, icono: '🏪', destacado: true,
+      incluye: ['2 revisiones preventivas al año (eléctrica, cámaras y plomería)', 'Reporte con fotos útil para Protección Civil y aseguradoras',
+                '15% de descuento en reparaciones', 'Atención prioritaria: menos de 24 h',
+                'Diagnóstico de tu recibo de luz cada año'] },
+    { id: 'condominio', nombre: 'Condominio Total', para: 'Condominios y administraciones', mensual: 1890, desde: true, icono: '🏢',
+      incluye: ['Revisión trimestral de áreas comunes: bombas, iluminación, cámaras y portón', 'Reporte para la administración y los condóminos',
+                '15% de descuento en reparaciones (también para cada departamento)', 'Urgencias con prioridad máxima',
+                'Un solo contacto para todo el edificio'] }
+  ];
+  var PLAN_ANUAL_MESES_GRATIS = 2;   // pagando el año: 2 meses gratis
+
   /* ── Utilidades ────────────────────────────────────────────────────────── */
   function sinAcentos(s) {
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -280,7 +299,7 @@
   root.ENERGYA_TARIFAS = {
     SERVICIOS: SERVICIOS, PAQUETES: PAQUETES, INMUEBLES: INMUEBLES, URGENCIAS: URGENCIAS,
     TARIFAS: TARIFAS, MUNICIPIOS: MUNICIPIOS, PROMOS: PROMOS, BENEFICIOS: BENEFICIOS,
-    TOPE_DESCUENTO: TOPE_DESCUENTO, buscarZona: buscarZona, cotizar: cotizar, dinero: dinero,
+    TOPE_DESCUENTO: TOPE_DESCUENTO, PLANES: PLANES, PLAN_ANUAL_MESES_GRATIS: PLAN_ANUAL_MESES_GRATIS, buscarZona: buscarZona, cotizar: cotizar, dinero: dinero,
     sinAcentos: sinAcentos, indice: indice
   };
 })(typeof window !== 'undefined' ? window : this);

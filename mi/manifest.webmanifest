@@ -1,0 +1,23 @@
+{
+  "name": "Mi ENERGYA",
+  "short_name": "Mi ENERGYA",
+  "description": "Cotiza con precio justo para tu zona, agenda visitas, sigue tus servicios y garantías, y pide ayuda urgente. Electricidad, cámaras, plomería y redes en CDMX y Edomex.",
+  "lang": "es-MX",
+  "start_url": "/mi/",
+  "scope": "/mi/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "categories": ["lifestyle", "utilities", "business"],
+  "icons": [
+    {"src": "/mi/icono-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/marca/icono-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/mi/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Cotizar", "url": "/mi/#cotizar"},
+    {"name": "Urgencia", "url": "/mi/#urgencia"},
+    {"name": "Mis servicios", "url": "/mi/#servicios"}
+  ]
+}
