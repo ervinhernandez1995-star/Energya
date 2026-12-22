@@ -1611,85 +1611,91 @@ html.lite svg, html.lite svg *{ filter:none !important; }
 .stepper__b:hover{ border-color:var(--c-arc, #c4eef7); }
 .stepper__b:active{ background:rgba(196,238,247,.08); }
 @media (max-width:820px), (pointer:coarse){ .field input,.field select,.field textarea{ font-size:16px; } }
-/* ═══ v29 · COTIZADOR "PRECIO JUSTO" ═══
-.qz [hidden], .qz-tarifa[hidden], .qz-ahorro[hidden], .qz-sug[hidden]{ display:none !important; }════════════════════════════════════ */
-.qz{ gap:10px; }
-.qz__t{ display:flex; align-items:center; gap:10px; font-size:var(--t-sm); letter-spacing:var(--tr-mid); text-transform:uppercase; color:var(--c-fg); }
-.qz__n{ width:24px; height:24px; display:grid; place-items:center; border:1px solid var(--c-line-3); font-size:var(--t-xs); color:var(--c-gray); flex:none; }
-.qz-svc{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-@media (min-width:700px){ .qz-svc{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
-.qz-op{ all:unset; box-sizing:border-box; cursor:pointer; display:grid; grid-template-columns:auto 1fr; grid-template-areas:"i b" "s s"; gap:6px 10px; align-items:center; align-content:start;
-  padding:12px; border:1px solid var(--c-line-2); background:var(--c-void); transition:border-color .15s, background-color .15s;
-  touch-action:manipulation; -webkit-tap-highlight-color:transparent; min-height:64px; }
-.qz-op i{ grid-area:i; font-style:normal; font-size:20px; line-height:1; }
-.qz-op b{ grid-area:b; font-size:var(--t-base); font-weight:600; color:var(--c-fg); line-height:1.25; }
-.qz-op small{ grid-area:s; font-size:var(--t-xs); color:var(--c-dim); line-height:1.4; }
-.qz-op:hover{ border-color:var(--c-line-3); }
-.qz-op[aria-checked="true"]{ border-color:var(--c-fg); background:var(--a-08); box-shadow:inset 0 0 0 1px var(--c-fg); }
-.qz-op:focus-visible, .qz-pill:focus-visible, .qz-chip:focus-visible{ outline:2px solid var(--c-ok); outline-offset:2px; }
-.qz-paq{ border:1px dashed var(--c-line-2); padding:10px 12px; }
-.qz-paq__t{ font-size:var(--t-xs); color:var(--c-gray); margin-bottom:8px; letter-spacing:var(--tr-tight); }
-.qz-paq__t b{ color:var(--c-ok); font-weight:600; }
-.qz-paq__l{ display:flex; flex-wrap:wrap; gap:6px; }
-.qz-chip{ all:unset; box-sizing:border-box; cursor:pointer; padding:8px 11px; border:1px solid var(--c-line-2); font-size:var(--t-xs);
-  color:var(--c-fg); line-height:1.3; touch-action:manipulation; transition:border-color .15s, background-color .15s; }
-.qz-chip span{ color:var(--c-ok); margin-left:6px; white-space:nowrap; }
-.qz-chip:hover{ border-color:var(--c-line-3); }
-.qz-chip[aria-pressed="true"]{ border-color:var(--c-ok-line); background:var(--c-ok-soft); }
-.qz-cant{ display:flex; align-items:center; gap:12px; }
-.qz-cant .stepper{ flex:0 1 260px; }
-.qz-cant__u{ font-size:var(--t-sm); color:var(--c-gray); }
-#qzCant[data-off="true"] .qz-cant{ opacity:.35; pointer-events:none; }
-.qz-check{ display:flex; align-items:flex-start; gap:10px; font-size:var(--t-sm); color:var(--c-gray); cursor:pointer; line-height:1.45; }
-.qz .qz-check::before{ content:none; }
-.qz .qz-check{ text-transform:none; letter-spacing:normal; font-size:var(--t-sm); color:var(--c-gray); }
-.qz .qz-check input{ width:18px; height:18px; margin:1px 0 0; accent-color:#00c853; flex:none; appearance:auto; -webkit-appearance:checkbox; padding:0; border:0; background:none; }
-.qz-check b{ color:var(--c-ok); font-weight:600; }
+/* ═══ v30 · COTIZADOR · mismo lenguaje visual que el resto de la página ═══ */
+.qz-lista{ display:grid; grid-template-columns:1fr; border:1px solid var(--c-line-2); }
+@media (min-width:700px){ .qz-lista{ grid-template-columns:1fr 1fr; } .qz-row:nth-child(odd){ border-right:1px solid var(--c-line-2); } }
+.qz-row{ all:unset; box-sizing:border-box; cursor:pointer; position:relative; display:grid; grid-template-columns:1fr auto; gap:2px 12px; align-items:center;
+  padding:12px 14px 12px 18px; border-bottom:1px solid var(--c-line-2); background:var(--c-void);
+  transition:background-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out); touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+.qz-row::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:2px; background:var(--c-line-3); transform:scaleY(0); transform-origin:top;
+  transition:transform var(--d-fast) var(--ease-out); }
+.qz-row b{ font-size:var(--t-sm); letter-spacing:var(--tr-mid); font-weight:600; color:var(--c-fg); text-transform:uppercase; }
+.qz-row small{ grid-column:1; font-size:var(--t-xs); color:var(--c-dim); line-height:1.45; }
+.qz-row i{ grid-row:1 / span 2; grid-column:2; font-style:normal; font-size:var(--t-xs); color:var(--c-faint); letter-spacing:var(--tr-tight); }
+.qz-row:hover{ background:var(--a-05); }
+.qz-row[aria-checked="true"]{ background:var(--a-08); }
+.qz-row[aria-checked="true"]::before{ transform:scaleY(1); background:var(--c-fg); }
+.qz-row[aria-checked="true"] i{ color:var(--c-fg); }
+.qz-row:focus-visible{ outline:1px solid var(--c-fg); outline-offset:-1px; }
+@media (min-width:700px){ .qz-lista .qz-row:nth-last-child(-n+2){ border-bottom:0; } }
+@media (max-width:699px){ .qz-lista .qz-row:last-child{ border-bottom:0; } }
+#qzCant[data-off="true"] .stepper{ opacity:.35; pointer-events:none; }
+.qz-check{ display:flex !important; align-items:flex-start; gap:10px; margin-top:2px; cursor:pointer;
+  text-transform:none !important; letter-spacing:var(--tr-tight) !important; font-size:var(--t-xs) !important; color:var(--c-gray) !important; line-height:1.5; }
+.qz-check::before{ content:none !important; }
+.field .qz-check input{ width:14px; height:14px; padding:0; margin:2px 0 0; flex:none; border:1px solid var(--c-line-3); background:var(--c-void);
+  -webkit-appearance:none; appearance:none; cursor:pointer; display:grid; place-items:center; }
+.field .qz-check input:checked{ background:var(--c-fg); border-color:var(--c-fg); }
+.field .qz-check input:checked::after{ content:""; width:6px; height:6px; background:var(--c-void); }
 .qz-zona{ position:relative; }
-.qz-sug{ position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:30; background:#0b0b0b; border:1px solid var(--c-line-3);
-  max-height:300px; overflow-y:auto; box-shadow:0 18px 40px rgba(0,0,0,.6); }
-.qz-sug button{ all:unset; box-sizing:border-box; width:100%; cursor:pointer; display:flex; justify-content:space-between; gap:10px;
+.qz-sug{ position:absolute; left:0; right:0; top:calc(100% - 1px); z-index:30; background:var(--c-void); border:1px solid var(--c-line-3);
+  max-height:280px; overflow-y:auto; }
+.qz-sug[hidden]{ display:none; }
+.qz-sug button{ all:unset; box-sizing:border-box; width:100%; cursor:pointer; display:flex; justify-content:space-between; gap:12px; align-items:baseline;
   padding:10px 12px; font-size:var(--t-sm); color:var(--c-fg); border-bottom:1px solid var(--c-line); }
-.qz-sug button small{ color:var(--c-dim); font-size:var(--t-xs); }
-.qz-sug button em{ font-style:normal; font-size:var(--t-nano); letter-spacing:var(--tr-mid); text-transform:uppercase; padding:2px 6px; border:1px solid currentColor; white-space:nowrap; align-self:center; }
-.qz-sug button:hover, .qz-sug button[aria-selected="true"]{ background:var(--a-08); }
-.qz-sug .qz-sug__vacio{ padding:12px; font-size:var(--t-xs); color:var(--c-gray); line-height:1.5; }
-.qz-tarifa{ display:grid; grid-template-columns:auto 1fr; gap:4px 12px; align-items:center; padding:12px; border:1px solid; border-color:var(--zc,#333);
-  background:color-mix(in srgb, var(--zc,#333) 7%, transparent); }
-.qz-tarifa b{ font-size:var(--t-sm); color:var(--zc); letter-spacing:var(--tr-tight); }
-.qz-tarifa strong{ font-size:var(--t-md); color:var(--zc); justify-self:end; }
-.qz-tarifa p{ grid-column:1 / -1; margin:0; font-size:var(--t-xs); color:var(--c-gray); line-height:1.5; }
-.qz-pills{ display:flex; flex-wrap:wrap; gap:6px; }
-.qz-pill{ all:unset; box-sizing:border-box; cursor:pointer; padding:9px 12px; border:1px solid var(--c-line-2); font-size:var(--t-xs); color:var(--c-gray);
-  touch-action:manipulation; transition:all .15s; }
-.qz-pill:hover{ border-color:var(--c-line-3); color:var(--c-fg); }
-.qz-pill[aria-checked="true"]{ border-color:var(--c-fg); color:var(--c-fg); background:var(--a-08); }
-.qz-pill.urg[aria-checked="true"]{ border-color:var(--c-led); color:var(--c-led); }
-/* resultado */
-.qz-res__que{ font-size:var(--t-sm); color:var(--c-gray); margin:4px 0 6px; letter-spacing:var(--tr-tight); }
-.qz-ahorro{ margin:12px 0 4px; padding:10px 12px; border:1px solid var(--c-ok-line); background:var(--c-ok-soft); color:var(--c-ok);
-  font-size:var(--t-sm); line-height:1.45; box-shadow:var(--glow-ok); }
-.qz-ahorro b{ font-size:var(--t-md); }
-.qz-des{ margin:14px 0 0; }
-.qz-des .crow dd.v-ok{ color:var(--c-ok); }
-.qz-des .crow dd.v-up{ color:var(--c-led); }
-.qz-benef{ margin-top:16px; border-top:1px solid var(--c-line); padding-top:12px; }
-.qz-benef__t{ font-size:var(--t-nano); letter-spacing:var(--tr-wide); text-transform:uppercase; color:var(--c-dim); margin-bottom:8px; }
-.qz-benef ul{ list-style:none; margin:0; padding:0; display:grid; gap:6px; }
-.qz-benef li{ font-size:var(--t-xs); color:var(--c-gray); line-height:1.45; padding-left:18px; position:relative; }
-.qz-benef li::before{ content:"✓"; position:absolute; left:0; color:var(--c-ok); }
-
-/* barra fija de precio en celular: el precio siempre a la vista mientras eliges */
-.qz-barra{ position:fixed; left:10px; right:10px; bottom:10px; z-index:80; display:none; align-items:center; gap:12px;
-  padding:12px 14px; background:rgba(8,8,8,.96); border:1px solid var(--c-line-3); box-shadow:0 12px 30px rgba(0,0,0,.6);
-  cursor:pointer; -webkit-tap-highlight-color:transparent; backdrop-filter:blur(8px); }
+.qz-sug button:last-child{ border-bottom:0; }
+.qz-sug button small{ color:var(--c-dim); font-size:var(--t-xs); white-space:nowrap; }
+.qz-sug button:hover, .qz-sug button[aria-selected="true"]{ background:var(--c-fg); color:var(--c-void); }
+.qz-sug button:hover small, .qz-sug button[aria-selected="true"] small{ color:var(--c-void); }
+.qz-sug .qz-sug__vacio{ padding:12px; font-size:var(--t-xs); color:var(--c-gray); line-height:1.6; }
+.qz-aviso{ margin:16px 0 0; padding:12px 0 0; border-top:1px solid var(--c-line); font-size:var(--t-nano); line-height:1.75;
+  letter-spacing:var(--tr-tight); color:var(--c-dim); }
+.qz-aviso::before{ content:"/* "; color:var(--c-faint); }
+.qz-aviso::after{ content:" */"; color:var(--c-faint); }
+/* barra de precio en celular: el estimado siempre a la vista mientras se llena */
+.qz-barra{ position:fixed; left:10px; right:10px; bottom:10px; z-index:80; display:none; align-items:center; justify-content:space-between; gap:12px;
+  padding:11px 14px; background:var(--c-void); border:1px solid var(--c-line-3); cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .qz-barra small{ display:block; font-size:var(--t-nano); letter-spacing:var(--tr-wide); text-transform:uppercase; color:var(--c-dim); }
-.qz-barra b{ font-size:var(--t-md); color:var(--c-fg); }
-.qz-barra span.ah{ margin-left:auto; font-size:var(--t-xs); color:var(--c-ok); text-align:right; }
+.qz-barra b{ font-size:var(--t-md); color:var(--c-fg); font-weight:600; }
+.qz-barra span.ah{ font-size:var(--t-nano); letter-spacing:var(--tr-mid); text-transform:uppercase; color:var(--c-gray); }
 @media (max-width:900px){ body.qz-on .qz-barra{ display:flex; } body.qz-on .bot__fab{ opacity:0; pointer-events:none; } }
-.qz-promos{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
-.qz-promos span{ font-size:var(--t-xs); color:var(--c-gray); border:1px solid var(--c-line-2); padding:6px 10px; }
-.qz-promos b{ color:var(--c-ok); font-weight:600; margin-right:4px; }
+
+/* ═══ v30 · SECCIÓN APP MI ENERGYA ═══ */
+.app{ display:grid; gap:var(--s-xl,40px); align-items:center; }
+@media (min-width:960px){ .app{ grid-template-columns:1.1fr .9fr; } }
+.app__lst{ list-style:none; margin:var(--s-md,20px) 0; padding:0; display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--c-line-2); }
+.app__lst li{ padding:14px 16px; border-bottom:1px solid var(--c-line-2); display:grid; gap:2px; }
+.app__lst li:nth-child(odd){ border-right:1px solid var(--c-line-2); }
+.app__lst li:nth-last-child(-n+2){ border-bottom:0; }
+.app__lst b{ font-size:var(--t-sm); letter-spacing:var(--tr-mid); text-transform:uppercase; font-weight:600; }
+.app__lst span{ font-size:var(--t-xs); color:var(--c-dim); }
+.app__cta{ display:flex; flex-wrap:wrap; gap:10px; }
+.app__dl{ position:relative; overflow:hidden; }
+.app__dl-i{ display:inline-block; margin-right:4px; }
+@media (prefers-reduced-motion:no-preference){
+  .app__dl::after{ content:""; position:absolute; top:0; bottom:0; left:-40%; width:30%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+    transform:skewX(-20deg); animation:appBrillo 3.6s ease-in-out infinite; }
+  .app__dl:hover .app__dl-i{ animation:appBaja .6s ease-in-out infinite alternate; }
+}
+@keyframes appBrillo{ 0%,60%{ left:-40%; } 100%{ left:130%; } }
+@keyframes appBaja{ to{ transform:translateY(3px); } }
+.app__qr{ display:none; align-items:center; gap:16px; margin-top:var(--s-md,20px); }
+@media (min-width:960px){ .app__qr{ display:flex; } }
+.app-qr__svg{ width:96px; height:96px; border:6px solid #fff; background:#fff; flex:none; }
+.app__qr p{ margin:0; font-size:var(--t-xs); color:var(--c-gray); max-width:24ch; line-height:1.6; }
+.app__tel .xh{ position:absolute; font-size:11px; line-height:1; color:var(--c-line-3); }
+.app__tel .xh--tr{ top:-6px; right:-4px; } .app__tel .xh--bl{ bottom:-6px; left:-4px; }
+.app__tel{ position:relative; justify-self:center; width:min(320px,78vw); margin:0; padding:10px; border:1px solid var(--c-line-3); background:var(--c-bg-2); }
+.app__pant{ position:relative; aspect-ratio:390/664; overflow:hidden; background:#0a0a0b; }
+.app__pant img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top; opacity:0; transition:opacity .8s var(--ease-out); }
+.app__pant img.on{ opacity:1; }
+.app__scan{ position:absolute; left:0; right:0; height:1px; top:0; background:rgba(255,255,255,.55); box-shadow:0 0 12px rgba(255,255,255,.5); opacity:0; }
+@media (prefers-reduced-motion:no-preference){ .app__scan.go{ animation:appScan 1.1s var(--ease-out); } }
+@keyframes appScan{ 0%{ top:0; opacity:.9; } 100%{ top:100%; opacity:0; } }
+.app__cap{ display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:var(--t-nano); letter-spacing:var(--tr-wide); color:var(--c-dim); }
+.app__pts{ display:flex; gap:6px; }
+.app__pts i{ width:14px; height:2px; background:var(--c-line-3); transition:background .3s; }
+.app__pts i.on{ background:var(--c-fg); }
 </style>
 </head>
 <body>
@@ -1727,6 +1733,7 @@ html.lite svg, html.lite svg *{ filter:none !important; }
       <a href="#trabajos" data-galeria-link hidden>Trabajos</a>
       <a href="#cotizador">Cotizador</a>
       <a href="#cobertura">Cobertura</a>
+      <a href="#app">App</a>
       <a href="#contacto">Contacto</a>
     </nav>
 
@@ -1747,7 +1754,7 @@ html.lite svg, html.lite svg *{ filter:none !important; }
         <a href="#cotizador">Cotizador</a>
         <a href="#cobertura">Cobertura</a>
         <a href="#contacto">Contacto</a>
-        <a href="/mi/">📲 App Mi ENERGYA</a>
+        <a href="#app">App Mi ENERGYA</a>
         <a class="btn" href="#cotizador">Solicitar levantamiento</a>
       </div>
     </div>
@@ -2428,16 +2435,8 @@ html.lite svg, html.lite svg *{ filter:none !important; }
 
     <div class="sechead reveal">
       <span class="tag">MODULO.03 / COTIZADOR</span>
-      <h2>[ Cotiza en 1 minuto · precio justo para tu zona ]</h2>
-      <p>Elige qué necesitas y dónde: te damos el precio al instante, con descuento si estás cerca de nosotros. La visita para confirmarlo no cuesta.</p>
-      <div class="qz-promos" aria-label="Promociones vigentes">
-        <span><b>−10%</b> en tu primer servicio</span>
-        <span><b>hasta −12%</b> Tarifa Vecino en el oriente</span>
-        <span><b>−5%</b> si nos dejas elegir el día</span>
-        <span><b>−5%</b> para ti y tu vecino</span>
-        <span><b>$0</b> visita y diagnóstico</span>
-        <span><b>📲</b> <a href="/mi/" style="color:inherit">sigue tu servicio en la app Mi ENERGYA</a></span>
-      </div>
+      <h2>[ Cotizador y programación de visita ]</h2>
+      <p>Elige el servicio, la cantidad y tu colonia: obtienes un rango de referencia al instante. La visita técnica para confirmarlo no tiene costo.</p>
     </div>
 
     <div class="quote">
@@ -2452,48 +2451,44 @@ html.lite svg, html.lite svg *{ filter:none !important; }
 
         <div class="form__grid">
 
-          <!-- ═══ v29 · COTIZADOR "PRECIO JUSTO" — 4 pasos, sin tecnicismos ═══ -->
-          <div class="field field--wide qz">
-            <div class="qz__t"><b class="qz__n">1</b><span>¿Qué necesitas?</span></div>
-            <div class="qz-svc" id="qzSvc" role="radiogroup" aria-label="Servicio"></div>
-            <div class="qz-paq" id="qzPaqBox">
-              <div class="qz-paq__t">Trabajos frecuentes con <b>precio cerrado</b></div>
-              <div class="qz-paq__l" id="qzPaq"></div>
-            </div>
+          <div class="field field--wide">
+            <label id="qzSvcL">Servicio requerido</label>
+            <div class="qz-lista" id="qzSvc" role="radiogroup" aria-labelledby="qzSvcL"></div>
           </div>
 
-          <div class="field field--wide qz" id="qzCant">
-            <div class="qz__t"><b class="qz__n">2</b><span id="q-units-label">¿Cuántos?</span></div>
-            <div class="qz-cant">
-              <div class="stepper">
-                <button type="button" class="stepper__b" data-paso="-1" aria-label="Quitar uno">−</button>
-                <input type="text" id="q-units" name="units" value="6" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off"
-                       aria-labelledby="q-units-label" aria-describedby="q-units-hint">
-                <button type="button" class="stepper__b" data-paso="1" aria-label="Agregar uno">+</button>
-              </div>
-              <span class="qz-cant__u" id="qzUnidad">puntos</span>
+          <div class="field" id="qzCant">
+            <div class="field__head">
+              <label for="q-units" id="q-units-label">Cantidad de <span id="qzUnidadL">puntos</span></label>
+            </div>
+            <div class="stepper">
+              <button type="button" class="stepper__b" data-paso="-1" aria-label="Quitar uno">−</button>
+              <input type="text" id="q-units" name="units" value="6" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off"
+                     aria-describedby="q-units-hint">
+              <button type="button" class="stepper__b" data-paso="1" aria-label="Agregar uno">+</button>
             </div>
             <span class="field__hint" id="q-units-hint"></span>
-            <label class="qz-check"><input type="checkbox" id="qzNoSe"> <span>No sé cuántos — que lo revisen en la visita gratis</span></label>
+            <label class="qz-check"><input type="checkbox" id="qzNoSe"><span>No sé cuántos: que lo revisen en la visita</span></label>
           </div>
 
-          <div class="field field--wide qz">
-            <div class="qz__t"><b class="qz__n">3</b><span>¿Dónde es?</span></div>
+          <div class="field">
+            <label for="qzUrg">Prioridad</label>
+            <select id="qzUrg" name="priority"></select>
+          </div>
+
+          <div class="field">
+            <label for="qzInm">Tipo de inmueble</label>
+            <select id="qzInm" name="property"></select>
+          </div>
+
+          <div class="field">
+            <label for="qzZona">Colonia o alcaldía</label>
             <div class="qz-zona">
-              <input type="text" id="qzZona" autocomplete="off" spellcheck="false"
-                     placeholder="Tu colonia o alcaldía (ej. Cerro de la Estrella)"
-                     role="combobox" aria-expanded="false" aria-controls="qzSug" aria-autocomplete="list">
+              <input type="text" id="qzZona" name="zone" autocomplete="off" spellcheck="false"
+                     placeholder="Ej. Cerro de la Estrella"
+                     role="combobox" aria-expanded="false" aria-controls="qzSug" aria-autocomplete="list" aria-describedby="qzZonaH">
               <div class="qz-sug" id="qzSug" role="listbox" hidden></div>
             </div>
-            <div class="qz-tarifa" id="qzTarifa" hidden></div>
-          </div>
-
-          <div class="field field--wide qz">
-            <div class="qz__t"><b class="qz__n">4</b><span>Unos detalles</span></div>
-            <div class="qz-pills" id="qzInm" role="radiogroup" aria-label="Tipo de inmueble"></div>
-            <div class="qz-pills" id="qzUrg" role="radiogroup" aria-label="Urgencia"></div>
-            <label class="qz-check"><input type="checkbox" id="qzFlex"> <span>Día flexible: ustedes eligen el día de esta semana <b>−5%</b></span></label>
-            <label class="qz-check"><input type="checkbox" id="qzVecino"> <span>Un vecino también quiere el servicio <b>−5% para los dos</b></span></label>
+            <span class="field__hint" id="qzZonaH">Toda la CDMX y la zona metropolitana del Estado de México.</span>
           </div>
 
           <div class="field">
@@ -2541,7 +2536,7 @@ html.lite svg, html.lite svg *{ filter:none !important; }
         </div>
 
         <div class="form__foot">
-          <p class="form__note">Estimación preliminar no vinculante. El monto final se confirma por escrito tras el levantamiento en sitio, que no tiene costo. Al enviar aceptas el <a href="/legal/privacidad/" target="_blank">aviso de privacidad</a> y los <a href="/legal/terminos/" target="_blank">términos</a>.</p>
+          <p class="form__note">Estimación de referencia, no vinculante. El monto final se confirma por escrito tras la visita técnica, que no tiene costo, y puede variar según los materiales y equipos elegidos y su precio vigente. Al enviar aceptas el <a href="/legal/privacidad/" target="_blank" rel="noopener">aviso de privacidad</a> y los <a href="/legal/terminos/" target="_blank" rel="noopener">términos</a>.</p>
           <button class="btn" type="submit" id="quoteSubmit">Enviar y agendar visita</button>
         </div>
       </form>
@@ -2550,26 +2545,69 @@ html.lite svg, html.lite svg *{ filter:none !important; }
         <span class="xh xh--tr" aria-hidden="true">+</span>
         <span class="xh xh--bl" aria-hidden="true">+</span>
 
-        <div class="readout__hd"><span>[ TU PRECIO JUSTO ]</span><span id="calcState">● LISTO</span></div>
+        <div class="readout__hd"><span>[ OUTPUT.ESTIMACION ]</span><span id="calcState">● LISTO</span></div>
 
-        <div class="qz-res__que" id="qzQue">Electricidad · 6 puntos</div>
         <div class="readout__amount" id="amount">$—</div>
-        <div class="readout__cur" id="amountNota">MXN · IVA NO INCLUIDO · RANGO PRELIMINAR</div>
-        <div class="qz-ahorro" id="qzAhorro" hidden></div>
+        <div class="readout__cur">MXN · IVA NO INCLUIDO · REFERENCIA</div>
 
-        <dl class="qz-des" id="qzDes"></dl>
+        <div class="readout__meter" aria-hidden="true"><i id="meter"></i></div>
 
-        <div class="qz-benef">
-          <div class="qz-benef__t">Siempre incluido</div>
-          <ul id="qzBenef"></ul>
-        </div>
+        <dl>
+          <div class="crow"><dt>Partida</dt><dd id="rService">—</dd></div>
+          <div class="crow"><dt>Volumen</dt><dd id="rUnits">—</dd></div>
+          <div class="crow"><dt>Inmueble</dt><dd id="rProp">—</dd></div>
+          <div class="crow"><dt>Zona</dt><dd class="dim" id="rZona">POR DEFINIR</dd></div>
+          <div class="crow"><dt>Duración estimada</dt><dd class="dim" id="rDays">—</dd></div>
+          <div class="crow"><dt>Ventana de visita</dt><dd id="rEta">—</dd></div>
+        </dl>
+
+        <p class="qz-aviso" id="qzAviso"></p>
 
         <div class="readout__log" id="log" role="status"></div>
       </aside>
 
     </div>
     <div class="qz-barra" id="qzBarra" role="button" tabindex="0" aria-label="Ver el detalle del precio">
-      <div><small>Tu precio estimado</small><b id="qzBarraP">—</b></div><span class="ah" id="qzBarraA"></span>
+      <div><small>Estimado de referencia</small><b id="qzBarraP">—</b></div><span class="ah">Ver detalle</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════════════ v30 · APP MI ENERGYA ═════════════════════ -->
+<section id="app">
+  <div class="shell">
+    <div class="app">
+      <div class="app__txt">
+        <div class="sechead reveal">
+          <span class="tag">MODULO.APP / MI ENERGYA</span>
+          <h2>[ Tu instalación, bajo control desde tu celular ]</h2>
+          <p>Cotiza, agenda visitas y sigue cada servicio y su garantía. Se instala en segundos, sin tienda de apps.</p>
+        </div>
+        <ul class="app__lst reveal">
+          <li><b>Estimado al instante</b><span>para tu colonia</span></li>
+          <li><b>Agenda real</b><span>con confirmación inmediata</span></li>
+          <li><b>Garantía visible</b><span>días restantes por servicio</span></li>
+          <li><b>Urgencias</b><span>con guía de seguridad</span></li>
+        </ul>
+        <div class="app__cta reveal">
+          <a class="btn btn--solid app__dl" href="/mi/descargar/"><span class="app__dl-i" aria-hidden="true">↓</span> Descargar Mi ENERGYA</a>
+          <a class="btn" href="/mi/">Usar en el navegador</a>
+        </div>
+        <div class="app__qr reveal">
+          <svg class="app-qr__svg" viewBox="0 0 31 31" shape-rendering="crispEdges" role="img" aria-label="Código QR para descargar Mi ENERGYA"><rect width="31" height="31" fill="#fff"/><g fill="#000"><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="14" y="1" width="1" height="1"/><rect x="15" y="1" width="1" height="1"/><rect x="16" y="1" width="1" height="1"/><rect x="17" y="1" width="1" height="1"/><rect x="18" y="1" width="1" height="1"/><rect x="19" y="1" width="1" height="1"/><rect x="21" y="1" width="1" height="1"/><rect x="23" y="1" width="1" height="1"/><rect x="24" y="1" width="1" height="1"/><rect x="25" y="1" width="1" height="1"/><rect x="26" y="1" width="1" height="1"/><rect x="27" y="1" width="1" height="1"/><rect x="28" y="1" width="1" height="1"/><rect x="29" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="20" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="23" y="2" width="1" height="1"/><rect x="29" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="11" y="3" width="1" height="1"/><rect x="12" y="3" width="1" height="1"/><rect x="13" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="17" y="3" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="21" y="3" width="1" height="1"/><rect x="23" y="3" width="1" height="1"/><rect x="25" y="3" width="1" height="1"/><rect x="26" y="3" width="1" height="1"/><rect x="27" y="3" width="1" height="1"/><rect x="29" y="3" width="1" height="1"/><rect x="1" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="13" y="4" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="16" y="4" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="23" y="4" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="26" y="4" width="1" height="1"/><rect x="27" y="4" width="1" height="1"/><rect x="29" y="4" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="13" y="5" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="15" y="5" width="1" height="1"/><rect x="16" y="5" width="1" height="1"/><rect x="17" y="5" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/><rect x="23" y="5" width="1" height="1"/><rect x="25" y="5" width="1" height="1"/><rect x="26" y="5" width="1" height="1"/><rect x="27" y="5" width="1" height="1"/><rect x="29" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="11" y="6" width="1" height="1"/><rect x="12" y="6" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="17" y="6" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="23" y="6" width="1" height="1"/><rect x="29" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="6" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="11" y="7" width="1" height="1"/><rect x="13" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="17" y="7" width="1" height="1"/><rect x="19" y="7" width="1" height="1"/><rect x="21" y="7" width="1" height="1"/><rect x="23" y="7" width="1" height="1"/><rect x="24" y="7" width="1" height="1"/><rect x="25" y="7" width="1" height="1"/><rect x="26" y="7" width="1" height="1"/><rect x="27" y="7" width="1" height="1"/><rect x="28" y="7" width="1" height="1"/><rect x="29" y="7" width="1" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="15" y="8" width="1" height="1"/><rect x="16" y="8" width="1" height="1"/><rect x="17" y="8" width="1" height="1"/><rect x="18" y="8" width="1" height="1"/><rect x="19" y="8" width="1" height="1"/><rect x="21" y="8" width="1" height="1"/><rect x="1" y="9" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="7" y="9" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="13" y="9" width="1" height="1"/><rect x="18" y="9" width="1" height="1"/><rect x="20" y="9" width="1" height="1"/><rect x="21" y="9" width="1" height="1"/><rect x="22" y="9" width="1" height="1"/><rect x="23" y="9" width="1" height="1"/><rect x="24" y="9" width="1" height="1"/><rect x="25" y="9" width="1" height="1"/><rect x="26" y="9" width="1" height="1"/><rect x="29" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="11" y="10" width="1" height="1"/><rect x="13" y="10" width="1" height="1"/><rect x="14" y="10" width="1" height="1"/><rect x="16" y="10" width="1" height="1"/><rect x="17" y="10" width="1" height="1"/><rect x="23" y="10" width="1" height="1"/><rect x="24" y="10" width="1" height="1"/><rect x="25" y="10" width="1" height="1"/><rect x="26" y="10" width="1" height="1"/><rect x="27" y="10" width="1" height="1"/><rect x="28" y="10" width="1" height="1"/><rect x="29" y="10" width="1" height="1"/><rect x="1" y="11" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/><rect x="3" y="11" width="1" height="1"/><rect x="4" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="11" y="11" width="1" height="1"/><rect x="12" y="11" width="1" height="1"/><rect x="14" y="11" width="1" height="1"/><rect x="16" y="11" width="1" height="1"/><rect x="18" y="11" width="1" height="1"/><rect x="21" y="11" width="1" height="1"/><rect x="23" y="11" width="1" height="1"/><rect x="24" y="11" width="1" height="1"/><rect x="25" y="11" width="1" height="1"/><rect x="29" y="11" width="1" height="1"/><rect x="2" y="12" width="1" height="1"/><rect x="3" y="12" width="1" height="1"/><rect x="5" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="9" y="12" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="11" y="12" width="1" height="1"/><rect x="12" y="12" width="1" height="1"/><rect x="13" y="12" width="1" height="1"/><rect x="17" y="12" width="1" height="1"/><rect x="18" y="12" width="1" height="1"/><rect x="20" y="12" width="1" height="1"/><rect x="24" y="12" width="1" height="1"/><rect x="26" y="12" width="1" height="1"/><rect x="28" y="12" width="1" height="1"/><rect x="29" y="12" width="1" height="1"/><rect x="1" y="13" width="1" height="1"/><rect x="3" y="13" width="1" height="1"/><rect x="7" y="13" width="1" height="1"/><rect x="11" y="13" width="1" height="1"/><rect x="12" y="13" width="1" height="1"/><rect x="13" y="13" width="1" height="1"/><rect x="15" y="13" width="1" height="1"/><rect x="18" y="13" width="1" height="1"/><rect x="20" y="13" width="1" height="1"/><rect x="21" y="13" width="1" height="1"/><rect x="22" y="13" width="1" height="1"/><rect x="24" y="13" width="1" height="1"/><rect x="28" y="13" width="1" height="1"/><rect x="1" y="14" width="1" height="1"/><rect x="4" y="14" width="1" height="1"/><rect x="5" y="14" width="1" height="1"/><rect x="6" y="14" width="1" height="1"/><rect x="11" y="14" width="1" height="1"/><rect x="13" y="14" width="1" height="1"/><rect x="15" y="14" width="1" height="1"/><rect x="16" y="14" width="1" height="1"/><rect x="17" y="14" width="1" height="1"/><rect x="22" y="14" width="1" height="1"/><rect x="23" y="14" width="1" height="1"/><rect x="24" y="14" width="1" height="1"/><rect x="25" y="14" width="1" height="1"/><rect x="26" y="14" width="1" height="1"/><rect x="27" y="14" width="1" height="1"/><rect x="28" y="14" width="1" height="1"/><rect x="29" y="14" width="1" height="1"/><rect x="1" y="15" width="1" height="1"/><rect x="2" y="15" width="1" height="1"/><rect x="4" y="15" width="1" height="1"/><rect x="5" y="15" width="1" height="1"/><rect x="7" y="15" width="1" height="1"/><rect x="8" y="15" width="1" height="1"/><rect x="10" y="15" width="1" height="1"/><rect x="14" y="15" width="1" height="1"/><rect x="15" y="15" width="1" height="1"/><rect x="16" y="15" width="1" height="1"/><rect x="18" y="15" width="1" height="1"/><rect x="22" y="15" width="1" height="1"/><rect x="26" y="15" width="1" height="1"/><rect x="27" y="15" width="1" height="1"/><rect x="29" y="15" width="1" height="1"/><rect x="1" y="16" width="1" height="1"/><rect x="3" y="16" width="1" height="1"/><rect x="4" y="16" width="1" height="1"/><rect x="5" y="16" width="1" height="1"/><rect x="6" y="16" width="1" height="1"/><rect x="10" y="16" width="1" height="1"/><rect x="11" y="16" width="1" height="1"/><rect x="13" y="16" width="1" height="1"/><rect x="15" y="16" width="1" height="1"/><rect x="17" y="16" width="1" height="1"/><rect x="18" y="16" width="1" height="1"/><rect x="20" y="16" width="1" height="1"/><rect x="23" y="16" width="1" height="1"/><rect x="28" y="16" width="1" height="1"/><rect x="29" y="16" width="1" height="1"/><rect x="1" y="17" width="1" height="1"/><rect x="5" y="17" width="1" height="1"/><rect x="7" y="17" width="1" height="1"/><rect x="13" y="17" width="1" height="1"/><rect x="14" y="17" width="1" height="1"/><rect x="15" y="17" width="1" height="1"/><rect x="17" y="17" width="1" height="1"/><rect x="18" y="17" width="1" height="1"/><rect x="19" y="17" width="1" height="1"/><rect x="20" y="17" width="1" height="1"/><rect x="22" y="17" width="1" height="1"/><rect x="28" y="17" width="1" height="1"/><rect x="1" y="18" width="1" height="1"/><rect x="2" y="18" width="1" height="1"/><rect x="3" y="18" width="1" height="1"/><rect x="8" y="18" width="1" height="1"/><rect x="9" y="18" width="1" height="1"/><rect x="11" y="18" width="1" height="1"/><rect x="12" y="18" width="1" height="1"/><rect x="13" y="18" width="1" height="1"/><rect x="15" y="18" width="1" height="1"/><rect x="16" y="18" width="1" height="1"/><rect x="17" y="18" width="1" height="1"/><rect x="18" y="18" width="1" height="1"/><rect x="19" y="18" width="1" height="1"/><rect x="23" y="18" width="1" height="1"/><rect x="24" y="18" width="1" height="1"/><rect x="25" y="18" width="1" height="1"/><rect x="26" y="18" width="1" height="1"/><rect x="28" y="18" width="1" height="1"/><rect x="29" y="18" width="1" height="1"/><rect x="3" y="19" width="1" height="1"/><rect x="7" y="19" width="1" height="1"/><rect x="8" y="19" width="1" height="1"/><rect x="9" y="19" width="1" height="1"/><rect x="14" y="19" width="1" height="1"/><rect x="15" y="19" width="1" height="1"/><rect x="16" y="19" width="1" height="1"/><rect x="19" y="19" width="1" height="1"/><rect x="21" y="19" width="1" height="1"/><rect x="22" y="19" width="1" height="1"/><rect x="23" y="19" width="1" height="1"/><rect x="24" y="19" width="1" height="1"/><rect x="25" y="19" width="1" height="1"/><rect x="27" y="19" width="1" height="1"/><rect x="29" y="19" width="1" height="1"/><rect x="3" y="20" width="1" height="1"/><rect x="4" y="20" width="1" height="1"/><rect x="6" y="20" width="1" height="1"/><rect x="8" y="20" width="1" height="1"/><rect x="10" y="20" width="1" height="1"/><rect x="11" y="20" width="1" height="1"/><rect x="14" y="20" width="1" height="1"/><rect x="16" y="20" width="1" height="1"/><rect x="18" y="20" width="1" height="1"/><rect x="19" y="20" width="1" height="1"/><rect x="21" y="20" width="1" height="1"/><rect x="23" y="20" width="1" height="1"/><rect x="25" y="20" width="1" height="1"/><rect x="28" y="20" width="1" height="1"/><rect x="29" y="20" width="1" height="1"/><rect x="1" y="21" width="1" height="1"/><rect x="2" y="21" width="1" height="1"/><rect x="3" y="21" width="1" height="1"/><rect x="4" y="21" width="1" height="1"/><rect x="6" y="21" width="1" height="1"/><rect x="7" y="21" width="1" height="1"/><rect x="8" y="21" width="1" height="1"/><rect x="10" y="21" width="1" height="1"/><rect x="14" y="21" width="1" height="1"/><rect x="18" y="21" width="1" height="1"/><rect x="20" y="21" width="1" height="1"/><rect x="21" y="21" width="1" height="1"/><rect x="22" y="21" width="1" height="1"/><rect x="23" y="21" width="1" height="1"/><rect x="24" y="21" width="1" height="1"/><rect x="25" y="21" width="1" height="1"/><rect x="26" y="21" width="1" height="1"/><rect x="29" y="21" width="1" height="1"/><rect x="9" y="22" width="1" height="1"/><rect x="11" y="22" width="1" height="1"/><rect x="14" y="22" width="1" height="1"/><rect x="15" y="22" width="1" height="1"/><rect x="16" y="22" width="1" height="1"/><rect x="17" y="22" width="1" height="1"/><rect x="18" y="22" width="1" height="1"/><rect x="19" y="22" width="1" height="1"/><rect x="20" y="22" width="1" height="1"/><rect x="21" y="22" width="1" height="1"/><rect x="25" y="22" width="1" height="1"/><rect x="29" y="22" width="1" height="1"/><rect x="1" y="23" width="1" height="1"/><rect x="2" y="23" width="1" height="1"/><rect x="3" y="23" width="1" height="1"/><rect x="4" y="23" width="1" height="1"/><rect x="5" y="23" width="1" height="1"/><rect x="6" y="23" width="1" height="1"/><rect x="7" y="23" width="1" height="1"/><rect x="9" y="23" width="1" height="1"/><rect x="10" y="23" width="1" height="1"/><rect x="11" y="23" width="1" height="1"/><rect x="13" y="23" width="1" height="1"/><rect x="16" y="23" width="1" height="1"/><rect x="17" y="23" width="1" height="1"/><rect x="18" y="23" width="1" height="1"/><rect x="19" y="23" width="1" height="1"/><rect x="20" y="23" width="1" height="1"/><rect x="21" y="23" width="1" height="1"/><rect x="23" y="23" width="1" height="1"/><rect x="25" y="23" width="1" height="1"/><rect x="26" y="23" width="1" height="1"/><rect x="27" y="23" width="1" height="1"/><rect x="29" y="23" width="1" height="1"/><rect x="1" y="24" width="1" height="1"/><rect x="7" y="24" width="1" height="1"/><rect x="11" y="24" width="1" height="1"/><rect x="13" y="24" width="1" height="1"/><rect x="15" y="24" width="1" height="1"/><rect x="16" y="24" width="1" height="1"/><rect x="18" y="24" width="1" height="1"/><rect x="19" y="24" width="1" height="1"/><rect x="20" y="24" width="1" height="1"/><rect x="21" y="24" width="1" height="1"/><rect x="25" y="24" width="1" height="1"/><rect x="28" y="24" width="1" height="1"/><rect x="29" y="24" width="1" height="1"/><rect x="1" y="25" width="1" height="1"/><rect x="3" y="25" width="1" height="1"/><rect x="4" y="25" width="1" height="1"/><rect x="5" y="25" width="1" height="1"/><rect x="7" y="25" width="1" height="1"/><rect x="9" y="25" width="1" height="1"/><rect x="13" y="25" width="1" height="1"/><rect x="14" y="25" width="1" height="1"/><rect x="15" y="25" width="1" height="1"/><rect x="18" y="25" width="1" height="1"/><rect x="20" y="25" width="1" height="1"/><rect x="21" y="25" width="1" height="1"/><rect x="22" y="25" width="1" height="1"/><rect x="23" y="25" width="1" height="1"/><rect x="24" y="25" width="1" height="1"/><rect x="25" y="25" width="1" height="1"/><rect x="26" y="25" width="1" height="1"/><rect x="29" y="25" width="1" height="1"/><rect x="1" y="26" width="1" height="1"/><rect x="3" y="26" width="1" height="1"/><rect x="4" y="26" width="1" height="1"/><rect x="5" y="26" width="1" height="1"/><rect x="7" y="26" width="1" height="1"/><rect x="10" y="26" width="1" height="1"/><rect x="13" y="26" width="1" height="1"/><rect x="16" y="26" width="1" height="1"/><rect x="17" y="26" width="1" height="1"/><rect x="18" y="26" width="1" height="1"/><rect x="19" y="26" width="1" height="1"/><rect x="20" y="26" width="1" height="1"/><rect x="29" y="26" width="1" height="1"/><rect x="1" y="27" width="1" height="1"/><rect x="3" y="27" width="1" height="1"/><rect x="4" y="27" width="1" height="1"/><rect x="5" y="27" width="1" height="1"/><rect x="7" y="27" width="1" height="1"/><rect x="10" y="27" width="1" height="1"/><rect x="13" y="27" width="1" height="1"/><rect x="16" y="27" width="1" height="1"/><rect x="18" y="27" width="1" height="1"/><rect x="20" y="27" width="1" height="1"/><rect x="22" y="27" width="1" height="1"/><rect x="26" y="27" width="1" height="1"/><rect x="27" y="27" width="1" height="1"/><rect x="28" y="27" width="1" height="1"/><rect x="29" y="27" width="1" height="1"/><rect x="1" y="28" width="1" height="1"/><rect x="7" y="28" width="1" height="1"/><rect x="12" y="28" width="1" height="1"/><rect x="14" y="28" width="1" height="1"/><rect x="18" y="28" width="1" height="1"/><rect x="19" y="28" width="1" height="1"/><rect x="20" y="28" width="1" height="1"/><rect x="21" y="28" width="1" height="1"/><rect x="26" y="28" width="1" height="1"/><rect x="28" y="28" width="1" height="1"/><rect x="29" y="28" width="1" height="1"/><rect x="1" y="29" width="1" height="1"/><rect x="2" y="29" width="1" height="1"/><rect x="3" y="29" width="1" height="1"/><rect x="4" y="29" width="1" height="1"/><rect x="5" y="29" width="1" height="1"/><rect x="6" y="29" width="1" height="1"/><rect x="7" y="29" width="1" height="1"/><rect x="9" y="29" width="1" height="1"/><rect x="10" y="29" width="1" height="1"/><rect x="14" y="29" width="1" height="1"/><rect x="15" y="29" width="1" height="1"/><rect x="16" y="29" width="1" height="1"/><rect x="18" y="29" width="1" height="1"/><rect x="19" y="29" width="1" height="1"/><rect x="21" y="29" width="1" height="1"/><rect x="23" y="29" width="1" height="1"/><rect x="24" y="29" width="1" height="1"/><rect x="25" y="29" width="1" height="1"/><rect x="26" y="29" width="1" height="1"/><rect x="28" y="29" width="1" height="1"/></g></svg>
+          <p>Escanea con la cámara de tu celular para instalarla.</p>
+        </div>
+      </div>
+      <figure class="app__tel reveal" aria-label="Vista de la app Mi ENERGYA">
+        <span class="xh xh--tr" aria-hidden="true">+</span><span class="xh xh--bl" aria-hidden="true">+</span>
+        <div class="app__pant">
+          <img src="/mi/assets/captura-inicio.webp" width="390" height="664" alt="Pantalla de inicio de Mi ENERGYA" loading="lazy" decoding="async" class="on">
+          <img src="/mi/assets/captura-cotizar.webp" width="390" height="664" alt="Cotizador de Mi ENERGYA" loading="lazy" decoding="async">
+          <img src="/mi/assets/captura-servicios.webp" width="390" height="664" alt="Servicios y garantía en Mi ENERGYA" loading="lazy" decoding="async">
+          <i class="app__scan" aria-hidden="true"></i>
+        </div>
+        <figcaption class="app__cap"><span id="appCap">INICIO</span><span class="app__pts" aria-hidden="true"><i class="on"></i><i></i><i></i></span></figcaption>
+      </figure>
     </div>
   </div>
 </section>
@@ -2583,7 +2621,7 @@ html.lite svg, html.lite svg *{ filter:none !important; }
     </div>
     <div class="faq">
       <details><summary>¿Cuánto cuesta la visita técnica?</summary><p>La visita de levantamiento es sin costo: medimos, tomamos fotos y te enviamos un presupuesto desglosado con calendario de obra.</p></details>
-      <details><summary>¿En qué zonas trabajan?</summary><p>En toda la Ciudad de México (las 16 alcaldías) y la zona metropolitana del Estado de México. El precio se ajusta a tu zona: en el oriente (Iztapalapa, Tláhuac, Valle de Chalco, Chalco, Ixtapaluca, Neza, La Paz) tienes Tarifa Vecino con hasta 12% de descuento porque estamos cerca; en el resto de la ciudad pagas el precio base, sin cargos ocultos por traslado. Escribe tu colonia en el cotizador y te decimos tu tarifa al instante.</p></details>
+      <details><summary>¿En qué zonas trabajan?</summary><p>En toda la Ciudad de México, sus 16 alcaldías, y en la zona metropolitana del Estado de México. Escribe tu colonia en el cotizador para obtener tu estimado.</p></details>
       <details><summary>¿Dan garantía?</summary><p>Sí. Damos garantía por escrito de 6 meses en mano de obra y de 1 año en los materiales que instalamos. Los equipos (cámaras, grabadores, bombas, etc.) tienen la garantía de su marca, que se tramita con el proveedor, y te apoyamos en el trámite.</p></details>
       <details><summary>¿Hacen la verificación UVIE?</summary><p>Sí. Ejecutamos la instalación conforme a la NOM-001-SEDE y acompañamos el trámite con la Unidad de Verificación hasta que el dictamen queda aprobado.</p></details>
       <details><summary>¿Atienden casas y condominios?</summary><p>Sí. Además de comercios, plazas e industria, atendemos casas, departamentos, condominios y fraccionamientos: instalación eléctrica, cámaras, bombas, fugas y mantenimiento de áreas comunes.</p></details>
@@ -2639,7 +2677,7 @@ html.lite svg, html.lite svg *{ filter:none !important; }
           <li data-galeria-link hidden><a href="#trabajos">Trabajos</a></li>
           <li><a href="#cobertura">Cobertura</a></li>
           <li><a href="#cotizador">Cotizador</a></li>
-          <li><a href="/mi/">App Mi ENERGYA · tus servicios y garantías</a></li>
+          <li><a href="/mi/descargar/">Descargar la app Mi ENERGYA</a></li>
           <li><a href="/servicios/mantenimiento-de-condominios/">Condominios</a></li>
         </ul>
       </div>
@@ -2849,18 +2887,18 @@ html.lite svg, html.lite svg *{ filter:none !important; }
     });
   }
 
-  /* ── 6 · COTIZADOR "PRECIO JUSTO" (v29) ────────────────────
-     Todo el cálculo vive en /tarifas.js (lo comparte la app del cliente).
-     Aquí solo se pinta: 4 pasos, precio por zona y promociones. */
+  /* ── 6 · COTIZADOR (v30) ───────────────────────────────────
+     El cálculo vive en /tarifas.js (lo comparte la app Mi ENERGYA).
+     La zona ajusta el estimado internamente; al cliente solo se le muestra
+     su rango de referencia y el aviso legal. */
   var TAR = window.ENERGYA_TARIFAS;
   var form   = $('#quoteForm');
   var elUnits = $('#q-units');
   var unitsHint = $('#q-units-hint');
-  var outAmount = $('#amount'), outState = $('#calcState');
+  var outAmount = $('#amount'), outState = $('#calcState'), outMeter = $('#meter');
   var logBox = $('#log');
   var busy = null;
-  var QZ = { servicio:'electrico', paquete:null, unidades:6, noSe:false, inmueble:'casa', urgencia:'programada',
-             zona:null, promos:{ bienvenida:true, flexible:false, vecinos:false } };
+  var QZ = { servicio:'electrico', unidades:6, noSe:false, inmueble:'casa', urgencia:'programada', zona:null };
   var ULTIMO = null;
 
   function stamp(){
@@ -2877,101 +2915,58 @@ html.lite svg, html.lite svg *{ filter:none !important; }
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   var $$q = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  // ── construir opciones ──
   (function construir(){
     $('#qzSvc').innerHTML = Object.keys(TAR.SERVICIOS).map(function(k){
       var s = TAR.SERVICIOS[k];
-      return '<button type="button" class="qz-op" role="radio" data-s="' + k + '" aria-checked="false"><i>' + s.icono + '</i><b>' +
-             esc(s.nombre) + '</b><small>' + esc(s.desc) + '</small></button>';
+      return '<button type="button" class="qz-row" role="radio" data-s="' + k + '" aria-checked="false"><b>' + esc(s.corto) +
+             '</b><small>' + esc(s.desc) + '</small><i aria-hidden="true">[ ]</i></button>';
     }).join('');
-    $('#qzInm').innerHTML = Object.keys(TAR.INMUEBLES).map(function(k){
-      return '<button type="button" class="qz-pill" role="radio" data-i="' + k + '" aria-checked="false">' + esc(TAR.INMUEBLES[k].nombre) + '</button>';
-    }).join('');
-    $('#qzUrg').innerHTML = Object.keys(TAR.URGENCIAS).map(function(k){
-      return '<button type="button" class="qz-pill urg" role="radio" data-u="' + k + '" aria-checked="false">' +
-             (k === 'emergencia' ? '🚨 ' : k === 'pronto' ? '⏱ ' : '📅 ') + esc(TAR.URGENCIAS[k].nombre) + '</button>';
-    }).join('');
-    $('#qzBenef').innerHTML = TAR.BENEFICIOS.map(function(b){ return '<li>' + esc(b) + '</li>'; }).join('');
+    $('#qzInm').innerHTML = Object.keys(TAR.INMUEBLES).map(function(k){ return '<option value="' + k + '">' + esc(TAR.INMUEBLES[k].nombre) + '</option>'; }).join('');
+    $('#qzUrg').innerHTML = [['programada','Programada · tú eliges el día'],['pronto','Prioritaria · menos de 72 h'],['emergencia','Emergencia · mismo día']]
+      .map(function(o){ return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
+    $('#qzAviso').textContent = TAR.AVISO_PRECIO;
   })();
-
-  function pintarPaquetes(){
-    var L = TAR.PAQUETES.filter(function(p){ return p.servicio === QZ.servicio; });
-    $('#qzPaqBox').hidden = !L.length;
-    $('#qzPaq').innerHTML = L.map(function(p){
-      var r = TAR.cotizar({ servicio:p.servicio, paquete:p.id, inmueble:QZ.inmueble, urgencia:QZ.urgencia, zona:QZ.zona, promos:QZ.promos });
-      return '<button type="button" class="qz-chip" data-p="' + p.id + '" aria-pressed="' + (QZ.paquete === p.id) + '" title="' + esc(p.incluye) + '">' +
-             esc(p.nombre) + '<span>' + TAR.dinero(r.final) + '</span></button>';
-    }).join('');
-  }
 
   function calc(announce){
     var s = TAR.SERVICIOS[QZ.servicio];
-    var r = TAR.cotizar({ servicio:QZ.servicio, paquete:QZ.paquete, unidades:QZ.noSe ? s.def : QZ.unidades,
-                          inmueble:QZ.inmueble, urgencia:QZ.urgencia, zona:QZ.zona, promos:QZ.promos });
+    var r = TAR.cotizar({ servicio:QZ.servicio, unidades:QZ.noSe ? s.def : QZ.unidades, inmueble:QZ.inmueble, urgencia:QZ.urgencia, zona:QZ.zona, promos:{} });
     ULTIMO = r;
-    // marcas visuales
-    $$q('#qzSvc .qz-op').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.s === QZ.servicio); });
-    $$q('#qzInm .qz-pill').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.i === QZ.inmueble); });
-    $$q('#qzUrg .qz-pill').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.u === QZ.urgencia); });
-    $('#qzUnidad').textContent = (QZ.unidades == 1 ? s.unidad : s.plural);
-    unitsHint.textContent = QZ.paquete ? r.paquete.incluye : s.ayuda;
-    $('#qzCant').dataset.off = (QZ.paquete || QZ.noSe) ? 'true' : 'false';
-    $('#qzFlex').disabled = QZ.urgencia !== 'programada';
-    if(QZ.urgencia !== 'programada'){ $('#qzFlex').checked = false; QZ.promos.flexible = false; }
-    pintarPaquetes();
+    $$q('#qzSvc .qz-row').forEach(function(b){ var on = b.dataset.s === QZ.servicio; b.setAttribute('aria-checked', on); b.querySelector('i').textContent = on ? '[■]' : '[ ]'; });
+    $('#qzUnidadL').textContent = s.plural;
+    unitsHint.textContent = s.ayuda;
+    $('#qzCant').dataset.off = QZ.noSe ? 'true' : 'false';
 
-    // resultado
-    var que = r.paquete ? r.paquete.nombre : (s.nombre + ' · ' + (QZ.noSe ? 'cantidad por definir' : r.unidades + ' ' + (r.unidades === 1 ? s.unidad : s.plural)));
-    $('#qzQue').textContent = que + ' · ' + r.inmueble.nombre.toLowerCase();
-    outAmount.textContent = QZ.noSe ? 'Desde ' + TAR.dinero(r.min) : (TAR.dinero(r.min) + ' – ' + TAR.dinero(r.max));
-    $('#amountNota').textContent = r.paquete ? 'MXN · IVA NO INCLUIDO · PRECIO CERRADO' : 'MXN · IVA NO INCLUIDO · RANGO PRELIMINAR';
-    var ah = $('#qzAhorro');
-    if(r.ahorro > 0){ ah.hidden = false; ah.innerHTML = 'Te ahorras <b>' + TAR.dinero(r.ahorro) + '</b> frente al precio normal' + (QZ.zona ? ' en ' + esc(QZ.zona.nombre) : '') + '.'; }
-    else ah.hidden = true;
-    var filas = [['Servicio', TAR.dinero(r.base), '']];
-    if(QZ.zona){ filas.push([r.tarifa.nombre, (r.ajusteZona > 0 ? '+' : r.ajusteZona < 0 ? '−' : '') + TAR.dinero(Math.abs(r.ajusteZona)), r.ajusteZona < 0 ? 'v-ok' : r.ajusteZona > 0 ? 'v-up' : '']); }
-    else filas.push(['Tu zona', 'elige tu colonia ↖', '']);
-    r.promos.forEach(function(p){ filas.push([p.nombre + ' (−' + Math.round(p.pct * 100) + '%)', '', 'v-ok']); });
-    if(r.descuento > 0) filas.push(['Promociones' + (r.topado ? ' (tope 22%)' : ''), '−' + TAR.dinero(r.descuento), 'v-ok']);
-    filas.push(['Duración', r.dias + (r.dias === 1 ? ' día' : ' días'), '']);
-    filas.push(['Visita', r.urgencia.ventana, '']);
-    $('#qzDes').innerHTML = filas.map(function(f){ return '<div class="crow"><dt>' + esc(f[0]) + '</dt><dd class="' + f[2] + '">' + esc(f[1]) + '</dd></div>'; }).join('');
-    var bp = $('#qzBarraP'); if(bp){ bp.textContent = outAmount.textContent; $('#qzBarraA').textContent = r.ahorro > 0 ? 'ahorras ' + TAR.dinero(r.ahorro) + ' ›' : 'ver detalle ›'; }
-    if(announce){ pushLog('[' + stamp() + '] ' + que + ' · ' + (QZ.zona ? r.tarifa.nombre : 'sin zona') + ' · ' + outAmount.textContent); }
+    outAmount.textContent = QZ.noSe ? 'Desde ' + TAR.dinero(r.min) : TAR.dinero(r.min) + ' – ' + TAR.dinero(r.max);
+    $('#rService').textContent = s.corto;
+    $('#rUnits').textContent = QZ.noSe ? 'POR DEFINIR EN VISITA' : r.unidades + ' ' + (r.unidades === 1 ? s.unidad : s.plural);
+    $('#rProp').textContent = r.inmueble.nombre.toUpperCase();
+    var rz = $('#rZona'); rz.textContent = QZ.zona ? (QZ.zona.nombre + (QZ.zona.tipo === 'colonia' ? ', ' + QZ.zona.municipio : '')).toUpperCase() : 'POR DEFINIR';
+    rz.classList.toggle('dim', !QZ.zona);
+    $('#rDays').textContent = r.dias + (r.dias === 1 ? ' DÍA HÁBIL' : ' DÍAS HÁBILES');
+    $('#rEta').textContent = { programada:'TÚ ELIGES EL DÍA', pronto:'< 72 H', emergencia:'MISMO DÍA' }[QZ.urgencia];
+    if(outMeter) outMeter.style.width = Math.max(6, Math.min(100, r.final / 40000 * 100)).toFixed(1) + '%';
+    var bp = $('#qzBarraP'); if(bp){ bp.textContent = outAmount.textContent; }
+    if(announce){ pushLog('[' + stamp() + '] ' + s.corto + ' · ' + $('#rUnits').textContent.toLowerCase() + ' · estimado actualizado'); }
   }
   function recalc(){
     clearTimeout(busy);
     outState.textContent = '● CALCULANDO';
-    busy = setTimeout(function(){ calc(true); outState.textContent = '● LISTO'; }, reduced ? 0 : 180);
+    busy = setTimeout(function(){ calc(true); outState.textContent = '● LISTO'; }, reduced ? 0 : 200);
   }
 
-  // ── eventos ──
   $('#qzSvc').addEventListener('click', function(e){
-    var b = e.target.closest('.qz-op'); if(!b) return;
-    if(QZ.servicio !== b.dataset.s){ QZ.servicio = b.dataset.s; QZ.paquete = null; QZ.unidades = TAR.SERVICIOS[QZ.servicio].def; elUnits.value = QZ.unidades; }
+    var b = e.target.closest('.qz-row'); if(!b) return;
+    if(QZ.servicio !== b.dataset.s){ QZ.servicio = b.dataset.s; QZ.unidades = TAR.SERVICIOS[QZ.servicio].def; elUnits.value = QZ.unidades; }
     recalc();
   });
-  $('#qzPaq').addEventListener('click', function(e){
-    var b = e.target.closest('.qz-chip'); if(!b) return;
-    QZ.paquete = (QZ.paquete === b.dataset.p) ? null : b.dataset.p;
-    var p = TAR.PAQUETES.filter(function(x){ return x.id === QZ.paquete; })[0];
-    if(p && p.unidades){ QZ.unidades = p.unidades; elUnits.value = p.unidades; }
-    recalc();
+  $('#qzSvc').addEventListener('keydown', function(e){
+    if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].indexOf(e.key) < 0) return;
+    var bs = $$q('.qz-row', this), i = bs.indexOf(document.activeElement); if(i < 0) return;
+    e.preventDefault(); var n = bs[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length]; n.focus(); n.click();
   });
-  $('#qzInm').addEventListener('click', function(e){ var b = e.target.closest('.qz-pill'); if(b){ QZ.inmueble = b.dataset.i; recalc(); } });
-  $('#qzUrg').addEventListener('click', function(e){ var b = e.target.closest('.qz-pill'); if(b){ QZ.urgencia = b.dataset.u; recalc(); } });
+  $('#qzInm').addEventListener('change', function(){ QZ.inmueble = this.value; recalc(); });
+  $('#qzUrg').addEventListener('change', function(){ QZ.urgencia = this.value; recalc(); });
   $('#qzNoSe').addEventListener('change', function(){ QZ.noSe = this.checked; recalc(); });
-  $('#qzFlex').addEventListener('change', function(){ QZ.promos.flexible = this.checked; recalc(); });
-  $('#qzVecino').addEventListener('change', function(){ QZ.promos.vecinos = this.checked; recalc(); });
-  // flechas en los grupos de opciones
-  $$q('#qzSvc, #qzInm, #qzUrg').forEach(function(g){
-    g.addEventListener('keydown', function(e){
-      if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].indexOf(e.key) < 0) return;
-      var bs = $$q('[role="radio"]', g), i = bs.indexOf(document.activeElement); if(i < 0) return;
-      e.preventDefault(); var n = bs[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length]; n.focus(); n.click();
-    });
-  });
-  // cantidad
   $$q('.stepper__b').forEach(function(b){
     b.addEventListener('click', function(){
       var s = TAR.SERVICIOS[QZ.servicio], paso = s.paso || 1;
@@ -2982,7 +2977,7 @@ html.lite svg, html.lite svg *{ filter:none !important; }
   });
   elUnits.addEventListener('input', function(){
     var d = this.value.replace(/\D/g,'').slice(0,5); if(d !== this.value) this.value = d;
-    QZ.unidades = parseInt(d, 10) || 1; QZ.paquete = null; recalc();
+    QZ.unidades = parseInt(d, 10) || 1; recalc();
   });
   elUnits.addEventListener('focus', function(){ var el = this; setTimeout(function(){ try{ el.select(); }catch(e){} }, 30); });
   elUnits.addEventListener('blur', function(){
@@ -2991,17 +2986,12 @@ html.lite svg, html.lite svg *{ filter:none !important; }
     this.value = v; QZ.unidades = v; recalc();
   });
 
-  // zona: buscador con sugerencias
   (function zona(){
     var inp = $('#qzZona'), box = $('#qzSug'), act = -1, res = [];
     function cerrar(){ box.hidden = true; inp.setAttribute('aria-expanded','false'); act = -1; }
     function elegir(z){
-      QZ.zona = z; inp.value = z.nombre + (z.tipo === 'colonia' ? ', ' + z.municipio : '') ;
+      QZ.zona = z; inp.value = z.nombre + (z.tipo === 'colonia' ? ', ' + z.municipio : '');
       cerrar();
-      var t = TAR.TARIFAS[z.tarifa], d = $('#qzTarifa');
-      d.hidden = false; d.style.setProperty('--zc', t.color);
-      d.innerHTML = '<b>' + esc(t.nombre) + '</b><strong>' + (t.ajuste < 0 ? '−' : t.ajuste > 0 ? '+' : '') + Math.round(Math.abs(t.ajuste) * 100) + '%</strong>' +
-                    '<p>' + esc(t.porque) + '</p>';
       try{ localStorage.setItem('energya_zona', JSON.stringify(z)); }catch(_){}
       recalc();
     }
@@ -3010,17 +3000,15 @@ html.lite svg, html.lite svg *{ filter:none !important; }
       if(inp.value.trim().length < 2){ cerrar(); return; }
       box.hidden = false; inp.setAttribute('aria-expanded','true');
       if(!res.length){
-        box.innerHTML = '<div class="qz-sug__vacio">No encontramos esa colonia. Escribe tu <b>alcaldía o municipio</b> (por ejemplo “Iztapalapa” o “Ecatepec”). Atendemos toda la CDMX y la zona metropolitana del Estado de México.</div>';
+        box.innerHTML = '<div class="qz-sug__vacio">No encontramos esa colonia. Escribe tu alcaldía o municipio, por ejemplo “Iztapalapa” o “Ecatepec”.</div>';
         return;
       }
       box.innerHTML = res.map(function(z, i){
-        var t = TAR.TARIFAS[z.tarifa];
-        return '<button type="button" role="option" data-i="' + i + '" aria-selected="' + (i === act) + '"><span>' + esc(z.nombre) +
-               (z.tipo === 'colonia' ? ' <small>' + esc(z.municipio) + '</small>' : ' <small>' + esc(z.entidad) + ' · toda la alcaldía</small>') +
-               '</span><em style="color:' + t.color + '">' + esc(t.nombre.replace('Tarifa ','')) + '</em></button>';
+        return '<button type="button" role="option" data-i="' + i + '" aria-selected="' + (i === act) + '"><span>' + esc(z.nombre) + '</span><small>' +
+               esc(z.tipo === 'colonia' ? z.municipio : (z.entidad === 'CDMX' ? 'Alcaldía' : 'Municipio')) + '</small></button>';
       }).join('');
     }
-    inp.addEventListener('input', function(){ act = -1; QZ.zona = null; $('#qzTarifa').hidden = true; pintar(); recalc(); });
+    inp.addEventListener('input', function(){ act = -1; QZ.zona = null; pintar(); recalc(); });
     inp.addEventListener('focus', function(){ if(inp.value.trim().length >= 2 && !QZ.zona) pintar(); });
     inp.addEventListener('keydown', function(e){
       if(box.hidden) return;
@@ -3035,29 +3023,26 @@ html.lite svg, html.lite svg *{ filter:none !important; }
     try{ var z = JSON.parse(localStorage.getItem('energya_zona') || 'null'); if(z && z.tarifa && TAR.TARIFAS[z.tarifa]) elegir(z); }catch(_){}
   })();
 
-  // "Cotizar para mi casa" deja el cotizador listo en residencial
   document.querySelectorAll('[data-inmueble="residencial"]').forEach(function(a){
-    a.addEventListener('click', function(){ QZ.inmueble = 'casa'; recalc(); });
+    a.addEventListener('click', function(){ QZ.inmueble = 'casa'; $('#qzInm').value = 'casa'; recalc(); });
   });
-  // los botones "Cotizar" de cada servicio preseleccionan el servicio
   document.querySelectorAll('.card__link[href="#cotizador"]').forEach(function(a){
     var card = a.closest('.card'); if(!card) return;
     var txt = TAR.sinAcentos(card.textContent);
     var k = /camara|cctv|videovig/.test(txt) ? 'cctv' : /plomer|hidro|agua/.test(txt) ? 'plomeria' : /red|datos|voz/.test(txt) ? 'redes' :
             /tablaroca|acabado|carpint/.test(txt) ? 'acabados' : /manten/.test(txt) ? 'mantenimiento' : /electr/.test(txt) ? 'electrico' : null;
-    if(k) a.addEventListener('click', function(){ QZ.servicio = k; QZ.paquete = null; QZ.unidades = TAR.SERVICIOS[k].def; elUnits.value = QZ.unidades; recalc(); });
+    if(k) a.addEventListener('click', function(){ QZ.servicio = k; QZ.unidades = TAR.SERVICIOS[k].def; elUnits.value = QZ.unidades; recalc(); });
   });
 
-  // texto para el aviso al Mando (lo usa el envío)
   function qzResumen(){
     var r = ULTIMO, s = TAR.SERVICIOS[QZ.servicio];
     return {
-      cfg: { name: r.paquete ? r.paquete.nombre : s.corto, unit: s.unidad, plural: s.plural },
+      cfg: { name: s.corto, unit: s.unidad, plural: s.plural },
       unidades: QZ.noSe ? 'por definir' : String(r.unidades),
       prio: r.urgencia.nombre,
-      zona: QZ.zona ? (QZ.zona.nombre + (QZ.zona.tipo === 'colonia' ? ', ' + QZ.zona.municipio : '') + ' · ' + r.tarifa.nombre) : 'sin zona indicada',
+      zona: QZ.zona ? (QZ.zona.nombre + (QZ.zona.tipo === 'colonia' ? ', ' + QZ.zona.municipio : '')) : 'sin zona indicada',
       prop: r.inmueble.nombre,
-      promos: r.promos.map(function(p){ return p.nombre; }).join(', ')
+      promos: ''
     };
   }
 
@@ -3075,7 +3060,7 @@ html.lite svg, html.lite svg *{ filter:none !important; }
 
   elUnits.value = QZ.unidades;
   calc(false);
-  pushLog('[' + stamp() + '] Elige tu servicio y tu colonia: el precio se ajusta solo.');
+  pushLog('[' + stamp() + '] Motor de estimación inicializado.');
 
   /* validación + envío */
   function validate(){
@@ -4171,6 +4156,22 @@ html.lite svg, html.lite svg *{ filter:none !important; }
 <script src="/pulso.js" defer></script>
 <script defer src="/_vercel/insights/script.js"></script>
 
+<script>
+/* v30 · vista previa de la app: rota tres pantallas reales con barrido de escaneo */
+(function(){
+  var t = document.querySelector('.app__tel'); if(!t) return;
+  var imgs = t.querySelectorAll('.app__pant img'), pts = t.querySelectorAll('.app__pts i'), cap = document.getElementById('appCap'), scan = t.querySelector('.app__scan');
+  var nombres = ['INICIO','COTIZADOR','TUS SERVICIOS'], i = 0, vis = false;
+  if('IntersectionObserver' in window) new IntersectionObserver(function(e){ vis = e[0].isIntersecting; }, { threshold:.3 }).observe(t);
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  setInterval(function(){
+    if(!vis || document.hidden) return;
+    i = (i + 1) % imgs.length;
+    imgs.forEach(function(im, k){ im.classList.toggle('on', k === i); }); pts.forEach(function(p, k){ p.classList.toggle('on', k === i); });
+    cap.textContent = nombres[i]; scan.classList.remove('go'); void scan.offsetWidth; scan.classList.add('go');
+  }, 3800);
+})();
+</script>
 <script>
 /* v28 · pausa de animaciones fuera de pantalla + modo ligero en celular */
 (function(){

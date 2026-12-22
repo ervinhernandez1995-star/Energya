@@ -9,12 +9,10 @@
         descuento automático por volumen.
      2. Tipo de inmueble (casa, negocio, plaza, nave…).
      3. Urgencia (programada, en 72 h, emergencia).
-     4. Tarifa de zona: más barato cerca de nuestra base (Valle de Chalco),
-        precio normal en la ciudad y un ajuste en zonas donde operar cuesta
-        más (estacionamiento, reglamentos de edificio, traslado).
-     5. Promociones que se acumulan hasta un tope.
-   Todos los montos son MXN SIN IVA, rango preliminar; el precio en firme se
-   da por escrito después de la visita (que no cuesta).
+     4. Factor logístico de la zona (interno, no se muestra).
+     5. Promociones opcionales (hoy desactivadas en la página y la app).
+   Todos los montos son MXN SIN IVA y solo de referencia: el precio en firme
+   se da por escrito después de la visita (que no cuesta).
 
    ⚠️ Los precios de abajo son una propuesta inicial de mercado CDMX 2026.
       Ajústalos aquí cuando tengas tus costos reales; todo lo demás se adapta.
@@ -102,45 +100,41 @@
   };
 
   /* ── 4 · TARIFAS DE ZONA ───────────────────────────────────────────────── */
+  // Factores logísticos por zona (uso interno; no se muestran al cliente).
   var TARIFAS = {
-    vecino:    { nombre: 'Tarifa Vecino',    ajuste: -0.12, color: '#13deb9',
-                 porque: 'Estamos a pocos minutos: menos traslado, mejor precio para ti.' },
-    cercana:   { nombre: 'Tarifa Cercana',   ajuste: -0.06, color: '#7fe3c0',
-                 porque: 'Llegamos rápido a tu zona y te lo reflejamos en el precio.' },
-    ciudad:    { nombre: 'Tarifa Ciudad',    ajuste: 0,     color: '#c4eef7',
-                 porque: 'Precio base, sin cargos ocultos por traslado.' },
-    extendida: { nombre: 'Tarifa Extendida', ajuste: 0.08,  color: '#ffd24d',
-                 porque: 'Incluye el traslado largo; sin cobrarte casetas ni viáticos aparte.' },
-    plus:      { nombre: 'Tarifa Zona Plus', ajuste: 0.12,  color: '#ffae1f',
-                 porque: 'Incluye estacionamiento, logística de edificio y horarios de administración.' }
+    t1:    { factor: 0.88 },
+    t2:   { factor: 0.94 },
+    t3:    { factor: 1.00 },
+    t4: { factor: 1.08 },
+    t5:      { factor: 1.12 }
   };
 
   // Alcaldías de la CDMX y municipios del Estado de México que atendemos.
   var MUNICIPIOS = [
     // CDMX · 16 alcaldías
-    ['Iztapalapa', 'CDMX', 'vecino'], ['Tláhuac', 'CDMX', 'vecino'], ['Milpa Alta', 'CDMX', 'cercana'],
-    ['Xochimilco', 'CDMX', 'cercana'], ['Iztacalco', 'CDMX', 'cercana'], ['Venustiano Carranza', 'CDMX', 'cercana'],
-    ['Coyoacán', 'CDMX', 'ciudad'], ['Benito Juárez', 'CDMX', 'ciudad'], ['Cuauhtémoc', 'CDMX', 'ciudad'],
-    ['Gustavo A. Madero', 'CDMX', 'ciudad'], ['Azcapotzalco', 'CDMX', 'ciudad'], ['Tlalpan', 'CDMX', 'ciudad'],
-    ['Álvaro Obregón', 'CDMX', 'ciudad'], ['La Magdalena Contreras', 'CDMX', 'ciudad'],
-    ['Miguel Hidalgo', 'CDMX', 'ciudad'], ['Cuajimalpa', 'CDMX', 'plus'],
+    ['Iztapalapa', 'CDMX', 't1'], ['Tláhuac', 'CDMX', 't1'], ['Milpa Alta', 'CDMX', 't2'],
+    ['Xochimilco', 'CDMX', 't2'], ['Iztacalco', 'CDMX', 't2'], ['Venustiano Carranza', 'CDMX', 't2'],
+    ['Coyoacán', 'CDMX', 't3'], ['Benito Juárez', 'CDMX', 't3'], ['Cuauhtémoc', 'CDMX', 't3'],
+    ['Gustavo A. Madero', 'CDMX', 't3'], ['Azcapotzalco', 'CDMX', 't3'], ['Tlalpan', 'CDMX', 't3'],
+    ['Álvaro Obregón', 'CDMX', 't3'], ['La Magdalena Contreras', 'CDMX', 't3'],
+    ['Miguel Hidalgo', 'CDMX', 't3'], ['Cuajimalpa', 'CDMX', 't5'],
     // Estado de México · oriente (base)
-    ['Valle de Chalco Solidaridad', 'Edomex', 'vecino'], ['Chalco', 'Edomex', 'vecino'], ['Ixtapaluca', 'Edomex', 'vecino'],
-    ['La Paz (Los Reyes)', 'Edomex', 'vecino'], ['Chicoloapan', 'Edomex', 'vecino'], ['Chimalhuacán', 'Edomex', 'vecino'],
-    ['Nezahualcóyotl', 'Edomex', 'vecino'], ['Temamatla', 'Edomex', 'vecino'], ['Cocotitlán', 'Edomex', 'vecino'],
-    ['Tlalmanalco', 'Edomex', 'cercana'], ['Texcoco', 'Edomex', 'cercana'], ['Amecameca', 'Edomex', 'cercana'],
-    ['Juchitepec', 'Edomex', 'cercana'], ['Ayapango', 'Edomex', 'cercana'], ['Chiconcuac', 'Edomex', 'cercana'],
-    ['Atenco', 'Edomex', 'cercana'],
+    ['Valle de Chalco Solidaridad', 'Edomex', 't1'], ['Chalco', 'Edomex', 't1'], ['Ixtapaluca', 'Edomex', 't1'],
+    ['La Paz (Los Reyes)', 'Edomex', 't1'], ['Chicoloapan', 'Edomex', 't1'], ['Chimalhuacán', 'Edomex', 't1'],
+    ['Nezahualcóyotl', 'Edomex', 't1'], ['Temamatla', 'Edomex', 't1'], ['Cocotitlán', 'Edomex', 't1'],
+    ['Tlalmanalco', 'Edomex', 't2'], ['Texcoco', 'Edomex', 't2'], ['Amecameca', 'Edomex', 't2'],
+    ['Juchitepec', 'Edomex', 't2'], ['Ayapango', 'Edomex', 't2'], ['Chiconcuac', 'Edomex', 't2'],
+    ['Atenco', 'Edomex', 't2'],
     // Estado de México · norte y poniente
-    ['Ecatepec', 'Edomex', 'ciudad'], ['Tlalnepantla', 'Edomex', 'ciudad'], ['Naucalpan', 'Edomex', 'ciudad'],
-    ['Coacalco', 'Edomex', 'ciudad'], ['Tecámac', 'Edomex', 'extendida'], ['Tultitlán', 'Edomex', 'extendida'],
-    ['Cuautitlán Izcalli', 'Edomex', 'extendida'], ['Cuautitlán', 'Edomex', 'extendida'], ['Atizapán de Zaragoza', 'Edomex', 'extendida'],
-    ['Nicolás Romero', 'Edomex', 'extendida'], ['Huixquilucan', 'Edomex', 'plus'], ['Tultepec', 'Edomex', 'extendida'],
-    ['Zumpango', 'Edomex', 'extendida'], ['Acolman', 'Edomex', 'extendida'], ['Teotihuacán', 'Edomex', 'extendida']
+    ['Ecatepec', 'Edomex', 't3'], ['Tlalnepantla', 'Edomex', 't3'], ['Naucalpan', 'Edomex', 't3'],
+    ['Coacalco', 'Edomex', 't3'], ['Tecámac', 'Edomex', 't4'], ['Tultitlán', 'Edomex', 't4'],
+    ['Cuautitlán Izcalli', 'Edomex', 't4'], ['Cuautitlán', 'Edomex', 't4'], ['Atizapán de Zaragoza', 'Edomex', 't4'],
+    ['Nicolás Romero', 'Edomex', 't4'], ['Huixquilucan', 'Edomex', 't5'], ['Tultepec', 'Edomex', 't4'],
+    ['Zumpango', 'Edomex', 't4'], ['Acolman', 'Edomex', 't4'], ['Teotihuacán', 'Edomex', 't4']
   ];
 
   // Colonias y barrios conocidos → su alcaldía/municipio. Las de la lista
-  // "plus" o "vecino" cambian la tarifa respecto a su alcaldía.
+  // Un sufijo "|tN" ajusta el factor de esa colonia respecto a su alcaldía.
   // (Si una colonia no aparece, el cliente elige su alcaldía y listo.)
   var COLONIAS = {
     'Iztapalapa': 'Cerro de la Estrella, Santa Cruz Meyehualco, San Lorenzo Tezonco, Ermita Zaragoza, Culhuacán, San Andrés Tomatlán, Los Reyes Culhuacán, Santa María Aztahuacán, Santa Martha Acatitla, San Miguel Teotongo, Desarrollo Urbano Quetzalcóatl, Lomas de San Lorenzo, Unidad Vicente Guerrero, Juan Escutia, Leyes de Reforma, Escuadrón 201, Granjas Esmeralda, El Vergel, Lomas Estrella, Iztapalapa Centro, Barrio San Lucas, San Juan Xalpa, Santa Catarina, Paraje San Juan, Purísima, Constitución de 1917, Agrícola Oriental, Jardines de Churubusco, Sector Popular, Mexicaltzingo, Apatlaco, Tepalcates, Ejército de Oriente, Ejército Constitucionalista, Chinampac de Juárez, Buenavista, San Sebastián Tecoloxtitla, Xalpa, Citlalli, Santa Isabel Industrial, Central de Abasto',
@@ -149,16 +143,16 @@
     'Xochimilco': 'Xochimilco Centro, San Gregorio Atlapulco, Santiago Tulyehualco, Santa Cruz Acalpixca, Huichapan, Bosque Residencial del Sur, Tepepan, Santa María Nativitas, Ampliación Tepepan, Potrero de San Bernardino, La Noria, Ciénega Grande, Nativitas',
     'Iztacalco': 'Agrícola Oriental, Agrícola Pantitlán, Granjas México, Viaducto Piedad, Militar Marte, Reforma Iztaccíhuatl, Santa Anita, Ramos Millán, Juventino Rosas, Infonavit Iztacalco, Gabriel Ramos Millán, Barrio Santa Cruz, Campamento 2 de Octubre, Pantitlán',
     'Venustiano Carranza': 'Jardín Balbuena, Moctezuma, Romero Rubio, Morelos, Merced Balbuena, Aquiles Serdán, Federal, Peñón de los Baños, Arenal, Pensador Mexicano, Simón Bolívar, Valentín Gómez Farías, Primero de Mayo, Aeropuerto, Ignacio Zaragoza, Puebla, 20 de Noviembre, Lorenzo Boturini',
-    'Coyoacán': 'Coyoacán Centro|plus, Del Carmen|plus, Santa Catarina|plus, Barrio de La Concepción|plus, Romero de Terreros|plus, Copilco, Ciudad Universitaria, Santo Domingo, Ajusco, Pedregal de Santo Domingo, Ciudad Jardín, El Rosedal, Educación, Campestre Churubusco, Country Club Churubusco, Petrolera Taxqueña, Coapa, CTM Culhuacán, Los Girasoles, Prado Churubusco, Avante, Paseos de Taxqueña, Xotepingo, Viejo Ejido de Santa Úrsula, Santa Úrsula Coapa, Pedregal de San Francisco, Atlántida',
-    'Benito Juárez': 'Del Valle|plus, Nápoles|plus, Insurgentes Mixcoac|plus, Actipan|plus, Narvarte, Narvarte Poniente, Narvarte Oriente, Portales, Portales Norte, Portales Sur, Álamos, Moderna, Postal, Letrán Valle, Mixcoac, San Pedro de los Pinos, Ciudad de los Deportes, Noche Buena, Xoco, General Anaya, Santa Cruz Atoyac, Iztaccíhuatl, Villa de Cortés, Niños Héroes, Albert, San Simón Ticumac, Independencia, Josefa Ortiz de Domínguez',
-    'Cuauhtémoc': 'Roma Norte|plus, Roma Sur|plus, Condesa|plus, Hipódromo|plus, Hipódromo Condesa|plus, Juárez|plus, Zona Rosa|plus, Cuauhtémoc|plus, Centro Histórico, Doctores, Obrera, Santa María la Ribera, San Rafael, Tabacalera, Guerrero, Morelos, Tlatelolco, Buenavista, Peralvillo, Atlampa, Algarín, Asturias, Tránsito, Esperanza, Vista Alegre, Paulino Navarro, Ex Hipódromo de Peralvillo, Valle Gómez, Maza, Felipe Pescador',
+    'Coyoacán': 'Coyoacán Centro|t5, Del Carmen|t5, Santa Catarina|t5, Barrio de La Concepción|t5, Romero de Terreros|t5, Copilco, Ciudad Universitaria, Santo Domingo, Ajusco, Pedregal de Santo Domingo, Ciudad Jardín, El Rosedal, Educación, Campestre Churubusco, Country Club Churubusco, Petrolera Taxqueña, Coapa, CTM Culhuacán, Los Girasoles, Prado Churubusco, Avante, Paseos de Taxqueña, Xotepingo, Viejo Ejido de Santa Úrsula, Santa Úrsula Coapa, Pedregal de San Francisco, Atlántida',
+    'Benito Juárez': 'Del Valle|t5, Nápoles|t5, Insurgentes Mixcoac|t5, Actipan|t5, Narvarte, Narvarte Poniente, Narvarte Oriente, Portales, Portales Norte, Portales Sur, Álamos, Moderna, Postal, Letrán Valle, Mixcoac, San Pedro de los Pinos, Ciudad de los Deportes, Noche Buena, Xoco, General Anaya, Santa Cruz Atoyac, Iztaccíhuatl, Villa de Cortés, Niños Héroes, Albert, San Simón Ticumac, Independencia, Josefa Ortiz de Domínguez',
+    'Cuauhtémoc': 'Roma Norte|t5, Roma Sur|t5, Condesa|t5, Hipódromo|t5, Hipódromo Condesa|t5, Juárez|t5, Zona Rosa|t5, Cuauhtémoc|t5, Centro Histórico, Doctores, Obrera, Santa María la Ribera, San Rafael, Tabacalera, Guerrero, Morelos, Tlatelolco, Buenavista, Peralvillo, Atlampa, Algarín, Asturias, Tránsito, Esperanza, Vista Alegre, Paulino Navarro, Ex Hipódromo de Peralvillo, Valle Gómez, Maza, Felipe Pescador',
     'Gustavo A. Madero': 'Lindavista, Lindavista Sur, Tepeyac Insurgentes, Industrial, Guadalupe Tepeyac, Aragón, San Juan de Aragón, Bondojito, Nueva Atzacoalco, Gertrudis Sánchez, Villa de Aragón, Cuautepec, Cuautepec Barrio Alto, Cuautepec Barrio Bajo, Campestre Aragón, La Villa, Vallejo, Valle del Tepeyac, Zacatenco, Ticomán, Santa Isabel Tola, Martín Carrera, Estrella, Gabriel Hernández, Juan González Romero, Constitución de la República, Salvador Díaz Mirón, Providencia',
     'Azcapotzalco': 'Azcapotzalco Centro, Clavería, Nueva Santa María, San Álvaro, Electricistas, El Rosario, Santa Bárbara, Industrial Vallejo, Pasteros, Prohogar, Ampliación del Gas, San Juan Tlihuaca, Santa Catarina, Ángel Zimbrón, Unidad El Rosario, Petrolera, Victoria de las Democracias, Santo Tomás',
-    'Tlalpan': 'Tlalpan Centro, Villa Coapa, Coapa, Toriello Guerra, Isidro Fabela, Pedregal de San Nicolás, Héroes de Padierna, San Andrés Totoltepec, San Pedro Mártir, Miguel Hidalgo, Ajusco, Fuentes del Pedregal|plus, Jardines en la Montaña|plus, Club de Golf México|plus, Tlalcoligia, Lomas de Padierna, Topilejo, Santa Úrsula Xitla, Granjas Coapa, Arboledas del Sur, Ejidos de Huipulco, Narciso Mendoza, Villa Lázaro Cárdenas, Magisterial',
-    'Álvaro Obregón': 'San Ángel|plus, San Ángel Inn|plus, Jardines del Pedregal|plus, Santa Fe|plus, Lomas de Santa Fe|plus, Chimalistac|plus, Tlacopac|plus, Florida|plus, Guadalupe Inn|plus, Mixcoac, Tacubaya, Olivar de los Padres, Las Águilas, Molino de Rosas, Merced Gómez, Alpes, Santa María Nonoalco, Tetelpan, Jalalpa, Barrio Norte, Presidentes, Bellavista, Torres de Potrero, Lomas de Plateros, Unidad Plateros, Puerta Grande, San Bartolo Ameyalco, Corpus Christi',
-    'La Magdalena Contreras': 'San Jerónimo Lídice|plus, San Jerónimo Aculco|plus, Contreras Centro, San Bernabé Ocotepec, Barranca Seca, Lomas Quebradas, Pueblo Nuevo, La Malinche, Héroes de Padierna, El Tanque, Las Cruces, San Nicolás Totolapan',
-    'Miguel Hidalgo': 'Polanco|plus, Polanco Chapultepec|plus, Lomas de Chapultepec|plus, Anzures|plus, Granada|plus, Ampliación Granada|plus, Bosques de Chapultepec|plus, Lomas de Virreyes|plus, Lomas de Reforma|plus, Irrigación, Verónica Anzures, Tacuba, Tacubaya, Escandón, Pensil, Popotla, Argentina, Anáhuac, Legaria, San Miguel Chapultepec, Daniel Garza, América, Huichapan, Torre Blanca, Agricultura, Ventura Pérez de Alba',
-    'Cuajimalpa': 'Bosques de las Lomas|plus, Santa Fe Cuajimalpa|plus, Cuajimalpa Centro, El Contadero, San Mateo Tlaltenango, San Lorenzo Acopilco, Contadero, Lomas de Vista Hermosa|plus, Granjas Palo Alto, Navidad, Jesús del Monte',
+    'Tlalpan': 'Tlalpan Centro, Villa Coapa, Coapa, Toriello Guerra, Isidro Fabela, Pedregal de San Nicolás, Héroes de Padierna, San Andrés Totoltepec, San Pedro Mártir, Miguel Hidalgo, Ajusco, Fuentes del Pedregal|t5, Jardines en la Montaña|t5, Club de Golf México|t5, Tlalcoligia, Lomas de Padierna, Topilejo, Santa Úrsula Xitla, Granjas Coapa, Arboledas del Sur, Ejidos de Huipulco, Narciso Mendoza, Villa Lázaro Cárdenas, Magisterial',
+    'Álvaro Obregón': 'San Ángel|t5, San Ángel Inn|t5, Jardines del Pedregal|t5, Santa Fe|t5, Lomas de Santa Fe|t5, Chimalistac|t5, Tlacopac|t5, Florida|t5, Guadalupe Inn|t5, Mixcoac, Tacubaya, Olivar de los Padres, Las Águilas, Molino de Rosas, Merced Gómez, Alpes, Santa María Nonoalco, Tetelpan, Jalalpa, Barrio Norte, Presidentes, Bellavista, Torres de Potrero, Lomas de Plateros, Unidad Plateros, Puerta Grande, San Bartolo Ameyalco, Corpus Christi',
+    'La Magdalena Contreras': 'San Jerónimo Lídice|t5, San Jerónimo Aculco|t5, Contreras Centro, San Bernabé Ocotepec, Barranca Seca, Lomas Quebradas, Pueblo Nuevo, La Malinche, Héroes de Padierna, El Tanque, Las Cruces, San Nicolás Totolapan',
+    'Miguel Hidalgo': 'Polanco|t5, Polanco Chapultepec|t5, Lomas de Chapultepec|t5, Anzures|t5, Granada|t5, Ampliación Granada|t5, Bosques de Chapultepec|t5, Lomas de Virreyes|t5, Lomas de Reforma|t5, Irrigación, Verónica Anzures, Tacuba, Tacubaya, Escandón, Pensil, Popotla, Argentina, Anáhuac, Legaria, San Miguel Chapultepec, Daniel Garza, América, Huichapan, Torre Blanca, Agricultura, Ventura Pérez de Alba',
+    'Cuajimalpa': 'Bosques de las Lomas|t5, Santa Fe Cuajimalpa|t5, Cuajimalpa Centro, El Contadero, San Mateo Tlaltenango, San Lorenzo Acopilco, Contadero, Lomas de Vista Hermosa|t5, Granjas Palo Alto, Navidad, Jesús del Monte',
     'Valle de Chalco Solidaridad': 'Xico, Darío Martínez, Avándaro, Alfredo del Mazo, Concepción, Del Carmen, Guadalupana, Independencia, María Isabel, San Miguel Xico, Santa Cruz, Niños Héroes, El Triunfo, Providencia, San Isidro, Jacalones, Santiago, Américas, Cerro del Marqués',
     'Chalco': 'Chalco Centro, San Martín Cuautlalpan, San Mateo Huitzilzingo, Santa Catarina Ayotzingo, San Pablo Atlazalpan, San Gregorio Cuautzingo, Culturas de México, Casco de San Juan, Jardines de Chalco, Pueblo Nuevo, Covadonga, Tlapacoya',
     'Ixtapaluca': 'Ixtapaluca Centro, San Buenaventura, Ayotla, Tlalpizáhuac, Hacienda Las Palmas, Los Héroes Ixtapaluca, Geovillas, Santa Bárbara, Cuatro Vientos, Coatepec, Río Frío, Rancho El Carmen, El Tejolote, San Francisco Acuautla, Valle Verde',
@@ -168,29 +162,26 @@
     'Nezahualcóyotl': 'Ciudad Nezahualcóyotl Centro, Benito Juárez, Evolución, Metropolitana, Aurora, Las Águilas, Reforma, Esperanza, Impulsora, Juárez Pantitlán, Maravillas, El Sol, Vicente Villada, Estado de México, Virgencitas, Bosques de Aragón',
     'Texcoco': 'Texcoco Centro, San Miguel Tocuila, Huexotla, San Diego, Chapingo, Montecillo, Tulantongo, Santiago Cuautlalpan',
     'Ecatepec': 'Ciudad Azteca, San Cristóbal Centro, Jardines de Morelos, Las Américas, Valle de Aragón, Granjas Valle de Guadalupe, Santa Clara Coatitla, Guadalupe Victoria, Ruiz Cortines, Ojo de Agua, Héroes Ecatepec, Sagitario, San Agustín, Laderas del Peñón, Tulpetlac',
-    'Tlalnepantla': 'Tlalnepantla Centro, Valle Dorado, Viveros de la Loma|plus, Lomas de Valle Dorado, San Juan Ixhuatepec, Los Reyes Iztacala, La Romana, Industrial Tlaxcolpan, El Rosario, Jardines de Santa Mónica',
-    'Naucalpan': 'Ciudad Satélite|plus, Lomas Verdes|plus, La Florida|plus, Echegaray|plus, Naucalpan Centro, San Bartolo Naucalpan, El Molinito, Industrial Alce Blanco, Las Américas, San Mateo Nopala, Bosques de Echegaray|plus',
-    'Huixquilucan': 'Interlomas|plus, Bosques de la Herradura|plus, La Herradura|plus, Lomas Anáhuac|plus, Huixquilucan Centro|ciudad, San Fernando|plus',
+    'Tlalnepantla': 'Tlalnepantla Centro, Valle Dorado, Viveros de la Loma|t5, Lomas de Valle Dorado, San Juan Ixhuatepec, Los Reyes Iztacala, La Romana, Industrial Tlaxcolpan, El Rosario, Jardines de Santa Mónica',
+    'Naucalpan': 'Ciudad Satélite|t5, Lomas Verdes|t5, La Florida|t5, Echegaray|t5, Naucalpan Centro, San Bartolo Naucalpan, El Molinito, Industrial Alce Blanco, Las Américas, San Mateo Nopala, Bosques de Echegaray|t5',
+    'Huixquilucan': 'Interlomas|t5, Bosques de la Herradura|t5, La Herradura|t5, Lomas Anáhuac|t5, Huixquilucan Centro|t3, San Fernando|t5',
     'Coacalco': 'Villa de las Flores, San Francisco Coacalco, Bosques del Valle, Parque Residencial Coacalco, Unidad Coacalco, Los Héroes Coacalco',
     'Cuautitlán Izcalli': 'Cumbria, Arcos del Alba, Bosques del Lago, Ensueños, Infonavit Norte, Infonavit Sur, Izcalli Centro, Jardines del Alba, Valle Esmeralda',
-    'Atizapán de Zaragoza': 'Ciudad López Mateos, Lomas de Atizapán, Condado de Sayavedra|plus, Las Alamedas, Jardines de Atizapán, Club de Golf Bellavista|plus',
+    'Atizapán de Zaragoza': 'Ciudad López Mateos, Lomas de Atizapán, Condado de Sayavedra|t5, Las Alamedas, Jardines de Atizapán, Club de Golf Bellavista|t5',
     'Tecámac': 'Tecámac Centro, Los Héroes Tecámac, Ojo de Agua, Sierra Hermosa, Real del Sol, Villa del Real'
   };
 
   /* ── 5 · PROMOCIONES ───────────────────────────────────────────────────── */
-  var PROMOS = {
-    bienvenida: { nombre: 'Bienvenida ENERGYA', pct: 0.10, desc: '10% en tu primer servicio con nosotros.' },
-    flexible:   { nombre: 'Día flexible', pct: 0.05, desc: 'Nos dejas elegir el día dentro de la semana: −5%.' },
-    vecinos:    { nombre: 'Vecinos ENERGYA', pct: 0.05, desc: 'Tú y un vecino que contrate en 30 días: −5% cada uno.' }
-  };
+  var PROMOS = {};            // sin promociones activas
   var TOPE_DESCUENTO = 0.22;   // ningún precio baja más de 22% en total
   var BENEFICIOS = [
-    'Visita y diagnóstico sin costo',
-    'Presupuesto por escrito: no pagas nada que no hayas aprobado',
-    'Precio respetado 15 días',
-    'Garantía por escrito: 6 meses mano de obra, 1 año materiales',
-    'Técnico identificado: te mandamos su nombre y foto antes de llegar'
+    'Visita técnica y diagnóstico sin costo',
+    'Presupuesto por escrito antes de empezar: no pagas nada que no hayas aprobado',
+    'Garantía por escrito: 6 meses en mano de obra y 1 año en materiales',
+    'Técnico identificado: te enviamos su nombre y foto antes de la visita'
   ];
+  // Aviso legal del estimado (lo muestran la página y la app).
+  var AVISO_PRECIO = 'Estimado de referencia, no es una oferta ni un precio fijo. El monto final depende de los materiales y equipos que elijas, de las condiciones del lugar y del precio vigente de los materiales, que cambia según la temporada y el proveedor. Se confirma por escrito después de la visita técnica, que no tiene costo.';
 
   /* ── 5b · PLANES DE MANTENIMIENTO (modelo híbrido) ──────────────────────
      No se venden en frío: se desbloquean después del primer servicio, o
@@ -254,7 +245,7 @@
 
   /* ── 6 · EL CÁLCULO ────────────────────────────────────────────────────── */
   // o = { servicio, unidades, paquete, inmueble, urgencia, zona:{tarifa,...},
-  //       promos:{bienvenida:true, flexible:false, vecinos:false} }
+  //       promos:{} }
   function cotizar(o) {
     var s = SERVICIOS[o.servicio] || SERVICIOS.electrico;
     var paq = o.paquete ? PAQUETES.filter(function (p) { return p.id === o.paquete; })[0] : null;
@@ -269,11 +260,11 @@
     var urg = URGENCIAS[o.urgencia] || URGENCIAS.programada;
     var bruto = base * inm.factor * urg.factor;
 
-    var tar = TARIFAS[(o.zona && o.zona.tarifa) || 'ciudad'] || TARIFAS.ciudad;
-    var ajusteZona = bruto * tar.ajuste;
-    var conZona = bruto + ajusteZona;
+    var tar = TARIFAS[(o.zona && o.zona.tarifa) || 't3'] || TARIFAS.t3;
+    var conZona = bruto * tar.factor;
+    var ajusteZona = conZona - bruto;
 
-    // promociones (no aplican a emergencias, salvo bienvenida)
+    // promociones (hoy ninguna)
     var lineas = [], pct = 0, P = o.promos || {};
     Object.keys(PROMOS).forEach(function (k) {
       if (!P[k]) return;
@@ -299,7 +290,7 @@
   root.ENERGYA_TARIFAS = {
     SERVICIOS: SERVICIOS, PAQUETES: PAQUETES, INMUEBLES: INMUEBLES, URGENCIAS: URGENCIAS,
     TARIFAS: TARIFAS, MUNICIPIOS: MUNICIPIOS, PROMOS: PROMOS, BENEFICIOS: BENEFICIOS,
-    TOPE_DESCUENTO: TOPE_DESCUENTO, PLANES: PLANES, PLAN_ANUAL_MESES_GRATIS: PLAN_ANUAL_MESES_GRATIS, buscarZona: buscarZona, cotizar: cotizar, dinero: dinero,
+    TOPE_DESCUENTO: TOPE_DESCUENTO, AVISO_PRECIO: AVISO_PRECIO, PLANES: PLANES, PLAN_ANUAL_MESES_GRATIS: PLAN_ANUAL_MESES_GRATIS, buscarZona: buscarZona, cotizar: cotizar, dinero: dinero,
     sinAcentos: sinAcentos, indice: indice
   };
 })(typeof window !== 'undefined' ? window : this);

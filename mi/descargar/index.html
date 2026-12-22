@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Descargar Mi ENERGYA | ENERGYA</title>
+<meta name="description" content="Instala Mi ENERGYA en tu celular: cotiza, agenda visitas y da seguimiento a tus servicios y garantías.">
+<link rel="canonical" href="https://energya.vercel.app/mi/descargar/">
+<link rel="manifest" href="/mi/manifest.webmanifest">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="/marca/icono-180.png">
+<link rel="apple-touch-icon" href="/marca/icono-180.png">
+<meta property="og:title" content="Mi ENERGYA · la app para clientes">
+<meta property="og:image" content="https://energya.vercel.app/marca/og.png">
+<style>
+:root{ --bg:#050505; --fg:#fff; --gray:#a8b2c4; --dim:#7e8899; --faint:#6b7484; --line:#222; --line2:#333; --line3:#4e5563; --ok:#00ff66;
+  --mono:"JetBrains Mono","Space Mono",Consolas,ui-monospace,monospace; }
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.75 var(--mono)}
+body{background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.05) 1px,transparent 0);background-size:16px 16px}
+a{color:inherit}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line);background:rgba(5,5,5,.92);backdrop-filter:blur(8px)}
+header a{display:flex;align-items:center;gap:12px;text-decoration:none}
+header svg{width:30px;height:30px}
+header b{letter-spacing:.3em;font-size:15px}
+header small{margin-left:auto;font-size:10px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+main{max-width:1080px;margin:0 auto;padding:48px 22px 90px}
+.hero{display:grid;gap:44px;align-items:center}
+@media (min-width:900px){ .hero{grid-template-columns:1.05fr .95fr} }
+.tag{display:inline-block;border:1px solid var(--line2);padding:4px 10px;font-size:10px;letter-spacing:.18em;color:var(--gray);text-transform:uppercase}
+h1{font-size:clamp(26px,4.2vw,44px);line-height:1.08;letter-spacing:.01em;margin:18px 0 14px;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--gray)}
+.lead{color:var(--gray);max-width:46ch;margin:0 0 26px}
+.feats{list-style:none;padding:0;margin:0 0 30px;display:grid;gap:10px}
+.feats li{padding-left:22px;position:relative;color:var(--gray);font-size:13px}
+.feats li::before{content:"//";position:absolute;left:0;color:var(--faint)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border:1px solid var(--fg);background:var(--fg);color:#000;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .15s,color .15s}
+.btn:hover{background:transparent;color:var(--fg)}
+.btn.sec{background:transparent;color:var(--fg);border-color:var(--line3)}
+.btn.sec:hover{border-color:var(--fg)}
+.btn[aria-disabled="true"]{opacity:.35;pointer-events:none}
+.tel{position:relative;justify-self:center;width:min(330px,82vw);aspect-ratio:390/664;border:1px solid var(--line3);padding:10px;background:#0a0a0a}
+.tel::before,.tel::after{content:"+";position:absolute;color:var(--line3);font-size:13px;line-height:1}
+.tel::before{top:-8px;left:-6px}.tel::after{bottom:-8px;right:-6px}
+.tel img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.tel .b{position:absolute;inset:auto -46px 46px auto;width:200px;border:1px solid var(--line2);padding:12px;background:#0b0b0b;font-size:11px;color:var(--gray);display:none}
+@media (min-width:900px){ .tel .b{display:block} }
+.tel .b b{display:block;color:var(--fg);font-size:12px;margin-bottom:4px;letter-spacing:.06em}
+h2{font-size:13px;letter-spacing:.2em;text-transform:uppercase;margin:70px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.pasos{display:grid;gap:14px}
+@media (min-width:800px){ .pasos{grid-template-columns:1fr 1fr} }
+.caja{border:1px solid var(--line2);padding:18px 20px;background:#090909}
+.caja h3{margin:0 0 8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.caja ol{margin:0;padding-left:18px;color:var(--gray);font-size:13px}
+.caja ol li{margin:6px 0}
+.legal{border:1px solid var(--line2);background:#090909;padding:20px 22px;max-height:420px;overflow:auto;font-size:12.5px;color:var(--gray)}
+.legal h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg);margin:18px 0 6px}
+.legal h3:first-child{margin-top:0}
+.legal p{margin:0 0 8px}
+.acepto{display:flex;gap:12px;align-items:flex-start;margin:18px 0 20px;color:var(--gray);font-size:13px;cursor:pointer}
+.acepto input{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:1px solid var(--line3);margin:3px 0 0;flex:none;display:grid;place-items:center;cursor:pointer}
+.acepto input:checked{background:var(--fg);border-color:var(--fg)}
+.acepto input:checked::after{content:"";width:6px;height:6px;background:#000}
+.estado{margin-top:14px;font-size:12px;color:var(--dim)}
+.meta{display:grid;gap:8px;margin-top:22px;font-size:12px;color:var(--dim)}
+.meta div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.meta b{color:var(--fg);font-weight:400}
+footer{border-top:1px solid var(--line);padding:22px;text-align:center;font-size:11px;color:var(--dim);letter-spacing:.06em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a href="/"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M32 6 L60 58 L4 58 Z"/><path d="M34 22 L27 34 h6 l-2 9 L39 30 h-6z" fill="#fff" stroke="none"/></svg><b>ENERGYA</b></a>
+  <small>App para clientes</small>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <span class="tag">[ MI ENERGYA ]</span>
+      <h1>Tu instalación,<br><em>bajo control desde tu celular.</em></h1>
+      <p class="lead">Cotiza, agenda visitas y da seguimiento a cada servicio y su garantía, sin llamadas de por medio.</p>
+      <ul class="feats">
+        <li>Estimado de referencia al instante para tu colonia</li>
+        <li>Agenda con horarios reales y confirmación al momento</li>
+        <li>Estado de tus visitas y días de garantía restantes</li>
+        <li>Botón de urgencia con guía de seguridad</li>
+        <li>Planes de mantenimiento para clientes ENERGYA</li>
+      </ul>
+      <div class="btns">
+        <a class="btn" href="#instalar">Descargar la app</a>
+        <a class="btn sec" href="/mi/">Usar en el navegador</a>
+      </div>
+    </div>
+    <figure class="tel" style="margin:0">
+      <img src="/mi/assets/captura-inicio.webp" width="390" height="664" alt="Pantalla de inicio de la app Mi ENERGYA" loading="eager">
+      <figcaption class="b"><b>Sin tienda de apps</b>Se instala desde aquí en segundos y se actualiza sola.</figcaption>
+    </figure>
+  </section>
+
+  <h2 id="instalar">Aviso legal y descarga</h2>
+  <div class="legal" tabindex="0" aria-label="Aviso legal de la app">
+    <h3>1. Qué es Mi ENERGYA</h3>
+    <p>Mi ENERGYA es una aplicación web progresiva de ENERGYA MultiServicios Pro &amp; Construcción para que sus clientes soliciten cotizaciones, agenden visitas técnicas y consulten el estado de sus servicios. Se instala desde el navegador y no requiere tienda de aplicaciones.</p>
+    <h3>2. Estimados y precios</h3>
+    <p>Los montos que muestra la app son estimados de referencia, no ofertas ni precios fijos. El precio final depende de los materiales y equipos que elijas, de las condiciones del lugar y del precio vigente de los materiales, que cambia según la temporada, el tipo de cambio y el proveedor. El único precio que obliga a las partes es el del presupuesto por escrito que se entrega después de la visita técnica, durante la vigencia indicada en él.</p>
+    <h3>3. Planes de mantenimiento</h3>
+    <p>Los planes se ofrecen a clientes con al menos un servicio previo o por invitación de ENERGYA, y se activan con un contrato por escrito. Precios, coberturas y condiciones pueden cambiar sin previo aviso antes de la firma.</p>
+    <h3>4. Urgencias</h3>
+    <p>La guía de seguridad es orientativa y no sustituye a los servicios de emergencia. Si hay fuego, olor a gas o personas lesionadas, llama al 911. ENERGYA atiende urgencias según disponibilidad de técnicos.</p>
+    <h3>5. Datos personales</h3>
+    <p>Tu nombre, teléfono y dirección se guardan en tu propio teléfono. Solo se envían a ENERGYA cuando haces una solicitud, y se tratan conforme al <a href="/legal/privacidad/">Aviso de privacidad</a>.</p>
+    <h3>6. Derechos de autor y propiedad intelectual</h3>
+    <p>© 2026 ENERGYA MultiServicios Pro &amp; Construcción. Todos los derechos reservados. La marca ENERGYA, su logotipo, el diseño, los textos, el código fuente y las imágenes de la app son propiedad de su titular y están protegidos por la Ley Federal del Derecho de Autor y la Ley Federal de Protección a la Propiedad Industrial. Queda prohibido copiar, modificar, distribuir, descompilar o usar la app con fines comerciales sin autorización escrita. Las tipografías Geist (SIL Open Font License) y los íconos Phosphor (licencia MIT) se usan conforme a sus licencias.</p>
+    <h3>7. Responsabilidad</h3>
+    <p>La app se ofrece tal cual. ENERGYA procura que funcione de forma continua, pero no garantiza que esté libre de interrupciones. Los servicios contratados se rigen por los <a href="/legal/terminos/">Términos y condiciones</a> y por el presupuesto aceptado.</p>
+  </div>
+  <label class="acepto"><input type="checkbox" id="acepto"><span>Leí y acepto el aviso legal, los <a href="/legal/terminos/">términos</a> y el <a href="/legal/privacidad/">aviso de privacidad</a>.</span></label>
+
+  <div class="btns">
+    <button class="btn" type="button" id="btnInstalar" aria-disabled="true">Instalar Mi ENERGYA</button>
+    <a class="btn sec" id="btnAbrir" href="/mi/" aria-disabled="true">Abrir sin instalar</a>
+  </div>
+  <p class="estado" id="estado">Acepta el aviso legal para continuar.</p>
+
+  <div class="pasos" style="margin-top:28px">
+    <div class="caja"><h3>Android</h3><ol>
+      <li>Abre esta página en Chrome.</li>
+      <li>Toca “Instalar Mi ENERGYA”. Si no aparece el aviso, abre el menú ⋮ y elige “Instalar app”.</li>
+      <li>El ícono de ENERGYA queda en tu pantalla de inicio.</li></ol></div>
+    <div class="caja"><h3>iPhone</h3><ol>
+      <li>Abre esta página en Safari.</li>
+      <li>Toca el botón Compartir y luego “Agregar a inicio”.</li>
+      <li>Confirma con “Agregar”. La app abre a pantalla completa.</li></ol></div>
+  </div>
+
+  <div class="meta">
+    <div><span>Versión</span><b>1.0 · diciembre 2026</b></div>
+    <div><span>Compatible con</span><b>Android 8 o posterior · iOS 16.4 o posterior</b></div>
+    <div><span>Tamaño</span><b>Menos de 1 MB</b></div>
+    <div><span>Precio</span><b>Gratis</b></div>
+  </div>
+</main>
+
+<footer>© 2026 ENERGYA MultiServicios Pro &amp; Construcción · <a href="/legal/terminos/">Términos</a> · <a href="/legal/privacidad/">Privacidad</a></footer>
+
+<script>
+(function(){
+  var chk = document.getElementById('acepto'), bI = document.getElementById('btnInstalar'), bA = document.getElementById('btnAbrir'), est = document.getElementById('estado');
+  var prompt = null, ios = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  try{ if(localStorage.getItem('mi_acepto') === '1'){ chk.checked = true; } }catch(e){}
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); prompt = e; actualizar(); });
+  window.addEventListener('appinstalled', function(){ est.textContent = 'Listo. Mi ENERGYA ya está en tu pantalla de inicio.'; });
+  function actualizar(){
+    var ok = chk.checked;
+    bI.setAttribute('aria-disabled', ok ? 'false' : 'true'); bA.setAttribute('aria-disabled', ok ? 'false' : 'true');
+    if(!ok){ est.textContent = 'Acepta el aviso legal para continuar.'; return; }
+    if(standalone) est.textContent = 'Ya estás usando la app instalada.';
+    else if(prompt) est.textContent = 'Tu teléfono permite instalar la app con un toque.';
+    else if(ios) est.textContent = 'En iPhone: toca Compartir y luego “Agregar a inicio”.';
+    else est.textContent = 'Si tu navegador no muestra el aviso, usa el menú y elige “Instalar app”.';
+  }
+  chk.addEventListener('change', function(){ try{ localStorage.setItem('mi_acepto', chk.checked ? '1' : '0'); }catch(e){} actualizar(); });
+  bI.addEventListener('click', function(){
+    if(!chk.checked) return;
+    if(prompt){ prompt.prompt(); prompt.userChoice.then(function(r){ est.textContent = r.outcome === 'accepted' ? 'Instalando Mi ENERGYA…' : 'Puedes instalarla cuando quieras.'; prompt = null; }); }
+    else if(ios) est.textContent = 'Toca el botón Compartir de Safari y elige “Agregar a inicio”.';
+    else { est.textContent = 'Abriendo la app. Desde el menú del navegador elige “Instalar app”.'; setTimeout(function(){ location.href = '/mi/'; }, 1200); }
+  });
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('/mi/sw.js', { scope:'/mi/' }).catch(function(){});
+  actualizar();
+})();
+</script>
+</body>
+</html>
