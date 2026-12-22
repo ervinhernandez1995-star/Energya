@@ -236,6 +236,26 @@ textarea.in{min-height:96px;resize:vertical}
 .aviso-toast{position:fixed;left:50%;top:calc(70px + var(--st));transform:translate(-50%,-12px);z-index:70;background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:all .3s var(--ease);max-width:90vw;text-align:center}
 .aviso-toast.on{opacity:1;transform:translate(-50%,0)}
 .codigo{font-family:var(--mono);font-size:24px;letter-spacing:.18em;text-align:center;padding:16px;border-radius:16px;background:var(--s2);margin:14px 0}
+.parati{margin:22px 0 4px}
+.oferta{display:block;width:100%;text-align:left;cursor:pointer;color:var(--fg);border-radius:var(--r-card);padding:18px;background:linear-gradient(160deg,rgba(52,209,127,.13),rgba(52,209,127,.02) 60%),var(--s1);border:1px solid rgba(52,209,127,.3);animation:entra .45s var(--ease)}
+.oferta+.oferta{margin-top:10px}
+.oferta small{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--acc)}
+.oferta b{display:block;font-size:18px;font-weight:600;letter-spacing:-.01em;margin:8px 0 6px;line-height:1.25}
+.oferta p{margin:0;color:var(--fg2);font-size:14.5px;line-height:1.5}
+.oferta .pie2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:12.5px;color:var(--fg3)}
+.oferta .pie2 span{white-space:nowrap}
+.oferta .pie2 span:last-child{color:var(--fg);font-weight:500;display:flex;align-items:center;gap:4px}
+.permiso{display:flex;gap:14px;align-items:flex-start;margin-top:16px;padding:16px;border-radius:var(--r-card);background:var(--s1);border:1px solid var(--line)}
+.permiso .ph{font-size:22px;color:var(--acc);flex:none;margin-top:2px}
+.permiso b{font-weight:600;display:block}
+.permiso p{margin:3px 0 12px;font-size:13.5px;color:var(--fg2)}
+.permiso .duo .btn{min-height:42px;font-size:14px}
+.benef{display:none;align-items:center;gap:8px;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--acc-soft);color:var(--acc);font-size:13px;font-weight:500}
+.benef.on{display:flex}
+.sw{position:relative;width:50px;height:30px;border-radius:999px;background:var(--s3);border:0;cursor:pointer;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .25s var(--ease)}
+.sw[aria-checked="true"]{background:var(--acc)}
+.sw[aria-checked="true"]::after{transform:translateX(20px)}
 .pie{margin:32px 0 10px;font-size:12.5px;color:var(--fg3);line-height:1.6}
 @media (min-width:600px){ .t1{font-size:34px} }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -253,6 +273,8 @@ textarea.in{min-height:96px;resize:vertical}
     <h1 class="t1" id="saludo">Hola.</h1>
     <p class="lead">Electricidad, cámaras, plomería e internet. Con técnicos identificados y garantía por escrito.</p>
     <button class="buscar" type="button" data-ir="cotizar"><i class="ph ph-magnifying-glass"></i>¿Qué necesitas arreglar o instalar?</button>
+    <div id="paraTi"></div>
+    <div id="permisoBox"></div>
     <div class="svc" id="svcGrid"></div>
     <button class="urg" type="button" data-abrir="urgencia"><i class="ph-fill ph-siren"></i><div><b>¿Es una urgencia?</b><small>Chispas, olor a quemado, corto o fuga</small></div><i class="ph ph-caret-right"></i></button>
     <div id="proxBox"></div>
@@ -286,6 +308,7 @@ textarea.in{min-height:96px;resize:vertical}
         <div><div class="k" id="cQue">Estimado</div><div class="v" id="cPrecio">—</div></div>
         <button class="info" type="button" id="infoBtn" aria-expanded="false" aria-controls="aviso"><i class="ph ph-info"></i>Cómo se calcula</button>
       </div>
+      <div class="benef" id="benef"><i class="ph-fill ph-sparkle"></i><span id="benefTxt"></span></div>
       <p class="aviso" id="aviso"></p>
       <div style="height:12px"></div>
       <button class="btn" type="button" id="cAgendar">Agendar visita</button>
@@ -321,6 +344,11 @@ textarea.in{min-height:96px;resize:vertical}
       <div style="height:18px"></div>
       <button class="btn" type="button" id="pGuardar">Guardar</button>
     </div>
+    <h2 class="t2">Beneficios y avisos</h2>
+    <div class="card" style="display:flex;gap:14px;align-items:center">
+      <div style="flex:1"><b style="font-weight:500">Ofertas y recordatorios para ti</b><p class="small" style="margin:3px 0 0">Beneficios según lo que cotizas y recordatorios de mantenimiento. Pocas veces al mes y lo apagas cuando quieras.</p></div>
+      <button class="sw" type="button" id="swOfertas" role="switch" aria-checked="false" aria-label="Ofertas y recordatorios"></button>
+    </div>
     <h2 class="t2">Recomienda ENERGYA</h2>
     <div class="card">
       <p class="small" style="margin:0;color:var(--fg2)">Comparte tu código con un vecino o un negocio de confianza. Así sabremos que llegó de tu parte.</p>
@@ -340,7 +368,7 @@ textarea.in{min-height:96px;resize:vertical}
 </main>
 
 <nav class="tabs" aria-label="Secciones"><div class="wrap">
-  <button type="button" data-ir="inicio" aria-current="page"><i class="ph ph-house"></i><i class="ph-fill ph-house"></i>Inicio</button>
+  <button type="button" data-ir="inicio" aria-current="page"><i class="ph ph-house"></i><i class="ph-fill ph-house"></i>Inicio<span class="punto" id="puntoIni" hidden></span></button>
   <button type="button" data-ir="cotizar"><i class="ph ph-receipt"></i><i class="ph-fill ph-receipt"></i>Cotizar</button>
   <button type="button" data-ir="servicios"><i class="ph ph-calendar-check"></i><i class="ph-fill ph-calendar-check"></i>Servicios<span class="punto" id="punto" hidden></span></button>
   <button type="button" data-ir="planes"><i class="ph ph-shield-check"></i><i class="ph-fill ph-shield-check"></i>Planes</button>
@@ -468,6 +496,7 @@ function ir(v){
   if(location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v);
   window.scrollTo(0, 0);
   if(v === 'servicios') pintarServicios(true);
+  if(v === 'inicio' && typeof marcarVistas === 'function') marcarVistas(OFERTAS.filter(function(o){ return o.vence_ms > Date.now(); }));
   if(v === 'planes') pintarPlanes();
 }
 document.addEventListener('click', function(e){
@@ -547,6 +576,10 @@ function calc(){
   $('#cCantBox').style.opacity = Q.noSe ? .4 : 1;
   $('#cQue').textContent = 'Estimado · ' + CORTO[Q.servicio] + (Q.noSe ? '' : ', ' + r.unidades + ' ' + (r.unidades === 1 ? s.unidad : s.plural));
   $('#cPrecio').textContent = Q.noSe ? 'Desde ' + T.dinero(r.min) : T.dinero(r.min) + ' – ' + T.dinero(r.max);
+  var of = ofertaPara(Q.servicio);
+  $('#benef').classList.toggle('on', !!of);
+  if(of) $('#benefTxt').textContent = (of.pct ? 'Tu beneficio: ' + of.pct + ' % en mano de obra' : of.titulo) + '. Se aplica en tu presupuesto por escrito. Vence el ' + fechaCorta(of.vence_ms) + '.';
+  if(CALC_LISTO) interes();
 }
 $('#cSvc').addEventListener('click', function(e){ var b = e.target.closest('[data-s]'); if(!b) return; if(Q.servicio !== b.dataset.s){ Q.servicio = b.dataset.s; Q.unidades = T.SERVICIOS[Q.servicio].def; $('#cCant').value = Q.unidades; } calc(); });
 $('#cInm').addEventListener('click', function(e){ var b = e.target.closest('[data-i]'); if(b){ Q.inmueble = b.dataset.i; calc(); } });
@@ -598,12 +631,16 @@ $('#agEnviar').addEventListener('click', function(){
     servicio: D.servicio || 'Visita de diagnóstico', unidades: D.unidades || '', unidad_label: D.unidad || '', prioridad: D.prioridad || 'Programada',
     estimado: D.estimado || '', zona: zonaTxt, propiedad: D.inmueble || '', detalle: (dir ? 'Dirección: ' + dir + '\n' : '') + det + '\n(vía app Mi ENERGYA)' };
   if(AG.slot) cuerpo.starts_at = AG.slot;
+  var ofA = ofertaPara(Q.servicio);
+  if(ofA && AG.datos){ cuerpo.note += ' · Beneficio de la app: ' + (ofA.beneficio || ofA.titulo) + ' (oferta ' + ofA.id + ')'; cuerpo.detalle += '\nBeneficio de la app: ' + (ofA.beneficio || ofA.titulo) + ' (oferta ' + ofA.id + ')'; }
   var b = $('#agEnviar'); b.disabled = true; b.textContent = 'Enviando';
   api(AG.slot ? '/api/v1/calendar/book' : '/api/appointments', cuerpo).then(function(r){
     if(r._status === 409){ b.disabled = false; b.textContent = 'Confirmar visita'; nota('#agMsg', 'Ese horario se acaba de ocupar. Elige otro.', 'err'); prepararAgenda(AG.datos); return; }
     if(r._status >= 400 || r.ok === false) throw new Error(r.mensaje || r.error || 'error');
     citas.unshift({ id: r.id || '—', tel: tel, que: D.que || 'Visita de diagnóstico', starts_at: AG.slot || '', status: AG.slot ? 'confirmada' : 'pendiente', creada: Date.now() });
     LS.set('citas', citas);
+    evento('agenda', { servicio: Q.servicio, datos: { servicio: Q.servicio, folio: r.id || '', oferta: ofA ? ofA.id : '' } });
+    if(ofA && AG.datos) evento('oferta_usada', { servicio: Q.servicio, datos: { oferta: ofA.id } });
     b.textContent = 'Visita confirmada';
     nota('#agMsg', (AG.slot ? 'Te esperamos el ' + fechaBonita(AG.slot) + '.' : 'Te llamamos para acordar la fecha.') + ' Folio ' + (r.id || '—') + '. Antes de la visita te enviamos el nombre y la foto del técnico.', 'ok');
     setTimeout(function(){ cerrar(); ir('servicios'); pintarInicio(); }, 2600);
@@ -753,7 +790,7 @@ function pintarPerfil(){ $('#pNom').value = perfil.nom || ''; $('#pTel').value =
 $('#pGuardar').addEventListener('click', function(){
   var tel = d10($('#pTel').value); if($('#pTel').value && tel.length < 10){ toast('El teléfono debe tener 10 dígitos'); return; }
   perfil = { nom: $('#pNom').value.trim(), tel: tel, dir: $('#pDir').value.trim() }; LS.set('perfil', perfil); CUENTA = null;
-  pintarPerfil(); pintarInicio(); toast('Datos guardados');
+  pintarPerfil(); pintarInicio(); registrar(); toast('Datos guardados');
 });
 $('#compartir').addEventListener('click', function(){
   if(!perfil.tel){ toast('Primero guarda tu teléfono'); return; }
@@ -764,8 +801,84 @@ var pInst = null;
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); pInst = e; $('#instalar').hidden = false; });
 $('#instalar').addEventListener('click', function(){ if(pInst){ pInst.prompt(); pInst = null; $('#instalar').hidden = true; } });
 
+/* ══ v35 · Para ti: beneficios a tu medida, sin ser invasivos ══
+   Cada instalación tiene un identificador anónimo. Lo que cotizas se guarda como
+   interés para ofrecerte beneficios que sí te sirven. Los avisos al teléfono sólo
+   se activan si aceptas, y se apagan en Cuenta. */
+var IID = LS.get('iid', null);
+if(!IID){ var a16 = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a16); IID = Array.prototype.map.call(a16, function(x){ return ('0' + x.toString(16)).slice(-2); }).join(''); LS.set('iid', IID); }
+var OFERTAS = LS.get('ofertas_cache', []), CLAVE_PUSH = LS.get('clave_push', null), CALC_LISTO = false, _tInteres = null;
+function fechaCorta(ms){ var d = new Date(ms); return d.getDate() + ' de ' + MESES[d.getMonth()]; }
+function ofertaPara(serv){ var ahora = Date.now(); return OFERTAS.filter(function(o){ return o.vence_ms > ahora && (!o.servicio || o.servicio === serv); })[0] || null; }
+function ofertasOk(){ return LS.get('ofertas_ok', false) === true; }
+function evento(tipo, extra){ try{ fetch(MANDO + '/api/app/evento', { method:'POST', headers:{ 'Content-Type':'application/json' }, keepalive:true,
+  body: JSON.stringify(Object.assign({ iid: IID, tipo: tipo, tel: perfil.tel || '' }, extra || {})) }).catch(function(){}); }catch(e){} }
+function interes(){
+  clearTimeout(_tInteres);
+  _tInteres = setTimeout(function(){ if(!ULT) return; var s = T.SERVICIOS[Q.servicio];
+    evento('cotizacion', { servicio: Q.servicio, datos: { servicio: Q.servicio, unidades: Q.noSe ? '' : ULT.unidades + ' ' + (ULT.unidades === 1 ? s.unidad : s.plural), min: Math.round(ULT.min), max: Math.round(ULT.max), zona: zona ? nombreZona(zona) : '', urgencia: Q.urgencia, inmueble: Q.inmueble } });
+    if(!LS.get('permiso_visto', false) && !ofertasOk()) setTimeout(pintarPermiso, 1500);
+  }, 4000);
+}
+function suscripcion(){
+  if(!('serviceWorker' in navigator) || !('PushManager' in window)) return Promise.resolve(null);
+  var listo = Promise.race([navigator.serviceWorker.ready, new Promise(function(ok){ setTimeout(function(){ ok(null); }, 2500); })]);
+  return listo.then(function(reg){ if(!reg) return null; return reg; }).then(function(reg){ if(!reg) return null; return Promise.resolve(reg).then(function(reg){ return reg.pushManager.getSubscription().then(function(sub){
+    if(sub || !CLAVE_PUSH || !ofertasOk() || !window.Notification || Notification.permission !== 'granted') return sub;
+    var raw = atob(CLAVE_PUSH.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((CLAVE_PUSH.length + 3) % 4)), k = new Uint8Array(raw.length);
+    for(var i = 0; i < raw.length; i++) k[i] = raw.charCodeAt(i);
+    return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k }).catch(function(){ return null; });
+  }); }); }).catch(function(){ return null; });
+}
+function guardarIidSW(){ try{ caches.open('mi-energya-iid').then(function(c){ c.put('/mi/__iid', new Response(IID)); }); }catch(e){} }
+function registrar(apertura){
+  var instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  return suscripcion().then(function(sub){
+    return fetch(MANDO + '/api/app/registro', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ iid: IID, tel: perfil.tel || '', nombre: perfil.nom || '',
+      zona: zona ? nombreZona(zona) : '', plataforma: /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Navegador',
+      instalada: instalada, ofertas_ok: ofertasOk(), push: sub ? sub.toJSON() : null, apertura: !!apertura }) });
+  }).then(function(r){ return r.json(); }).then(function(d){ if(d && d.clave_push && d.clave_push !== CLAVE_PUSH){ CLAVE_PUSH = d.clave_push; LS.set('clave_push', CLAVE_PUSH); if(ofertasOk()) suscripcion().then(function(s){ if(s) registrar(); }); } }).catch(function(){});
+}
+function traerOfertas(){
+  return fetch(MANDO + '/api/app/ofertas?iid=' + IID, { cache:'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+    OFERTAS = (d && d.ofertas) || []; LS.set('ofertas_cache', OFERTAS); pintarParaTi(); calc();
+  }).catch(function(){ pintarParaTi(); });
+}
+function pintarParaTi(){
+  var vivas = OFERTAS.filter(function(o){ return o.vence_ms > Date.now(); });
+  var vistas = LS.get('ofertas_vistas', []);
+  $('#puntoIni').hidden = !vivas.some(function(o){ return vistas.indexOf(o.id) < 0; });
+  $('#paraTi').innerHTML = vivas.length ? '<h2 class="t2 parati">Para ti</h2>' + vivas.map(function(o){
+    return '<button class="oferta" type="button" data-of="' + esc(o.id) + '"><small><i class="ph-fill ph-sparkle"></i>' + esc(o.pct ? o.pct + ' % en mano de obra' : 'Solo para ti') + '</small><b>' + esc(o.titulo) + '</b><p>' + esc(o.texto) + '</p><div class="pie2"><span>Vence el ' + fechaCorta(o.vence_ms) + '</span><span>' + (o.servicio ? 'Cotizar con mi beneficio' : 'Ver') + '<i class="ph ph-arrow-right"></i></span></div></button>'; }).join('') : '';
+  if(vivas.length && document.querySelector('#v-inicio.on')) marcarVistas(vivas);
+}
+function marcarVistas(vivas){ var vistas = LS.get('ofertas_vistas', []), nuevo = false;
+  vivas.forEach(function(o){ if(vistas.indexOf(o.id) < 0){ vistas.push(o.id); nuevo = true; evento('oferta_vista', { servicio: o.servicio, datos: { oferta: o.id } }); } });
+  if(nuevo){ LS.set('ofertas_vistas', vistas.slice(-40)); setTimeout(function(){ $('#puntoIni').hidden = true; }, 2500); } }
+$('#paraTi').addEventListener('click', function(e){ var b = e.target.closest('[data-of]'); if(!b) return; var o = OFERTAS.filter(function(x){ return x.id === b.dataset.of; })[0]; if(!o) return;
+  evento('abrir_oferta', { servicio: o.servicio, datos: { oferta: o.id } });
+  if(o.servicio && T.SERVICIOS[o.servicio]){ Q.servicio = o.servicio; Q.unidades = T.SERVICIOS[o.servicio].def; $('#cCant').value = Q.unidades; ir('cotizar'); calc(); }
+  else if(/plan/i.test(o.titulo + o.texto)) ir('planes'); else ir('cotizar'); });
+function pintarPermiso(){
+  if(ofertasOk() || LS.get('permiso_visto', false)){ $('#permisoBox').innerHTML = ''; return; }
+  $('#permisoBox').innerHTML = '<div class="permiso"><i class="ph ph-sparkle"></i><div style="flex:1"><b>¿Te avisamos de beneficios para ti?</b><p>Según lo que cotices, a veces te daremos un descuento en mano de obra o un recordatorio de mantenimiento. Pocas veces al mes.</p><div class="duo"><button class="btn acc" type="button" id="permSi">Sí, avísame</button><button class="btn sec" type="button" id="permNo">Ahora no</button></div></div></div>';
+  $('#permSi').onclick = function(){ activarOfertas(true); };
+  $('#permNo').onclick = function(){ LS.set('permiso_visto', true); $('#permisoBox').innerHTML = ''; };
+}
+function activarOfertas(on){
+  LS.set('ofertas_ok', !!on); LS.set('permiso_visto', true); $('#permisoBox').innerHTML = ''; $('#swOfertas').setAttribute('aria-checked', String(!!on));
+  if(!on){ suscripcionQuitar(); registrar(); toast('Listo, no te enviaremos ofertas'); return; }
+  var pedir = window.Notification && Notification.permission === 'default' ? Notification.requestPermission() : Promise.resolve(window.Notification ? Notification.permission : 'denied');
+  Promise.resolve(pedir).then(function(){ return registrar(); }).then(function(){ toast('Listo. Tus beneficios aparecerán en Inicio, en «Para ti»'); });
+}
+function suscripcionQuitar(){ if(!('serviceWorker' in navigator)) return; navigator.serviceWorker.ready.then(function(reg){ return reg.pushManager && reg.pushManager.getSubscription(); }).then(function(s){ if(s) s.unsubscribe(); }).catch(function(){}); }
+$('#swOfertas').setAttribute('aria-checked', String(ofertasOk()));
+$('#swOfertas').addEventListener('click', function(){ activarOfertas(this.getAttribute('aria-checked') !== 'true'); });
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') traerOfertas(); });
+
 /* arranque */
-pintarZona(); pintarInicio(); pintarPerfil(); calc();
+pintarZona(); pintarInicio(); pintarPerfil(); calc(); CALC_LISTO = true;
+guardarIidSW(); pintarParaTi(); traerOfertas(); registrar(true);
 var h0 = location.hash.slice(1);
 if(h0 === 'urgencia'){ ir('inicio'); abrir('urgencia'); } else ir(h0 || 'inicio');
 if('serviceWorker' in navigator) navigator.serviceWorker.register('/mi/sw.js', { scope:'/mi/' }).catch(function(){});
