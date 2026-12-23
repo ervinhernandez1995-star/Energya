@@ -538,6 +538,23 @@ section{ padding-block:var(--s-3xl); }
   .card--wide .card__link{ grid-column:2; }
 }
 
+
+/* — v44 · analizador de corrientes: foto y pasos — */
+.analizador__foto{ margin:0; border:var(--rule); background:var(--c-bg); }
+.analizador__foto img{ display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; }
+.analizador__pasos{ margin:var(--s-md) 0 0; display:grid; gap:var(--s-xs); }
+.analizador__pasos p{ margin:0; font-size:.9rem; line-height:1.55; color:var(--c-dim); }
+.analizador__pasos span{ display:block; font-family:var(--f-mono, monospace); font-size:var(--t-nano);
+  letter-spacing:var(--tr-mid); color:var(--c-faint); margin-bottom:2px; }
+.analizador__pasos b{ color:var(--c-fg); font-weight:600; }
+@media (min-width:660px){
+  .analizador__pasos{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s-md); }
+  .card--analizador .resi:has(.analizador__foto:not([hidden])){ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .card--analizador .analizador__foto{ grid-column:1/-1; }
+}
+@media (min-width:1020px){
+  .card--wide .analizador__pasos{ grid-column:2 / -1; }
+}
 /* — tira de esquemático de circuito — */
 .circuit{ margin-top:var(--s-xl); border:var(--rule); padding:var(--s-sm) var(--s-md);
   background:var(--c-bg); overflow:hidden; }
@@ -1976,7 +1993,7 @@ html.lite svg, html.lite svg *{ filter:none !important; }
 
     <div class="sechead reveal">
       <span class="tag">MODULO.01 / SERVICIOS</span>
-      <h2>[ Seis especialidades + línea residencial · una sola coordinación de obra ]</h2>
+      <h2>[ Seis especialidades, iluminación y diagnóstico de consumo · una sola coordinación de obra ]</h2>
       <p>Cada frente lo ejecuta personal propio bajo un mismo responsable técnico. Sin subcontratación en cadena, sin diluir la garantía.</p>
     </div>
 
@@ -2144,6 +2161,75 @@ html.lite svg, html.lite svg *{ filter:none !important; }
         <a class="card__link" href="#cotizador" data-inmueble="residencial">Cotizar para mi casa</a>
       </article>
 
+
+      <article class="card card--elec card--wide" id="iluminacion">
+        <svg class="card__edge" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden="true"><rect x=".5" y=".5" width="99" height="99" pathLength="100" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
+        <span class="card__new">NUEVO</span>
+        <span class="card__id">SRV.08</span>
+        <div class="card__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>
+          </svg>
+        </div>
+        <h3>Iluminación decorativa, tiras LED y automatización Brilliant</h3>
+        <p>Luz que cambia por completo un espacio y una casa que se controla desde la pared o el celular. Diseñamos la iluminación, la instalamos y dejamos cada escena configurada.</p>
+        <div class="resi">
+          <div class="resi__col">
+            <h4>[ ILUMINACIÓN DECORATIVA Y TIRAS LED ]</h4>
+            <ul><li>LUZ INDIRECTA EN PLAFONES</li><li>NICHOS Y REPISAS</li><li>ESCALERAS Y PASILLOS</li><li>FACHADAS Y JARDINES</li><li>TIRA 12 / 24 V CON PERFIL</li><li>ATENUACIÓN Y ESCENAS</li></ul>
+          </div>
+          <div class="resi__col">
+            <h4>[ AUTOMATIZACIÓN BRILLIANT ]</h4>
+            <ul><li>CONTROLES BRILLIANT</li><li>ESCENAS DE ILUMINACIÓN</li><li>CONTROL DESDE EL CELULAR</li><li>ASISTENTES DE VOZ</li><li>CÁMARAS Y CERRADURAS</li><li>REVISIÓN DE CABLEADO</li></ul>
+          </div>
+        </div>
+        <div class="card__fx" aria-hidden="true">
+          <svg class="fx fx--elec" viewBox="0 0 240 22" preserveAspectRatio="none" fill="none">
+            <path class="fx-base" d="M0 11h240"/>
+            <path class="fx-run"  d="M0 11h240"/>
+          </svg>
+        </div>
+        <a class="card__link" href="#cotizador">Cotizar iluminación</a>
+      </article>
+
+      <article class="card card--mant card--wide card--analizador" id="analizador">
+        <svg class="card__edge" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden="true"><rect x=".5" y=".5" width="99" height="99" pathLength="100" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
+        <span class="card__new">NUEVO</span>
+        <span class="card__id">SRV.09</span>
+        <div class="card__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <rect x="5" y="2.5" width="14" height="19"/><path d="M8 6h8v5H8z"/><path d="M9 9l1.5-1.5 1.5 1 2-2"/><circle cx="12" cy="16.5" r="2"/>
+          </svg>
+        </div>
+        <h3>Estudio de consumo con analizador de corrientes</h3>
+        <p>El recibo dice cuánto pagas; el analizador dice por qué. Medimos tu instalación durante horas o días para que cada recomendación de ahorro tenga datos reales detrás, no suposiciones.</p>
+        <div class="resi">
+          <div class="resi__col">
+            <h4>[ QUÉ MIDE ]</h4>
+            <ul><li>VOLTAJE Y CORRIENTE</li><li>CONSUMO REAL POR CIRCUITO</li><li>FACTOR DE POTENCIA</li><li>PICOS DE ARRANQUE</li><li>DESBALANCE ENTRE FASES</li><li>POSIBLES FUGAS</li></ul>
+          </div>
+          <div class="resi__col">
+            <h4>[ PARA QUÉ TE SIRVE ]</h4>
+            <ul><li>VER QUÉ EQUIPO GASTA DE MÁS</li><li>BAJAR EL RECIBO CON BASES</li><li>ALEJARTE DE LA TARIFA DAC</li><li>EVITAR SOBRECARGAS</li><li>DIMENSIONAR OBRAS NUEVAS</li><li>COMPROBAR EL AHORRO</li></ul>
+          </div>
+          <figure class="analizador__foto" hidden>
+            <img src="/assets/analizador.webp" alt="Analizador de corrientes de ENERGYA conectado a un tablero eléctrico" loading="lazy" width="800" height="600"
+                 onload="this.closest('figure').hidden=false" onerror="this.closest('figure').remove()">
+          </figure>
+        </div>
+        <div class="analizador__pasos">
+          <p><span>01</span><b>Conectamos</b> pinzas al tablero, sin cortar la luz.</p>
+          <p><span>02</span><b>Registramos</b> tu consumo real durante horas o días.</p>
+          <p><span>03</span><b>Te entregamos</b> un reporte claro: dónde se va el dinero y qué conviene hacer.</p>
+        </div>
+        <div class="card__fx" aria-hidden="true">
+          <svg class="fx fx--mant" viewBox="0 0 240 22" preserveAspectRatio="none" fill="none">
+            <path class="fx-base" d="M0 11h40l6-8 6 16 6-8h30l4-5 4 10 4-5h40l6-9 6 18 6-9h76"/>
+            <path class="fx-run"  d="M0 11h40l6-8 6 16 6-8h30l4-5 4 10 4-5h40l6-9 6 18 6-9h76"/>
+          </svg>
+        </div>
+        <a class="card__link" href="#cotizador">Agendar estudio</a>
+      </article>
     </div>
 
     <!-- ESQUEMÁTICO DE CIRCUITO -->
@@ -2644,9 +2730,11 @@ html.lite svg, html.lite svg *{ filter:none !important; }
       <details><summary>¿Hacen la verificación UVIE?</summary><p>Sí. Ejecutamos la instalación conforme a la NOM-001-SEDE y acompañamos el trámite con la Unidad de Verificación hasta que el dictamen queda aprobado.</p></details>
       <details><summary>¿Atienden casas y condominios?</summary><p>Sí. Además de comercios, plazas e industria, atendemos casas, departamentos, condominios y fraccionamientos: instalación eléctrica, cámaras, bombas, fugas y mantenimiento de áreas comunes.</p></details>
       <details><summary>¿Atienden emergencias?</summary><p>Sí. Llama al 55 6184 0533; nuestra guardia opera de 09:00 a 18:00 y en zona centro llegamos en menos de 2 horas.</p></details>
+      <details><summary>¿Para qué sirve el estudio con analizador de corrientes?</summary><p>Revisar tu recibo te dice cuánto pagas; el analizador mide en tu tablero, sin cortar la luz, cuánto consume realmente cada circuito durante horas o días. Con eso sabemos qué equipo gasta de más, si hay sobrecargas o posibles fugas, y te recomendamos cambios con datos, no con suposiciones.</p></details>
+      <details><summary>¿Instalan tiras LED y equipos Brilliant?</summary><p>Sí. Somos especialistas en iluminación decorativa con tiras LED (plafones, nichos, escaleras y fachadas) y sabemos instalar y configurar los controles de automatización Brilliant para manejar luces y escenas desde la pared o el celular.</p></details>
       <details><summary>¿Cómo sé cuánto me va a costar?</summary><p>El cotizador de esta página te da un rango al instante según el servicio y la cantidad de puntos; el precio en firme se confirma después de la visita, que no tiene costo.</p></details>
     </div>
-    <p class="zonas-seo"><b>Servicios:</b> Instalaciones eléctricas de media y baja tensión · Verificación UVIE (NOM-001-SEDE) · Instalación de cámaras de seguridad CCTV y control de acceso · Mantenimiento preventivo y correctivo de locales y plazas · Cableado estructurado, voz y datos · Plomería e instalaciones hidrosanitarias · Tablaroca, carpintería y acabados · Servicios residenciales para casas, condominios y fraccionamientos.<br><b>Zonas:</b> Ciudad de México · Cuauhtémoc · Benito Juárez · Miguel Hidalgo · Venustiano Carranza · Gustavo A. Madero · Azcapotzalco · Coyoacán · Tlalpan · Álvaro Obregón · Iztapalapa · Xochimilco · Estado de México · Tlalnepantla · Naucalpan · Atizapán · Ecatepec · Nezahualcóyotl · Chimalhuacán · Ixtapaluca · Chalco · Valle de Chalco Solidaridad · Coacalco · Tecámac · Los Reyes La Paz · Texcoco.<br><b>Zonas CDMX y Edomex:</b> <a href="/zonas/polanco/" style="color:inherit">Polanco</a> · <a href="/zonas/lomas-de-chapultepec/" style="color:inherit">Lomas de Chapultepec</a> · <a href="/zonas/roma-y-condesa/" style="color:inherit">Roma y Condesa</a> · <a href="/zonas/jardines-del-pedregal/" style="color:inherit">Jardines del Pedregal</a> · <a href="/zonas/san-angel/" style="color:inherit">San Ángel</a> · <a href="/zonas/coyoacan/" style="color:inherit">Coyoacán</a> · <a href="/zonas/del-valle-y-narvarte/" style="color:inherit">Del Valle y Narvarte</a> · <a href="/zonas/santa-fe/" style="color:inherit">Santa Fe</a> · <a href="/zonas/interlomas/" style="color:inherit">Interlomas</a> · <a href="/zonas/ciudad-satelite/" style="color:inherit">Ciudad Satélite</a> · <a href="/zonas/lindavista/" style="color:inherit">Lindavista</a> · <a href="/zonas/tlalnepantla/" style="color:inherit">Tlalnepantla</a> · <a href="/zonas/ecatepec/" style="color:inherit">Ecatepec</a> · <a href="/zonas/azcapotzalco/" style="color:inherit">Azcapotzalco</a> · <a href="/zonas/iztacalco/" style="color:inherit">Iztacalco</a> · <a href="/zonas/tlahuac/" style="color:inherit">Tláhuac</a> · <a href="/zonas/tlalpan-y-coapa/" style="color:inherit">Tlalpan y Coapa</a> · <a href="/zonas/xochimilco/" style="color:inherit">Xochimilco</a>.<br><b>En tu zona:</b> <a href="/electricista-en-valle-de-chalco/" style="color:inherit">electricista en valle de chalco</a> · <a href="/electricista-en-chalco/" style="color:inherit">electricista en chalco</a> · <a href="/electricista-en-ixtapaluca/" style="color:inherit">electricista en ixtapaluca</a> · <a href="/electricista-en-los-reyes-la-paz/" style="color:inherit">electricista en los reyes la paz</a> · <a href="/electricista-en-chimalhuacan/" style="color:inherit">electricista en chimalhuacán</a> · <a href="/electricista-en-nezahualcoyotl/" style="color:inherit">electricista en nezahualcóyotl</a> · <a href="/electricista-en-iztapalapa/" style="color:inherit">electricista en iztapalapa</a> · <a href="/electricista-en-texcoco/" style="color:inherit">electricista en texcoco</a> · <a href="/camaras-de-seguridad-en-valle-de-chalco/" style="color:inherit">cámaras de seguridad en valle de chalco</a> · <a href="/camaras-de-seguridad-en-chalco/" style="color:inherit">cámaras de seguridad en chalco</a> · <a href="/camaras-de-seguridad-en-ixtapaluca/" style="color:inherit">cámaras de seguridad en ixtapaluca</a> · <a href="/camaras-de-seguridad-en-los-reyes-la-paz/" style="color:inherit">cámaras de seguridad en los reyes la paz</a> · <a href="/camaras-de-seguridad-en-chimalhuacan/" style="color:inherit">cámaras de seguridad en chimalhuacán</a> · <a href="/camaras-de-seguridad-en-nezahualcoyotl/" style="color:inherit">cámaras de seguridad en nezahualcóyotl</a> · <a href="/camaras-de-seguridad-en-iztapalapa/" style="color:inherit">cámaras de seguridad en iztapalapa</a> · <a href="/camaras-de-seguridad-en-texcoco/" style="color:inherit">cámaras de seguridad en texcoco</a> · <a href="/plomero-en-valle-de-chalco/" style="color:inherit">plomero en valle de chalco</a> · <a href="/plomero-en-chalco/" style="color:inherit">plomero en chalco</a> · <a href="/plomero-en-ixtapaluca/" style="color:inherit">plomero en ixtapaluca</a> · <a href="/plomero-en-los-reyes-la-paz/" style="color:inherit">plomero en los reyes la paz</a> · <a href="/plomero-en-chimalhuacan/" style="color:inherit">plomero en chimalhuacán</a> · <a href="/plomero-en-nezahualcoyotl/" style="color:inherit">plomero en nezahualcóyotl</a> · <a href="/plomero-en-iztapalapa/" style="color:inherit">plomero en iztapalapa</a> · <a href="/plomero-en-texcoco/" style="color:inherit">plomero en texcoco</a>.</p>
+    <p class="zonas-seo"><b>Servicios:</b> Instalaciones eléctricas de media y baja tensión · Estudio de consumo con analizador de corrientes · Iluminación decorativa y tiras LED · Instalación de automatización Brilliant · Verificación UVIE (NOM-001-SEDE) · Instalación de cámaras de seguridad CCTV y control de acceso · Mantenimiento preventivo y correctivo de locales y plazas · Cableado estructurado, voz y datos · Plomería e instalaciones hidrosanitarias · Tablaroca, carpintería y acabados · Servicios residenciales para casas, condominios y fraccionamientos.<br><b>Zonas:</b> Ciudad de México · Cuauhtémoc · Benito Juárez · Miguel Hidalgo · Venustiano Carranza · Gustavo A. Madero · Azcapotzalco · Coyoacán · Tlalpan · Álvaro Obregón · Iztapalapa · Xochimilco · Estado de México · Tlalnepantla · Naucalpan · Atizapán · Ecatepec · Nezahualcóyotl · Chimalhuacán · Ixtapaluca · Chalco · Valle de Chalco Solidaridad · Coacalco · Tecámac · Los Reyes La Paz · Texcoco.<br><b>Zonas CDMX y Edomex:</b> <a href="/zonas/polanco/" style="color:inherit">Polanco</a> · <a href="/zonas/lomas-de-chapultepec/" style="color:inherit">Lomas de Chapultepec</a> · <a href="/zonas/roma-y-condesa/" style="color:inherit">Roma y Condesa</a> · <a href="/zonas/jardines-del-pedregal/" style="color:inherit">Jardines del Pedregal</a> · <a href="/zonas/san-angel/" style="color:inherit">San Ángel</a> · <a href="/zonas/coyoacan/" style="color:inherit">Coyoacán</a> · <a href="/zonas/del-valle-y-narvarte/" style="color:inherit">Del Valle y Narvarte</a> · <a href="/zonas/santa-fe/" style="color:inherit">Santa Fe</a> · <a href="/zonas/interlomas/" style="color:inherit">Interlomas</a> · <a href="/zonas/ciudad-satelite/" style="color:inherit">Ciudad Satélite</a> · <a href="/zonas/lindavista/" style="color:inherit">Lindavista</a> · <a href="/zonas/tlalnepantla/" style="color:inherit">Tlalnepantla</a> · <a href="/zonas/ecatepec/" style="color:inherit">Ecatepec</a> · <a href="/zonas/azcapotzalco/" style="color:inherit">Azcapotzalco</a> · <a href="/zonas/iztacalco/" style="color:inherit">Iztacalco</a> · <a href="/zonas/tlahuac/" style="color:inherit">Tláhuac</a> · <a href="/zonas/tlalpan-y-coapa/" style="color:inherit">Tlalpan y Coapa</a> · <a href="/zonas/xochimilco/" style="color:inherit">Xochimilco</a>.<br><b>En tu zona:</b> <a href="/electricista-en-valle-de-chalco/" style="color:inherit">electricista en valle de chalco</a> · <a href="/electricista-en-chalco/" style="color:inherit">electricista en chalco</a> · <a href="/electricista-en-ixtapaluca/" style="color:inherit">electricista en ixtapaluca</a> · <a href="/electricista-en-los-reyes-la-paz/" style="color:inherit">electricista en los reyes la paz</a> · <a href="/electricista-en-chimalhuacan/" style="color:inherit">electricista en chimalhuacán</a> · <a href="/electricista-en-nezahualcoyotl/" style="color:inherit">electricista en nezahualcóyotl</a> · <a href="/electricista-en-iztapalapa/" style="color:inherit">electricista en iztapalapa</a> · <a href="/electricista-en-texcoco/" style="color:inherit">electricista en texcoco</a> · <a href="/camaras-de-seguridad-en-valle-de-chalco/" style="color:inherit">cámaras de seguridad en valle de chalco</a> · <a href="/camaras-de-seguridad-en-chalco/" style="color:inherit">cámaras de seguridad en chalco</a> · <a href="/camaras-de-seguridad-en-ixtapaluca/" style="color:inherit">cámaras de seguridad en ixtapaluca</a> · <a href="/camaras-de-seguridad-en-los-reyes-la-paz/" style="color:inherit">cámaras de seguridad en los reyes la paz</a> · <a href="/camaras-de-seguridad-en-chimalhuacan/" style="color:inherit">cámaras de seguridad en chimalhuacán</a> · <a href="/camaras-de-seguridad-en-nezahualcoyotl/" style="color:inherit">cámaras de seguridad en nezahualcóyotl</a> · <a href="/camaras-de-seguridad-en-iztapalapa/" style="color:inherit">cámaras de seguridad en iztapalapa</a> · <a href="/camaras-de-seguridad-en-texcoco/" style="color:inherit">cámaras de seguridad en texcoco</a> · <a href="/plomero-en-valle-de-chalco/" style="color:inherit">plomero en valle de chalco</a> · <a href="/plomero-en-chalco/" style="color:inherit">plomero en chalco</a> · <a href="/plomero-en-ixtapaluca/" style="color:inherit">plomero en ixtapaluca</a> · <a href="/plomero-en-los-reyes-la-paz/" style="color:inherit">plomero en los reyes la paz</a> · <a href="/plomero-en-chimalhuacan/" style="color:inherit">plomero en chimalhuacán</a> · <a href="/plomero-en-nezahualcoyotl/" style="color:inherit">plomero en nezahualcóyotl</a> · <a href="/plomero-en-iztapalapa/" style="color:inherit">plomero en iztapalapa</a> · <a href="/plomero-en-texcoco/" style="color:inherit">plomero en texcoco</a>.</p>
   </div>
 </section>
 
