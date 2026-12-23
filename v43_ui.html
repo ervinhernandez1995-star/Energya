@@ -1,0 +1,127 @@
+<style id="v43css" data-v="43">
+#view-despegue .dp{display:grid;gap:18px;max-width:1180px}
+#view-despegue .dp-c{padding:18px 20px}
+#view-despegue .dp-c h4{margin:0 0 8px;font-size:15px;display:flex;gap:8px;align-items:center}
+#view-despegue .dp-c p,#view-despegue .dp-n{margin:0 0 10px;font-size:13px;color:var(--m-muted,#7c8fac);line-height:1.55}
+#view-despegue .dp-pista{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#view-despegue .dp-e{padding:10px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.1);font-size:12px;text-align:center;line-height:1.35}
+#view-despegue .dp-e b{display:block;font-size:13px}
+#view-despegue .dp-e.hecha{border-color:rgba(52,209,127,.4);color:#7ff0b0}
+#view-despegue .dp-e.actual{border-color:#34d17f;background:rgba(52,209,127,.12)}
+#view-despegue .dp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+#view-despegue .dp-k{padding:12px;border-radius:12px;background:rgba(255,255,255,.04)}
+#view-despegue .dp-k b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+#view-despegue .dp-k span{font-size:12px;color:var(--m-muted,#7c8fac)}
+#view-despegue .dp-btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font-size:13px;border:1px solid rgba(255,255,255,.14)}
+#view-despegue .dp-btn:hover{background:rgba(255,255,255,.07)}
+#view-despegue .dp-btn.pri{background:#34d17f;color:#04170c;border-color:#34d17f;font-weight:600}
+#view-despegue .dp-btn.mal{border-color:#ff5d6c;color:#ff8592}
+#view-despegue .dp-btn[disabled]{opacity:.45;pointer-events:none}
+#view-despegue .dp-acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#view-despegue .dp-ban{padding:16px 18px;border-radius:14px;border:1px solid}
+#view-despegue .dp-ban.ok{border-color:rgba(52,209,127,.55);background:rgba(52,209,127,.08)}
+#view-despegue .dp-ban.mal{border-color:rgba(255,93,108,.55);background:rgba(255,93,108,.08)}
+#view-despegue .dp-ban h3{margin:0 0 6px;font-size:16px}
+#view-despegue .dp-ban .an{white-space:pre-wrap;font-size:13px;line-height:1.55;margin:8px 0 0}
+#view-despegue .dp-chk{display:flex;gap:8px;font-size:13px;padding:5px 0}
+#view-despegue .dp-f{display:grid;grid-template-columns:minmax(150px,1.2fr) 90px 110px minmax(160px,2fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px}
+#view-despegue .dp-f:first-child{border-top:0}
+#view-despegue .dp-f small{display:block;color:var(--m-muted,#7c8fac);font-size:12px}
+#view-despegue .dp-f .msg{font-size:12.5px;color:var(--m-muted,#7c8fac);white-space:pre-wrap;max-height:3.2em;overflow:hidden;cursor:pointer}
+#view-despegue .dp-f .msg.abierto{max-height:none}
+@media (max-width:820px){#view-despegue .dp-f{grid-template-columns:1fr 1fr}}
+#view-despegue .chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;background:rgba(255,255,255,.07)}
+#view-despegue .chip.v{background:rgba(52,209,127,.16);color:#7ff0b0}#view-despegue .chip.r{background:rgba(255,93,108,.16);color:#ff8592}#view-despegue .chip.a{background:rgba(245,184,75,.16);color:#f5c96b}
+#view-despegue input,#view-despegue textarea{padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:inherit;font:inherit;font-size:13px}
+#view-despegue textarea{width:100%;box-sizing:border-box;min-height:90px}
+#view-despegue .dp-ev{font-size:12.5px;padding:5px 0;border-top:1px solid rgba(255,255,255,.05);display:flex;gap:10px}
+#view-despegue .dp-ev time{color:var(--m-muted,#7c8fac);white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<script id="v43js" data-v="43">
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const K='campo_admin_v34';
+  const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const clave=()=>{ try{ return localStorage.getItem(K)||''; }catch(e){ return ''; } };
+  const toast=(m,t)=>{ try{ window.toast?window.toast(m,t||'ok'):alert(m); }catch(e){} };
+  const hora=ts=>{ const d=new Date(ts*1000); return d.toLocaleDateString('es-MX',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}); };
+  const tel=n=>n&&n.length===10?n.slice(0,2)+' '+n.slice(2,6)+' '+n.slice(6):(n||'');
+  let D=null, ocupado=false;
+  async function api(ruta,cuerpo){ const r=await fetch('/api/despegue/'+ruta,{method:cuerpo?'POST':'GET',cache:'no-store',headers:Object.assign({'X-Campo-Admin':clave()},cuerpo?{'Content-Type':'application/json'}:{}),body:cuerpo?JSON.stringify(cuerpo):undefined}); let d={}; try{ d=await r.json(); }catch(e){} if(r.status===403) d.bloqueo=true; return d; }
+  function sec(){ let s=$('#view-despegue'); if(s) return s; s=document.createElement('section'); s.className='view'; s.id='view-despegue'; $('#views').appendChild(s); return s; }
+  function candado(msg){ sec().innerHTML=`<div class="view-head"><h1>Despegue por etapas</h1><span class="vh-sub">Modo leve: sólo el lote aprobado es real</span></div><div class="m-card dp-c" style="max-width:420px"><h4><i class="ti ti-lock"></i>Clave de administrador</h4><p>Es la misma de Asociados (CAMPO_ADMIN_PIN).</p><div class="dp-acc"><input id="dp-k" type="password" autocomplete="current-password" aria-label="Clave de administrador"><button class="dp-btn pri" id="dp-kok">Desbloquear</button></div><p style="color:#ff7a8a;margin-top:10px">${esc(msg||'')}</p></div>`;
+    $('#dp-kok').onclick=()=>{ const v=$('#dp-k').value.trim(); if(!v) return; try{ localStorage.setItem(K,v); }catch(e){} cargar(); }; }
+  const NOMBRE={inactivo:'Sin lote',propuesto:'Lote propuesto',activo:'En marcha',pausado:'En pausa',frenado:'Frenado · todo simulado',parametros_cumplidos:'Parámetros cumplidos'};
+  const ESTL={propuesto:['Propuesto',''],aprobado:['En fila','a'],enviado:['Enviado','v'],llamada:['Llamado','v'],baja:['Baja','r'],duplicado:['Duplicado','r'],cerrado:['Cerrado','']};
+  async function accion(fn){ if(ocupado) return; ocupado=true; try{ const d=await fn(); if(d&&d.error) toast(d.error,'err'); }catch(e){ toast('No se pudo conectar con el Mando.','err'); } ocupado=false; cargar(); }
+  function pintar(){
+    const d=D, m=d.metricas||{}, e=d.etapa, est=d.estado;
+    const pista=[0,1,2,3,4].map(i=>{ const info=i===0?{n:0,dia:0}:d.etapas[i]; const nom=['Ensayo','Piloto','Vuelo corto','Crucero','Libre'][i];
+      const cls=i<e||(i===0)?'hecha':(i===e?'actual':''); return `<div class="dp-e ${cls}"><b>${i} · ${nom}</b>${i===0?'todo simulado':info.n+' prospectos · '+info.dia+'/día'}</div>`; }).join('');
+    let banner='';
+    if(est==='parametros_cumplidos') banner=`<div class="dp-ban ok"><h3>✅ Parámetros cumplidos para subir de nivel</h3><p class="dp-n" style="margin:0">El lote de la etapa ${e} pasó limpio. Mientras decides no se abre cupo nuevo; los clientes que ya contestaron siguen atendidos. Subimos sólo si los dos estamos de acuerdo.</p>${d.analisis?`<div class="an"><b>Análisis del Closer</b>\n${esc(d.analisis)}</div>`:''}<div class="dp-acc"><button class="dp-btn pri" data-d="subir"><i class="ti ti-arrow-up"></i>Subir de nivel</button><button class="dp-btn" data-d="repetir">Repetir etapa</button><button class="dp-btn mal" data-d="simulacion">Bajar a simulación</button></div></div>`;
+    else if(est==='frenado') banner=`<div class="dp-ban mal"><h3>🛑 Despegue frenado: todo volvió a simulación</h3><p class="dp-n" style="margin:0">${esc(d.freno_motivo||'')}</p><div class="dp-acc"><button class="dp-btn" data-d="repetir">Preparar un lote nuevo</button></div></div>`;
+    if(!d.sandbox) banner+=`<div class="dp-ban mal"><h3>⚠️ El modo prueba está apagado</h3><p class="dp-n" style="margin:0">Con el modo prueba apagado TODO sale real y el despegue no limita nada. Enciéndelo en el panel principal para usar el modo leve.</p></div>`;
+    const kpis=est==='inactivo'||est==='propuesto'?'':`<div class="dp-kpis">${[['Contactados',(m.enviados||0)+' / '+(m.total||0)],['Respondieron',m.respondieron||0],['Citas',m.citas||0],['Bajas',m.bajas||0],['Fallas WhatsApp',(m.wa_fallidos||0)+' / '+(m.wa_enviados||0)],['Rebotes de correo',(m.mail_fallidos||0)+' / '+(m.mail_enviados||0)]].map(([a,b])=>`<div class="dp-k"><b>${b}</b><span>${a}</span></div>`).join('')}</div>`;
+    const acc=[];
+    if(est==='inactivo'||est==='propuesto') acc.push(`<button class="dp-btn ${est==='inactivo'?'pri':''}" id="dp-prop"><i class="ti ti-list-search"></i>${est==='propuesto'?'Proponer otro lote':'Proponer lote de '+d.etapas[e].n}</button>`);
+    if(est==='propuesto') acc.push(`<button class="dp-btn pri" id="dp-arr"><i class="ti ti-rocket"></i>Arrancar con este lote</button>`);
+    if(est==='activo') acc.push(`<button class="dp-btn" data-d="pausar"><i class="ti ti-player-pause"></i>Pausar envíos</button>`);
+    if(est==='pausado') acc.push(`<button class="dp-btn pri" data-d="reanudar"><i class="ti ti-player-play"></i>Reanudar</button>`);
+    if(['activo','pausado'].includes(est)) acc.push(`<button class="dp-btn mal" data-d="simulacion"><i class="ti ti-shield"></i>Regresar a simulación</button>`);
+    const prox=est==='activo'?(d.horario_ok?(d.proximo_envio_ts*1000>Date.now()?'Próximo envío hacia las '+new Date(d.proximo_envio_ts*1000).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}):'Enviando en el próximo minuto'):'Fuera de horario: reanuda lunes a sábado a las 9:00'):'';
+    const canarios=(est==='inactivo'||est==='propuesto')?`<div class="m-card dp-c"><h4><i class="ti ti-feather"></i>Canarios de confianza (opcional, máx. 2)</h4><p>Negocios conocidos tuyos o de tu cofundador que reciben el primer mensaje antes que nadie, para probar el modo real con gente de confianza. Daniela sí les contesta.</p><div class="dp-acc"><input id="dp-cn" placeholder="Nombre del negocio" aria-label="Nombre del canario"><input id="dp-ct" inputmode="tel" placeholder="WhatsApp (10 dígitos)" aria-label="Teléfono del canario"><button class="dp-btn" id="dp-cadd" ${est==='propuesto'?'':'disabled'}>Agregar al lote</button></div>${est==='inactivo'?'<p class="dp-n" style="margin-top:8px">Primero propón el lote; luego agrega aquí los canarios.</p>':''}</div>`:'';
+    const lote=(d.lote||[]).filter(f=>f.estado!=='cerrado');
+    const filas=lote.length?lote.map(f=>{ const [et,c]=ESTL[f.estado]||[f.estado,''];
+      const contacto=f.canal==='correo'?esc(f.email):esc(tel(f.telefono));
+      const resp=f.respondio?`<span class="chip ${f.baja?'r':'v'}">${f.baja?'Pidió baja':'Contestó'}</span><small>«${esc(f.ultimo)}»</small>`:(f.estado==='enviado'?'<small>Sin respuesta todavía</small>':'');
+      const botones=est==='propuesto'?`<button class="dp-btn" data-q="${esc(f.lead_id)}">Quitar</button><button class="dp-btn" data-ed="${esc(f.lead_id)}">Editar</button>`:(f.canal==='llamada'&&f.estado==='aprobado'&&est==='activo'?`<button class="dp-btn" data-ll="${esc(f.lead_id)}">Ya le llamé</button>`:'');
+      return `<div class="dp-f" data-id="${esc(f.lead_id)}"><div><b>${f.canario?'🐤 ':''}${esc(f.nombre)}</b><small>${contacto}${f.zona?' · '+esc(f.zona):''}</small></div><div><span class="chip">${esc(f.canal)}</span></div><div><span class="chip ${c}">${et}</span>${f.enviado_ts?`<small>${hora(f.enviado_ts)}</small>`:''}</div><div>${resp||(f.canal==='llamada'?'<small>Te toca llamarle (el agente telefónico sigue pendiente)</small>':`<div class="msg" title="Toca para ver completo">${f.asunto?'<b>'+esc(f.asunto)+'</b>\n':''}${esc(f.mensaje)}</div>`)}</div><div class="dp-acc" style="margin:0">${botones}</div></div>`; }).join(''):'<p class="dp-n">Todavía no hay lote. Presiona «Proponer lote».</p>';
+    const checks=(d.checks||[]).length?`<div class="m-card dp-c"><h4><i class="ti ti-checklist"></i>Parámetros para subir de nivel</h4>${d.checks.map(c=>`<div class="dp-chk">${c.ok?'<i class="ti ti-circle-check" style="color:#34d17f"></i>':'<i class="ti ti-circle-dashed" style="color:#7c8fac"></i>'}<span>${esc(c.nombre)} <small style="color:var(--m-muted,#7c8fac)">(${esc(c.valor)})</small></span></div>`).join('')}</div>`:'';
+    const pend=(d.copiloto_cola||[]).filter(x=>x.estado==='pendiente');
+    const cop=`<div class="m-card dp-c"><h4><i class="ti ti-steering-wheel"></i>Copiloto ${d.copiloto?'<span class="chip v">activo</span>':'<span class="chip">apagado</span>'}</h4><p>Cada respuesta de Daniela a alguien del lote te llega primero a tu celular; tienes 3 minutos para frenarla (✋ número) o corregirla (✏️ número texto). Se apaga solo tras 10 respuestas seguidas sin cambios (llevas ${d.copiloto_ok_seguidas}).</p>
+      ${pend.length?pend.map(x=>`<div class="dp-f" style="grid-template-columns:1fr auto"><div><b>#${x.id} · ${esc(x.nombre||x.destino)}</b><small>sale sola a las ${new Date(x.liberar_ts*1000).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}</small><div class="msg abierto">${esc(x.body)}</div></div><div class="dp-acc" style="margin:0"><button class="dp-btn mal" data-fr="${x.id}">✋ Frenar</button><button class="dp-btn" data-co="${x.id}">✏️ Corregir</button></div></div>`).join(''):'<p class="dp-n">Ninguna respuesta esperando.</p>'}
+      <div class="dp-acc"><button class="dp-btn" data-d="${d.copiloto?'copiloto_off':'copiloto_on'}">${d.copiloto?'Apagar copiloto':'Encender copiloto'}</button></div></div>`;
+    const ev=(d.eventos||[]).length?`<div class="m-card dp-c"><h4><i class="ti ti-timeline"></i>Bitácora</h4>${d.eventos.map(x=>`<div class="dp-ev"><time>${hora(x.ts)}</time><span>${esc(x.detalle)}</span></div>`).join('')}</div>`:'';
+    sec().innerHTML=`<div class="view-head"><h1>Despegue por etapas</h1><span class="vh-sub">Etapa ${e} · ${esc(NOMBRE[est]||est)} · sólo el lote aprobado es real, todo lo demás sigue simulado</span></div>
+    <div class="dp">${banner}
+      <div class="m-card dp-c"><h4><i class="ti ti-plane-departure"></i>Pista</h4><div class="dp-pista">${pista}</div>${kpis?'<div style="margin-top:14px">'+kpis+'</div>':''}<div class="dp-acc">${acc.join('')}</div>${prox?`<p class="dp-n" style="margin:10px 0 0">${esc(prox)}</p>`:''}</div>
+      ${canarios}
+      <div class="m-card dp-c"><h4><i class="ti ti-users"></i>Lote (${lote.length})</h4>${filas}</div>
+      ${checks}${['activo','pausado','parametros_cumplidos'].includes(est)?cop:''}${ev}
+    </div>`;
+    $$('#view-despegue [data-d]').forEach(b=>b.onclick=()=>{ const a=b.dataset.d; if(a==='simulacion'&&!confirm('¿Regresar todo a simulación? Nadie del lote recibirá más mensajes reales.')) return; if(a==='subir'&&!confirm('¿Subimos a la etapa '+(e+1)+'? El siguiente paso será proponer un lote de '+(d.etapas[e+1]||{}).n+'.')) return; accion(()=>api('decidir',{accion:a})); });
+    if($('#dp-prop')) $('#dp-prop').onclick=()=>{ $('#dp-prop').innerHTML='<i class="ti ti-loader-2"></i>Redactando mensajes… (≈1 min)'; accion(()=>api('proponer',{canarios:[]})); };
+    if($('#dp-arr')) $('#dp-arr').onclick=()=>{ if(!confirm('¿Arrancar? Los mensajes del lote saldrán REALES, '+d.etapas[e].dia+' por día, lunes a sábado de 9 a 19 h.')) return; accion(()=>api('arrancar',{})); };
+    if($('#dp-cadd')) $('#dp-cadd').onclick=()=>{ const t=$('#dp-ct').value, n=$('#dp-cn').value.trim(); accion(()=>api('lote',{accion:'canario',telefono:t,nombre:n})); };
+    $$('#view-despegue [data-q]').forEach(b=>b.onclick=()=>accion(()=>api('lote',{accion:'quitar',lead_id:b.dataset.q})));
+    $$('#view-despegue [data-ll]').forEach(b=>b.onclick=()=>accion(()=>api('llamada',{lead_id:b.dataset.ll})));
+    $$('#view-despegue [data-ed]').forEach(b=>b.onclick=()=>{ const f=lote.find(x=>String(x.lead_id)===b.dataset.ed); const fila=b.closest('.dp-f'); const cel=fila.children[3];
+      cel.innerHTML=`${f.canal==='correo'?`<input id="dp-as" value="${esc(f.asunto)}" style="width:100%;box-sizing:border-box;margin-bottom:6px" aria-label="Asunto">`:''}<textarea id="dp-tx" aria-label="Mensaje">${esc(f.mensaje)}</textarea><div class="dp-acc" style="margin-top:6px"><button class="dp-btn pri" id="dp-gu">Guardar</button></div>`;
+      $('#dp-gu').onclick=()=>accion(()=>api('lote',{accion:'editar',lead_id:f.lead_id,mensaje:$('#dp-tx').value,asunto:$('#dp-as')?$('#dp-as').value:null})); });
+    $$('#view-despegue .msg').forEach(m=>m.onclick=()=>m.classList.toggle('abierto'));
+    $$('#view-despegue [data-fr]').forEach(b=>b.onclick=()=>accion(()=>api('copiloto',{id:+b.dataset.fr,accion:'frenar'})));
+    $$('#view-despegue [data-co]').forEach(b=>b.onclick=()=>{ const t=prompt('Tu versión de la respuesta:'); if(t&&t.trim()) accion(()=>api('copiloto',{id:+b.dataset.co,accion:'corregir',texto:t.trim()})); });
+  }
+  async function cargar(){
+    if(!clave()) return candado();
+    const d=await api('estado'); if(d.bloqueo) return candado('La clave no es correcta.'); if(!d.ok) return;
+    D=d; if($('#view-despegue')?.classList.contains('active')&&!document.activeElement?.closest('#view-despegue textarea,#view-despegue input')) pintar();
+    const bd=$('[data-view="despegue"] .v34-badge'); if(bd){ const n=(d.estado==='parametros_cumplidos'||d.estado==='frenado'?1:0)+(d.copiloto_cola||[]).filter(x=>x.estado==='pendiente').length; bd.textContent=n; bd.style.display=n?'':'none'; }
+  }
+  function montar(){
+    const nav=document.querySelector('.sn-item')?.parentElement; if(!nav||!$('#views')) return false;
+    if(!$('[data-view="despegue"]')){
+      const b=document.createElement('button'); b.className='sn-item'; b.type='button'; b.dataset.view='despegue'; b.title='Despegue por etapas (modo leve)';
+      b.innerHTML='<span class="sn-ico"><i class="ti ti-plane-departure"></i></span><span class="sn-label">Despegue</span><span class="v34-badge" style="display:none">0</span>';
+      const ref=nav.querySelector('[data-view="contacto"]')||nav.querySelector('[data-view="filtrowa"]'); ref?ref.before(b):nav.appendChild(b);
+      b.addEventListener('click',()=>{ $$('.sn-item').forEach(x=>x.classList.toggle('active',x===b)); $$('#views .view').forEach(v=>v.classList.toggle('active',v.id==='view-despegue')); sec().classList.add('active');
+        const g=$('#view-title-glyph'), s=$('#view-title-sub'); if(g) g.textContent='Despegue'; if(s) s.textContent='Modo leve por etapas'; try{ history.replaceState(null,'','#despegue'); }catch(e){}
+        if(D) pintar(); cargar(); });
+      nav.addEventListener('click',e=>{ const it=e.target.closest('.sn-item'); if(it&&it!==b){ b.classList.remove('active'); $('#view-despegue')?.classList.remove('active'); } },true);
+      if(location.hash==='#despegue') setTimeout(()=>b.click(),600); }
+    return true; }
+  const t0=setInterval(()=>{ if(montar()){ clearInterval(t0); cargar(); new MutationObserver(()=>{ if(!$('[data-view="despegue"]')) montar(); }).observe(document.body,{childList:true,subtree:true}); } },250);
+  setInterval(()=>{ if(document.visibilityState==='visible') cargar(); },30000);
+})();
+</script>
