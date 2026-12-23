@@ -404,8 +404,8 @@ textarea.in{min-height:96px;resize:vertical}
     </div>
     <h2 class="t2">Ayuda</h2>
     <div class="lista">
-      <a class="fila" href="https://wa.me/525571977484" target="_blank" rel="noopener"><span class="ic"><i class="ph ph-whatsapp-logo"></i></span><div><b>WhatsApp</b><small>Lunes a sábado, 9:00 a 18:00</small></div><i class="ph ph-caret-right"></i></a>
-      <a class="fila" href="tel:5571977484"><span class="ic"><i class="ph ph-phone"></i></span><div><b>Llamar</b><small>55 7197 7484</small></div><i class="ph ph-caret-right"></i></a>
+      <a class="fila" href="https://wa.me/525561840533" target="_blank" rel="noopener"><span class="ic"><i class="ph ph-whatsapp-logo"></i></span><div><b>WhatsApp</b><small>Lunes a sábado, 9:00 a 18:00</small></div><i class="ph ph-caret-right"></i></a>
+      <a class="fila" href="tel:5561840533"><span class="ic"><i class="ph ph-phone"></i></span><div><b>Llamar</b><small>55 6184 0533</small></div><i class="ph ph-caret-right"></i></a>
       <a class="fila" href="/legal/terminos/"><span class="ic"><i class="ph ph-file-text"></i></span><div><b>Términos y garantía</b></div><i class="ph ph-caret-right"></i></a>
       <a class="fila" href="/legal/privacidad/"><span class="ic"><i class="ph ph-lock-simple"></i></span><div><b>Aviso de privacidad</b></div><i class="ph ph-caret-right"></i></a>
       <button class="fila" type="button" id="instalar" hidden><span class="ic"><i class="ph ph-download-simple"></i></span><div><b>Instalar en este teléfono</b></div><i class="ph ph-caret-right"></i></button>
@@ -452,7 +452,7 @@ textarea.in{min-height:96px;resize:vertical}
     <div><i class="ph-fill ph-drop"></i><div><b>Fuga fuerte de agua</b><p>Cierra la llave de paso general. Si el agua alcanza contactos, baja la pastilla.</p></div></div>
     <div><i class="ph-fill ph-fire"></i><div><b>Fuego o personas lesionadas</b><p>Llama al 911 de inmediato.</p></div></div>
   </div>
-  <a class="btn red" href="tel:5571977484"><i class="ph ph-phone"></i>Llamar a ENERGYA</a>
+  <a class="btn red" href="tel:5561840533"><i class="ph ph-phone"></i>Llamar a ENERGYA</a>
   <div class="campo"><label for="urDet">O descríbelo y te llamamos</label><textarea class="in" id="urDet" placeholder="Qué pasa y en qué colonia"></textarea></div>
   <div class="campo"><label for="urTel">Teléfono</label><input class="in" id="urTel" inputmode="tel" placeholder="10 dígitos"></div>
   <div style="height:16px"></div>
@@ -523,7 +523,7 @@ textarea.in{min-height:96px;resize:vertical}
 <script>
 (function(){
 'use strict';
-var MANDO = 'https://barolt666-mando-central-agentes-2.hf.space', WA = '525571977484';
+var MANDO = 'https://barolt666-mando-central-agentes-2.hf.space', WA = '525561840533';
 var T = window.ENERGYA_TARIFAS;
 var $ = function(s, r){ return (r || document).querySelector(s); };
 var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -850,7 +850,7 @@ $('#urEnviar').addEventListener('click', function(){
   var b = this; b.disabled = true; nota('#urMsg', 'Enviando');
   api('/api/app/solicitud', { tipo: 'urgencia', tel: tel, nombre: perfil.nom, detalle: $('#urDet').value.trim(), zona: zona ? nombreZona(zona) : '' }).then(function(r){
     if(!r.ok) throw falla(r); nota('#urMsg', 'Recibido. Te llamamos en cuanto un técnico esté disponible.', 'ok');
-  }).catch(function(e){ b.disabled = false; nota('#urMsg', porque(e, 'Sin conexión.') + ' Si es urgente, llámanos al 55 7197 7484.', 'err'); });
+  }).catch(function(e){ b.disabled = false; nota('#urMsg', porque(e, 'Sin conexión.') + ' Si es urgente, llámanos al 55 6184 0533.', 'err'); });
 });
 $('#cfTipo').addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; $$('#cfTipo button').forEach(function(x){ x.setAttribute('aria-checked', x === b); }); });
 $('#cfEnviar').addEventListener('click', function(){

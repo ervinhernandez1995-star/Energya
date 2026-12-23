@@ -8,7 +8,7 @@ const money2 = n => '$' + (Math.round((+n||0)*100)/100).toLocaleString('es-MX',{
 const pct = n => (Math.round((+n||0)*1000)/10) + ' %';
 
 /* ══════════ ajustes (coordinador) ══════════ */
-const AJ_BASE = { emisor: Object.assign({}, EMISOR_BASE), jefeNombre:'Jefe ENERGYA', jefeTel:'5571977484', zonaDefecto:'z1', cfg:{}, zonas:{}, terminos:null, noIncluye:null };
+const AJ_BASE = { emisor: Object.assign({}, EMISOR_BASE), jefeNombre:'Jefe ENERGYA', jefeTel:'5561840533', zonaDefecto:'z1', cfg:{}, zonas:{}, terminos:null, noIncluye:null };
 async function ajustes(){
   const a = (await DB.get('kv','ajustes')) || {};
   const r = Object.assign({}, AJ_BASE, a); r.emisor = Object.assign({}, EMISOR_BASE, a.emisor||{}); r.cfg = Object.assign({}, CFG_BASE, a.cfg||{}); r.zonas = a.zonas||{};
