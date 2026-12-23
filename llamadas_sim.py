@@ -294,7 +294,7 @@ async def turno(modo: str, escenario: str, texto: str, historial: List[Dict[str,
         msgs.append({"role": "user", "content": "(La llamada acaba de conectar. Saluda tú primero.)"})
     r, via = "", "closer"
     try:
-        r = await asyncio.wait_for(_closer_chat([{"role": "system", "content": system}, *msgs], 140), timeout=8)
+        r = await asyncio.wait_for(_closer_chat([{"role": "system", "content": system}, *msgs], 400), timeout=8)
     except Exception:
         r = ""
     if not (r or "").strip():
