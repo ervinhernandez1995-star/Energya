@@ -85,6 +85,16 @@ def municipio(loc: str) -> str:
     return ""
 
 
+def pulir(t: str) -> str:
+    """Saludo que sirve a cualquier hora y aviso honesto de asistente virtual."""
+    t = re.sub(r"^\s*(buenos d[ií]as|buenas tardes|buen d[ií]a)\s*[,.!]?\s*", "Hola, ", t or "", flags=re.I)
+    if "asistente virtual" not in t.lower():
+        t = re.sub(r"Daniela( de| del equipo de)? ENERGYA", "Daniela, asistente virtual de ENERGYA", t, count=1)
+        if "asistente virtual" not in t.lower():
+            t = re.sub(r"\bDaniela\b", "Daniela, asistente virtual de ENERGYA,", t, count=1)
+    return t
+
+
 def mensaje_completo(t: str) -> bool:
     t = (t or "").strip()
     return len(t.split()) >= 18 and t[-1:] in ".?!»)\"'"
@@ -349,6 +359,7 @@ async def redactar(lead: Dict[str, Any]) -> Tuple[str, str]:
         if mensaje_completo(txt) or (canal == "correo" and len(txt.split()) >= 40 and "ENERGYA" in txt):
             break
         txt = ""
+    txt = pulir(txt) if txt.strip() else txt
     if not txt.strip():
         txt = (f"Hola, buen día. Le escribe Daniela, asistente virtual de ENERGYA MultiServicios. Apoyamos a negocios "
                f"de {zona or 'la zona'} con instalaciones eléctricas, mantenimiento y cámaras, con visita técnica sin costo. "
