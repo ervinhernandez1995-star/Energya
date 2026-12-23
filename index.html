@@ -593,8 +593,13 @@ section{ padding-block:var(--s-3xl); }
    ═══════════════════════════════════════════════════════════════════════ */
 .quote{ display:grid; grid-template-columns:minmax(0,1fr); gap:var(--s-lg); }
 @media (min-width:1000px){
-  .quote{ grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:var(--s-xl); align-items:start; }
+  .quote{ grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:var(--s-xl); align-items:stretch; }
+  .quote > .readout{ align-self:stretch; display:flex; flex-direction:column; }
 }
+/* v39 · cotizar y estimado juntos; la visita va después, a todo lo ancho */
+.form--agenda{ grid-column:1 / -1; }
+.form--agenda .form__hd span:last-child{ text-transform:none; letter-spacing:.02em; color:var(--c-gray); }
+@media (max-width:999px){ .form--agenda{ margin-top:calc(var(--s-lg) * -0.25); } }
 
 .form{ padding:var(--s-lg) var(--s-md); }
 @media (min-width:560px){ .form{ padding:var(--s-xl); } }
@@ -2439,9 +2444,9 @@ html.lite svg, html.lite svg *{ filter:none !important; }
       <p>Elige el servicio, la cantidad y tu colonia: obtienes un rango de referencia al instante. La visita técnica para confirmarlo no tiene costo.</p>
     </div>
 
-    <div class="quote">
+    <form class="quote" id="quoteForm" novalidate>
 
-      <form class="panel form reveal" id="quoteForm" novalidate>
+      <div class="panel form reveal">
         <span class="xh xh--tr" aria-hidden="true">+</span>
         <span class="xh xh--bl" aria-hidden="true">+</span>
 
@@ -2491,6 +2496,43 @@ html.lite svg, html.lite svg *{ filter:none !important; }
             <span class="field__hint" id="qzZonaH">Toda la CDMX y la zona metropolitana del Estado de México.</span>
           </div>
 
+        </div>
+      </div>
+
+      <aside class="panel readout reveal" aria-live="polite">
+        <span class="xh xh--tr" aria-hidden="true">+</span>
+        <span class="xh xh--bl" aria-hidden="true">+</span>
+
+        <div class="readout__hd"><span>[ OUTPUT.ESTIMACION ]</span><span id="calcState">● LISTO</span></div>
+
+        <div class="readout__amount" id="amount">$—</div>
+        <div class="readout__cur">MXN · IVA NO INCLUIDO · REFERENCIA</div>
+
+        <div class="readout__meter" aria-hidden="true"><i id="meter"></i></div>
+
+        <dl>
+          <div class="crow"><dt>Partida</dt><dd id="rService">—</dd></div>
+          <div class="crow"><dt>Volumen</dt><dd id="rUnits">—</dd></div>
+          <div class="crow"><dt>Inmueble</dt><dd id="rProp">—</dd></div>
+          <div class="crow"><dt>Zona</dt><dd class="dim" id="rZona">POR DEFINIR</dd></div>
+          <div class="crow"><dt>Duración estimada</dt><dd class="dim" id="rDays">—</dd></div>
+          <div class="crow"><dt>Ventana de visita</dt><dd id="rEta">—</dd></div>
+        </dl>
+
+        <p class="qz-aviso" id="qzAviso"></p>
+
+        <div class="readout__log" id="log" role="status"></div>
+      </aside>
+
+      <div class="panel form form--agenda reveal">
+        <span class="xh xh--tr" aria-hidden="true">+</span>
+        <span class="xh xh--bl" aria-hidden="true">+</span>
+        <div class="form__hd">
+          <span>[ INPUT.VISITA ]</span><span>Agenda la visita técnica sin costo</span>
+        </div>
+
+        <div class="form__grid">
+
           <div class="field">
             <label for="q-name">Nombre y apellido</label>
             <input type="text" id="q-name" name="name" placeholder="Nombre del responsable" autocomplete="name" required>
@@ -2539,34 +2581,10 @@ html.lite svg, html.lite svg *{ filter:none !important; }
           <p class="form__note">Estimación de referencia, no vinculante. El monto final se confirma por escrito tras la visita técnica, que no tiene costo, y puede variar según los materiales y equipos elegidos y su precio vigente. Al enviar aceptas el <a href="/legal/privacidad/" target="_blank" rel="noopener">aviso de privacidad</a> y los <a href="/legal/terminos/" target="_blank" rel="noopener">términos</a>.</p>
           <button class="btn" type="submit" id="quoteSubmit">Enviar y agendar visita</button>
         </div>
-      </form>
+      </div>
 
-      <aside class="panel readout reveal" aria-live="polite">
-        <span class="xh xh--tr" aria-hidden="true">+</span>
-        <span class="xh xh--bl" aria-hidden="true">+</span>
+    </form>
 
-        <div class="readout__hd"><span>[ OUTPUT.ESTIMACION ]</span><span id="calcState">● LISTO</span></div>
-
-        <div class="readout__amount" id="amount">$—</div>
-        <div class="readout__cur">MXN · IVA NO INCLUIDO · REFERENCIA</div>
-
-        <div class="readout__meter" aria-hidden="true"><i id="meter"></i></div>
-
-        <dl>
-          <div class="crow"><dt>Partida</dt><dd id="rService">—</dd></div>
-          <div class="crow"><dt>Volumen</dt><dd id="rUnits">—</dd></div>
-          <div class="crow"><dt>Inmueble</dt><dd id="rProp">—</dd></div>
-          <div class="crow"><dt>Zona</dt><dd class="dim" id="rZona">POR DEFINIR</dd></div>
-          <div class="crow"><dt>Duración estimada</dt><dd class="dim" id="rDays">—</dd></div>
-          <div class="crow"><dt>Ventana de visita</dt><dd id="rEta">—</dd></div>
-        </dl>
-
-        <p class="qz-aviso" id="qzAviso"></p>
-
-        <div class="readout__log" id="log" role="status"></div>
-      </aside>
-
-    </div>
     <div class="qz-barra" id="qzBarra" role="button" tabindex="0" aria-label="Ver el detalle del precio">
       <div><small>Estimado de referencia</small><b id="qzBarraP">—</b></div><span class="ah">Ver detalle</span>
     </div>
