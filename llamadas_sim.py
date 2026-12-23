@@ -114,7 +114,7 @@ def estilo_telefono(texto: str, primer_turno: bool = False) -> str:
     t = re.sub(r"\s{2,}", " ", t).strip()
     t = re.sub(r"\s+([.,;:?!])", r"\1", t)
     t = re.sub(r"\bpara\s+(mas|más)\b\.?$", "", t).strip()
-    frases = re.findall(r"[^.!?]+[.!?]+|[^.!?]+$", t)
+    frases = re.split(r"(?<=[.!?])\s+", t)
     frases = [x.strip() for x in frases if x.strip()]
     t = " ".join(frases[:2]).strip()
     if primer_turno and not _ya_avisa(t):
@@ -290,13 +290,19 @@ async def turno(modo: str, escenario: str, texto: str, historial: List[Dict[str,
         msgs.append({"role": "user", "content": texto[:500]})
     else:
         msgs.append({"role": "user", "content": "(La llamada acaba de conectar. Saluda tú primero.)"})
-    via = "llm"
+    r, via = "", "closer"
     try:
-        import asistente_web as aw
-        r = await asyncio.wait_for(aw._llm(system, msgs, max_tokens=140), timeout=12)
-        if not (r or "").strip():
-            raise RuntimeError("vacía")
+        r = await asyncio.wait_for(_closer_chat([{"role": "system", "content": system}, *msgs], 140), timeout=8)
     except Exception:
+        r = ""
+    if not (r or "").strip():
+        via = "llm"
+        try:
+            import asistente_web as aw
+            r = await asyncio.wait_for(aw._llm(system, msgs, max_tokens=140), timeout=12)
+        except Exception:
+            r = ""
+    if not (r or "").strip():
         via = "respaldo"
         try:
             import asistente_web as aw
@@ -306,6 +312,21 @@ async def turno(modo: str, escenario: str, texto: str, historial: List[Dict[str,
         r = r or "Disculpe, se cortó un poco. ¿Me repite, por favor?"
     r = estilo_telefono(r, primer_turno=primer)
     return {"ok": True, "respuesta": r, "ms": int((time.time() - t0) * 1000), "nums": _nums(hechos), "via": via}
+
+
+async def _closer_chat(mensajes: List[Dict[str, str]], max_tokens: int = 160) -> str:
+    """Cascada remota del Closer (Groq → Cerebras → OpenRouter), sin el modelo local lento."""
+    import httpx
+    url = (os.environ.get("CLOSER_URL") or "").rstrip("/")
+    if not url:
+        raise RuntimeError("sin CLOSER_URL")
+    async with httpx.AsyncClient(timeout=9) as c:
+        r = await c.post(url + "/api/vision", json={"tarea": "chat", "mensajes": mensajes, "max_tokens": max_tokens},
+                         headers={"x-internal-token": os.environ.get("INTERNAL_TOKEN", "")})
+        d = r.json() if r.status_code == 200 else {}
+    if not d.get("ok"):
+        raise RuntimeError(f"closer chat HTTP {r.status_code}")
+    return str(d.get("texto") or "")
 
 
 # ── persistencia ───────────────────────────────────────────────────
