@@ -260,6 +260,10 @@ textarea.in{min-height:96px;resize:vertical}
 .barra i.am{background:var(--amber)} .barra i.rd{background:var(--red)}
 .barra span{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fg);border-radius:2px}
 .rc-dani{display:flex;gap:12px;margin-top:16px}
+.rc-anz{margin-top:16px;border:1px solid var(--acc-soft)}
+.rc-anz-t{display:flex;align-items:center;gap:8px;color:var(--acc);font-size:15px}
+.rc-anz-t i{font-size:20px}
+.rc-anz p{margin:8px 0 12px;color:var(--fg2);font-size:14.5px;line-height:1.5}
 .rc-dani .av{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc);font-weight:600}
 .rc-dani p{margin:4px 0 0;color:var(--fg2);font-size:15px}
 .rc-comp{margin-top:16px;border-color:rgba(52,209,127,.35)}
@@ -911,6 +915,9 @@ function pintarRecibo(r){
   if(c) h += '<div class="card rc-comp">' + (c.cambio_pct < 0 ? 'Desde tu recibo anterior tu consumo diario bajó <b>' + (-c.cambio_pct) + '%</b>' + (c.pesos_mes ? ', unos <b>' + T.dinero(c.pesos_mes) + ' al mes</b>' : '') + '.' : 'Frente a tu recibo anterior, tu consumo diario ' + (c.cambio_pct > 0 ? 'subió ' + c.cambio_pct + '%.' : 'se mantuvo igual.')) + '</div>';
   h += '<div class="card rc-dani"><div class="av">D</div><div><b>Daniela, ENERGYA</b><p>' + esc(r.propuesta || '') + '</p></div></div>';
   if(ops.length) h += '<h4 class="rc-sub">Dónde puedes ahorrar</h4><div class="lista">' + ops.map(function(o, i){ return '<button class="fila" type="button" data-op="' + i + '"><span class="ic"><i class="ph ' + (OPIC[o.id] || 'ph-lightning') + '"></i></span><div><b>' + esc(o.titulo) + '</b><small>' + esc(o.detalle) + (o.pesos_periodo ? ' Estimado: hasta ' + T.dinero(o.pesos_periodo) + ' por recibo.' : '') + '</small></div><i class="ph ph-caret-right"></i></button>'; }).join('') + '</div>';
+  h += '<div class="card rc-anz"><div class="rc-anz-t"><i class="ph ph-gauge" aria-hidden="true"></i><b>Confírmalo con datos reales</b></div>' +
+    '<p>Tu recibo dice cuánto pagas; un <b>analizador de corrientes</b> dice por qué. Lo conectamos a tu tablero sin cortar la luz, mide durante horas o días cuánto gasta cada circuito y te entregamos un reporte con qué equipo consume de más y qué conviene cambiar.</p>' +
+    '<button class="btn sec" type="button" id="rcAnalizador"><i class="ph ph-gauge" aria-hidden="true"></i> Agendar estudio con analizador</button></div>';
   h += '<p class="small" style="margin-top:14px">Lectura automática con IA. Las cifras son estimadas y el técnico las confirma en la visita.</p>' +
     '<div style="height:16px"></div><button class="btn acc" type="button" id="rcAgendar">Agendar revisión sin costo</button><div style="height:10px"></div><button class="btn sec" type="button" id="rcOtro">Leer otro recibo</button>';
   $('#rcRes').innerHTML = h; rcVista('rcRes'); RC_ULT = r; $('#h-cfe').scrollTop = 0;
@@ -923,6 +930,9 @@ function agendarDesdeRecibo(o){
 }
 $('#rcRes').addEventListener('click', function(e){
   if(e.target.closest('#rcOtro')){ rcVista('rcPaso1'); return; }
+  if(e.target.closest('#rcAnalizador')){ var r0 = RC_ULT || {}, d0 = r0.diag || {}; Q.servicio = 'electrico';
+    abrir('agendar', { que: 'Estudio de consumo con analizador de corrientes', estimado: '', servicio: 'ELÉCTRICO', prioridad: 'Programada',
+      extra: 'Pidió estudio con analizador desde su recibo ' + (r0.id || '') + ': ' + (d0.titular || '') + (d0.mensual_kwh ? ', ' + d0.mensual_kwh + ' kWh/mes' : '') + (d0.tarifa ? ', tarifa ' + d0.tarifa : '') }); return; }
   if(e.target.closest('#rcAgendar')){ agendarDesdeRecibo(((RC_ULT || {}).diag || {}).oportunidades ? RC_ULT.diag.oportunidades[0] : null); return; }
   var b = e.target.closest('[data-op]'); if(b) agendarDesdeRecibo(RC_ULT.diag.oportunidades[+b.dataset.op]);
 });
