@@ -448,8 +448,9 @@ async def enviar_siguiente() -> Optional[str]:
     await put("proximo_envio_ts", time.time() + espera_aleatoria())
     if f["canal"] == "whatsapp":
         try:
-            await q("INSERT INTO convo_turns (contact, direction, text, channel, agent, ts) VALUES (?,?,?,?,?,?)",
-                    ("whatsapp:52" + f["telefono"], "out", f["mensaje"], "whatsapp", "despegue", time.time()))
+            await q("INSERT INTO convo_turns (contact, direction, text, channel, agent, ts) "
+                    "VALUES (?,?,?,?,?,datetime('now'))",
+                    ("whatsapp:52" + f["telefono"], "outbound", f["mensaje"], "whatsapp", "sdr"))
         except Exception:
             pass
     if not str(f["lead_id"]).startswith("c:"):
@@ -524,6 +525,20 @@ async def liberar_copiloto() -> None:
 
 
 # ═══ MÉTRICAS, FRENOS Y PARÁMETROS ══════════════════════════════════════════
+def ts_num(v: Any) -> float:
+    """convo_turns.ts es texto de SQLite ('YYYY-MM-DD HH:MM:SS', UTC); otras tablas usan epoch."""
+    if v is None:
+        return 0.0
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        pass
+    try:
+        return dt.datetime.strptime(str(v)[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=dt.timezone.utc).timestamp()
+    except ValueError:
+        return 0.0
+
+
 def _entrante(direction: Any) -> bool:
     return str(direction or "").lower() in ("in", "inbound", "incoming", "user", "recibido", "entrante")
 
@@ -558,7 +573,7 @@ async def metricas() -> Dict[str, Any]:
         if f["canal"] == "whatsapp" and f["telefono"] and f["estado"] in ("enviado", "baja"):
             turnos = await q("SELECT direction, text, ts FROM convo_turns WHERE contact LIKE ? ORDER BY ts",
                              ("%" + f["telefono"],))
-            ent = [x for x in turnos if _entrante(x.get("direction")) and float(x.get("ts") or 0) >= float(f.get("enviado_ts") or 0)]
+            ent = [x for x in turnos if _entrante(x.get("direction")) and ts_num(x.get("ts")) >= float(f.get("enviado_ts") or 0) - 60]
             if ent:
                 info["respondio"] = True
                 info["ultimo"] = str(ent[-1].get("text") or "")[:160]
@@ -566,7 +581,7 @@ async def metricas() -> Dict[str, Any]:
                 if any(es_baja(x.get("text")) for x in ent):
                     info["baja"] = True
                     s["bajas"] += 1
-                    t_baja = min(float(x["ts"]) for x in ent if es_baja(x.get("text")))
+                    t_baja = min(ts_num(x["ts"]) for x in ent if es_baja(x.get("text")))
                     if f["estado"] != "baja":   # en cuanto pide baja sale de la lista blanca: nada real le vuelve a llegar
                         await q("UPDATE despegue_lote SET estado='baja' WHERE lead_id=?", (f["lead_id"],))
                         try:
@@ -579,8 +594,8 @@ async def metricas() -> Dict[str, Any]:
                                    ("%" + f["telefono"], t_baja + 120))
                     if tras and int(tras[0]["n"] or 0):
                         s["bajas_ignoradas"] += 1
-                ult = float(ent[-1]["ts"])
-                sal = [x for x in turnos if not _entrante(x.get("direction")) and float(x.get("ts") or 0) >= ult]
+                ult = ts_num(ent[-1]["ts"])
+                sal = [x for x in turnos if not _entrante(x.get("direction")) and ts_num(x.get("ts")) >= ult]
                 pend = await q("SELECT COUNT(*) AS n FROM despegue_copiloto WHERE destino LIKE ? AND ts>=?", ("%" + f["telefono"], ult))
                 if not sal and not (pend and int(pend[0]["n"] or 0)) and not info["baja"] and ahora - ult > 480:
                     s["sin_respuesta"] += 1
