@@ -86,13 +86,14 @@ def municipio(loc: str) -> str:
 
 
 def pulir(t: str) -> str:
-    """Saludo que sirve a cualquier hora y aviso honesto de asistente virtual."""
+    """Saludo que sirve a cualquier hora. El mensaje redactado NO dice que Daniela es IA
+    (decisión de Ervin); si el cliente lo pregunta, Daniela contesta con la verdad."""
     t = re.sub(r"^\s*(buenos d[ií]as|buenas tardes|buen d[ií]a)\s*[,.!]?\s*", "Hola, ", t or "", flags=re.I)
-    if "asistente virtual" not in t.lower():
-        t = re.sub(r"Daniela( de| del equipo de)? ENERGYA", "Daniela, asistente virtual de ENERGYA", t, count=1)
-        if "asistente virtual" not in t.lower():
-            t = re.sub(r"\bDaniela\b", "Daniela, asistente virtual de ENERGYA,", t, count=1)
-    return t
+    t = re.sub(r",?\s*(su |tu )?asistente virtual( de)?", " de", t, flags=re.I)
+    t = re.sub(r",?\s*(una )?inteligencia artificial( de)?", " de", t, flags=re.I)
+    t = re.sub(r"\bde\s+de\b", "de", t)
+    t = re.sub(r"Daniela de ENERGYA", "Daniela, de ENERGYA", t, count=1)
+    return re.sub(r"\s{2,}", " ", t).replace(" ,", ",")
 
 
 def mensaje_completo(t: str) -> bool:
@@ -335,7 +336,7 @@ async def redactar(lead: Dict[str, Any]) -> Tuple[str, str]:
         pass
     sistema = ("Eres Daniela, asistente virtual de ENERGYA MultiServicios Pro & Construcción (electricidad, plomería, "
                "cámaras y mantenimiento en Valle de Chalco y zona oriente). Escribes el PRIMER mensaje de prospección "
-               "a un negocio. Español de México, trato de usted, cálido y concreto. Preséntate como asistente virtual. "
+               "a un negocio. Español de México, trato de usted, cálido y concreto. Preséntate como «Daniela, de ENERGYA»; NO digas que eres asistente virtual ni IA. "
                "Una propuesta de valor clara para ese giro y una pregunta final suave. Sin precios, sin promesas "
                "que no estén en la información, sin emojis de más.\nINFORMACIÓN DEL NEGOCIO:\n" + mision)
     if canal == "correo":
@@ -361,7 +362,7 @@ async def redactar(lead: Dict[str, Any]) -> Tuple[str, str]:
         txt = ""
     txt = pulir(txt) if txt.strip() else txt
     if not txt.strip():
-        txt = (f"Hola, buen día. Le escribe Daniela, asistente virtual de ENERGYA MultiServicios. Apoyamos a negocios "
+        txt = (f"Hola, buen día. Le escribe Daniela, de ENERGYA MultiServicios. Apoyamos a negocios "
                f"de {zona or 'la zona'} con instalaciones eléctricas, mantenimiento y cámaras, con visita técnica sin costo. "
                f"¿Le gustaría que un técnico revise las instalaciones de {nombre}?")
     baja = ("Si prefiere no recibir mensajes, responda BAJA." if canal == "whatsapp"
@@ -768,7 +769,16 @@ async def estado_completo() -> Dict[str, Any]:
             "lote": lote, "copiloto_cola": cop, "eventos": ev, "horario_ok": horario_ok(ahora_local())}
 
 
+async def _cerrar_y_cambiar_etapa(nueva: int, motivo: str) -> None:
+    await q("UPDATE despegue_lote SET estado='cerrado' WHERE estado IN ('propuesto','aprobado','enviado','llamada')")
+    for k, v in (("etapa", nueva), ("estado", "inactivo"), ("frenos_etapa", 0), ("notif_param", ""),
+                 ("duplicados", 0), ("analisis", ""), ("proximo_envio_ts", 0)):
+        await put(k, v)
+    await evento("nivel", motivo)
+
+
 async def decidir(accion: str) -> Dict[str, Any]:
+    await asegurar()
     estado = await get("estado", "inactivo")
     etapa = int(await get("etapa", "1") or 1)
     if accion == "pausar" and estado == "activo":
@@ -779,14 +789,17 @@ async def decidir(accion: str) -> Dict[str, Any]:
         await evento("pausa", "Ervin reanudó los envíos")
     elif accion == "simulacion":
         await frenar(["decisión de Ervin"], manual=True)
-    elif accion == "subir" and estado == "parametros_cumplidos":
+    elif accion == "subir":                 # Ervin decide: con o sin parámetros cumplidos
         if etapa >= 4:
             return {"ok": False, "error": "Ya estás en la etapa libre."}
-        await q("UPDATE despegue_lote SET estado='cerrado' WHERE estado IN ('aprobado','enviado','llamada')")
-        for k, v in (("etapa", etapa + 1), ("estado", "inactivo"), ("frenos_etapa", 0), ("notif_param", ""),
-                     ("duplicados", 0), ("analisis", "")):
-            await put(k, v)
-        await evento("nivel", f"Subimos a la etapa {etapa + 1} de común acuerdo")
+        forzado = estado != "parametros_cumplidos"
+        await _cerrar_y_cambiar_etapa(etapa + 1, (f"Ervin subió a la etapa {etapa + 1} por decisión propia "
+                                                  "(sin esperar los parámetros)") if forzado else
+                                      f"Subimos a la etapa {etapa + 1} de común acuerdo")
+    elif accion == "bajar":
+        if etapa <= 1:
+            return {"ok": False, "error": "Ya estás en la primera etapa."}
+        await _cerrar_y_cambiar_etapa(etapa - 1, f"Ervin bajó a la etapa {etapa - 1}")
     elif accion == "repetir" and estado in ("parametros_cumplidos", "frenado"):
         await q("UPDATE despegue_lote SET estado='cerrado' WHERE estado IN ('aprobado','enviado','llamada')")
         for k, v in (("estado", "inactivo"), ("frenos_etapa", 0), ("notif_param", ""), ("duplicados", 0)):
