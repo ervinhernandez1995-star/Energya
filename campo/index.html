@@ -692,6 +692,7 @@ async function verAsignacion(a){
     ${a.lat?`<a class="btn" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}"><i class="ph ph-navigation-arrow"></i>Navegar</a>`:a.direccion?`<a class="btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.direccion)}"><i class="ph ph-navigation-arrow"></i>Navegar</a>`:''}
     <button class="btn" data-e="en_camino">En camino</button><button class="btn ok" data-e="en_sitio">Llegué</button>
     <button class="btn solid" data-l>Hacer levantamiento</button><button class="btn dim" data-e="terminada">Terminada</button></div>`);
+  if(a.cita_id) fotosDeVisita(a.cita_id, sh);
   sh.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{ a.estado=b.dataset.e; a.ts_estado=Date.now(); await DB.put('asignaciones',a);
     encolar('asignacion_estado',{id:a.id,estado:a.estado,usuario:S.yo.usuario,ts:a.ts_estado,ubic:S.ultima||null}); cerrarHoja(); toast(({en_camino:'Marcado en camino',en_sitio:'Llegada registrada',terminada:'Visita terminada'})[a.estado]||'Estado actualizado'); ir('inicio'); });
   sh.querySelector('[data-l]').onclick=()=>{ cerrarHoja(); ir('levantar',{asignacion:a}); };
@@ -807,6 +808,21 @@ VISTAS.mensajes = async m => {
 };
 
 /* ── hoja inferior ── */
+/* v38 · fotos que mandó el cliente al agendar + prediagnóstico de Daniela */
+async function fotosDeVisita(cid, sh){
+  const box=document.createElement('div'); box.style.marginTop='18px'; sh.querySelector('.in').appendChild(box);
+  try{ const r=await fetch(API_BASE+'/api/campo/fotos?cita_id='+encodeURIComponent(cid),{headers:{Authorization:'Bearer '+S.yo.token}});
+    if(r.status===401) return sesionInvalida(); const d=await r.json(); const fs=(d.fotos||[]); if(!fs.length) return;
+    const p=(fs.find(f=>f.prediag&&f.prediag.posible_causa)||{}).prediag;
+    box.innerHTML=`<b>Fotos del cliente</b><div class="row wrap" style="gap:8px;margin-top:8px">${fs.map((f,i)=>`<img src="${f.img}" data-i="${i}" alt="Foto del problema ${i+1}" style="width:84px;height:84px;object-fit:cover;border-radius:14px;cursor:pointer">`).join('')}</div>`+
+      (p?`<div class="card" style="margin-top:12px"><span class="tag">Prediagnóstico de Daniela</span>
+        ${p.que_se_ve?`<p style="margin-top:8px">${esc(p.que_se_ve)}</p>`:''}${p.posible_causa?`<p class="muted" style="margin-top:6px">Posible causa: ${esc(p.posible_causa)}</p>`:''}
+        ${p.urgencia?`<p class="muted" style="margin-top:6px">Urgencia: ${esc(p.urgencia)}</p>`:''}
+        ${(p.llevar||[]).length?`<p style="margin-top:8px"><b>Llevar:</b> ${(p.llevar||[]).map(esc).join(', ')}</p>`:''}
+        <p class="muted" style="margin-top:8px;font-size:12px">Orientación automática. Confírmalo en sitio.</p></div>`:'');
+    box.querySelectorAll('img').forEach(im=>im.onclick=()=>{ const w=window.open(); if(w){ w.document.write('<img src="'+fs[+im.dataset.i].img+'" style="max-width:100%">'); } });
+  }catch(e){}
+}
 function hoja(html){ cerrarHoja(); const d=document.createElement('div'); d.className='sheet'; d.id='hoja';
   d.innerHTML=`<div class="in"><div class="row" style="justify-content:flex-end"><button id="hojaX" aria-label="Cerrar"><i class="ph ph-x"></i></button></div>${html}</div>`;
   d.onclick=e=>{ if(e.target===d) cerrarHoja(); }; document.body.appendChild(d); $('#hojaX').onclick=cerrarHoja; return d; }

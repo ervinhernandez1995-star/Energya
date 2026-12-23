@@ -235,6 +235,49 @@ textarea.in{min-height:96px;resize:vertical}
 .escala{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
 .escala button{all:unset;cursor:pointer;text-align:center;padding:10px 0;border-radius:10px;background:var(--s2);font-family:var(--mono);font-size:13px}
 .escala button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+/* v38 · recibo, fotos, seguimiento */
+.foto-gran{display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px 0 12px;padding:28px 16px;border-radius:var(--r-card);border:1.5px dashed var(--line2);background:var(--s1);cursor:pointer;text-align:center}
+.foto-gran .ph{font-size:34px;color:var(--acc)}
+.foto-gran b{font-weight:600}
+.foto-gran small{font-size:13px;color:var(--fg3)}
+.foto-gran:active{transform:scale(.99)}
+.priv{display:flex;gap:8px;align-items:flex-start;margin-top:14px}
+.priv .ph{margin-top:2px;color:var(--fg2)}
+.enlace{all:unset;cursor:pointer;display:block;margin:16px auto 0;font-size:14px;color:var(--fg2);text-decoration:underline;text-underline-offset:3px}
+.rc-prev{position:relative;margin:16px 0;border-radius:var(--r-card);overflow:hidden;background:var(--s2);aspect-ratio:3/4;max-height:340px}
+.rc-prev img{width:100%;height:100%;object-fit:cover;opacity:.55;filter:grayscale(.3)}
+.rc-prev::after{content:"";position:absolute;left:0;right:0;height:38%;top:-38%;background:linear-gradient(180deg,transparent,rgba(52,209,127,.28),transparent);animation:escaneo 1.8s var(--ease) infinite}
+@keyframes escaneo{to{top:100%}}
+@media (prefers-reduced-motion:reduce){.rc-prev::after{animation:none;display:none}}
+.rc-t{font-size:22px;line-height:1.2;font-weight:600;letter-spacing:-.02em;margin:12px 0 16px}
+.rc-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rc-kpi>div{background:var(--s2);border-radius:16px;padding:12px}
+.rc-kpi b{display:block;font-family:var(--mono);font-size:17px;font-weight:500}
+.rc-kpi small{font-size:12px;color:var(--fg3)}
+.rc-dac{margin-top:16px}
+.barra{position:relative;height:10px;border-radius:99px;background:var(--s3);margin-bottom:8px}
+.barra i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--acc)}
+.barra i.am{background:var(--amber)} .barra i.rd{background:var(--red)}
+.barra span{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fg);border-radius:2px}
+.rc-dani{display:flex;gap:12px;margin-top:16px}
+.rc-dani .av{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc);font-weight:600}
+.rc-dani p{margin:4px 0 0;color:var(--fg2);font-size:15px}
+.rc-comp{margin-top:16px;border-color:rgba(52,209,127,.35)}
+.rc-sub{font-size:16px;font-weight:600;margin:24px 0 10px}
+.fila small{white-space:normal}
+.fotos{display:flex;gap:8px;flex-wrap:wrap}
+.fotos .mas,.fotos .fo{width:76px;height:76px;border-radius:14px;flex:none}
+.fotos .mas{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1.5px dashed var(--line2);color:var(--fg2);font-size:12px;cursor:pointer}
+.fotos .mas .ph{font-size:22px}
+.fotos .fo{position:relative;background:var(--s2) center/cover no-repeat}
+.fotos .fo button{all:unset;cursor:pointer;position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(10,10,11,.8);display:grid;place-items:center;font-size:12px}
+.opc{font-style:normal;color:var(--fg3);font-weight:400}
+.vivo{display:flex;gap:14px;align-items:center;margin-top:18px;border-color:rgba(52,209,127,.4)}
+.vivo .pulso{width:12px;height:12px;flex:none;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(52,209,127,.5)}
+@media (prefers-reduced-motion:no-preference){.vivo .pulso{animation:pulso 1.6s infinite}@keyframes pulso{70%{box-shadow:0 0 0 10px rgba(52,209,127,0)}100%{box-shadow:0 0 0 0 rgba(52,209,127,0)}}}
+.vivo b{display:block;font-weight:600}
+.vivo small{color:var(--fg2);font-size:14px}
+.seg-l{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:var(--acc)}
 .aviso-toast{position:fixed;left:50%;top:calc(70px + var(--st));transform:translate(-50%,-12px);z-index:70;background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:all .3s var(--ease);max-width:90vw;text-align:center}
 .aviso-toast.on{opacity:1;transform:translate(-50%,0)}
 .codigo{font-family:var(--mono);font-size:24px;letter-spacing:.18em;text-align:center;padding:16px;border-radius:16px;background:var(--s2);margin:14px 0}
@@ -275,7 +318,9 @@ textarea.in{min-height:96px;resize:vertical}
     <h1 class="t1" id="saludo">Hola.</h1>
     <p class="lead">Electricidad, cámaras, plomería e internet. Con técnicos identificados y garantía por escrito.</p>
     <button class="buscar" type="button" data-ir="cotizar"><i class="ph ph-magnifying-glass"></i>¿Qué necesitas arreglar o instalar?</button>
+    <div id="vivoBox"></div>
     <div id="paraTi"></div>
+    <div id="ahorroBox"></div>
     <div id="permisoBox"></div>
     <div class="svc" id="svcGrid"></div>
     <button class="urg" type="button" data-abrir="urgencia"><i class="ph-fill ph-siren"></i><div><b>¿Es una urgencia?</b><small>Chispas, olor a quemado, corto o fuga</small></div><i class="ph ph-caret-right"></i></button>
@@ -283,7 +328,7 @@ textarea.in{min-height:96px;resize:vertical}
     <h2 class="t2">Así trabajamos</h2>
     <div class="conf" id="conf"></div>
     <div class="lista" style="margin-top:8px">
-      <button class="fila" type="button" data-abrir="cfe"><span class="ic"><i class="ph ph-lightbulb"></i></span><div><b>Revisión de tu recibo de luz</b><small>Te decimos dónde puedes ahorrar, sin costo</small></div><i class="ph ph-caret-right"></i></button>
+      <button class="fila" type="button" data-abrir="cfe"><span class="ic"><i class="ph ph-lightbulb"></i></span><div><b>Revisión de tu recibo de luz</b><small>Tómale una foto y Daniela te dice dónde ahorrar</small></div><i class="ph ph-caret-right"></i></button>
       <button class="fila" type="button" data-abrir="agendar"><span class="ic"><i class="ph ph-calendar-blank"></i></span><div><b>Agendar una visita</b><small>Diagnóstico en sitio sin costo</small></div><i class="ph ph-caret-right"></i></button>
     </div>
   </section>
@@ -389,6 +434,10 @@ textarea.in{min-height:96px;resize:vertical}
   <div class="campo"><label for="agTel">Teléfono o WhatsApp</label><input class="in" id="agTel" inputmode="tel" autocomplete="tel" placeholder="10 dígitos"></div>
   <div class="campo"><label for="agDir">Dirección</label><input class="in" id="agDir" autocomplete="street-address" placeholder="Calle, número y colonia"></div>
   <div class="campo"><label for="agDet">¿Qué está pasando?</label><textarea class="in" id="agDet" placeholder="Ej. se bota la pastilla al prender el microondas"></textarea></div>
+  <div class="campo"><span class="etq">Fotos del problema <i class="opc">(opcional)</i></span>
+    <div class="fotos" id="agFotos"></div>
+    <input type="file" id="agFile" accept="image/*" multiple hidden>
+    <p class="small" style="margin-top:8px">Con una foto del tablero o de la falla, el técnico llega con lo necesario.</p></div>
   <div style="height:20px"></div>
   <button class="btn" type="button" id="agEnviar">Confirmar visita</button>
   <p class="nota" id="agMsg" role="status"></p>
@@ -413,14 +462,31 @@ textarea.in{min-height:96px;resize:vertical}
 
 <div class="hoja" id="h-cfe" role="dialog" aria-modal="true" aria-labelledby="cfT"><div class="wrap">
   <div class="agarre"></div><button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><i class="ph ph-x"></i></button>
-  <h3 id="cfT">Revisión de tu recibo de luz</h3>
-  <p class="small">Revisamos tu recibo y te decimos, con un rango realista, dónde podrías ahorrar. Un técnico lo confirma en la visita.</p>
-  <div class="campo"><label for="cfMonto">¿Cuánto pagas aproximadamente por recibo?</label><input class="in" id="cfMonto" inputmode="numeric" placeholder="Ej. 2800"></div>
-  <div class="campo"><span class="etq">Es para</span><div class="seg" id="cfTipo"><button type="button" aria-checked="true" data-v="Casa">Casa</button><button type="button" aria-checked="false" data-v="Negocio">Negocio</button></div></div>
-  <div class="campo"><label for="cfTel">Teléfono o WhatsApp</label><input class="in" id="cfTel" inputmode="tel" placeholder="10 dígitos"></div>
-  <div style="height:20px"></div>
-  <button class="btn" type="button" id="cfEnviar">Solicitar revisión</button>
-  <p class="nota" id="cfMsg" role="status">Te pediremos una foto del recibo por WhatsApp.</p>
+  <div id="rcPaso1">
+    <h3 id="cfT">Revisión de tu recibo de luz</h3>
+    <p class="small">Tómale una foto a tu recibo de CFE. Daniela lo lee en segundos y te dice si estás cerca de la tarifa DAC, si hay señales de una fuga y dónde puedes ahorrar.</p>
+    <label class="foto-gran" for="rcCam"><i class="ph ph-camera"></i><b>Tomar foto del recibo</b><small>De frente y con luz, que se vean los kWh y el total</small></label>
+    <input type="file" id="rcCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="rcGal" accept="image/*" hidden>
+    <button class="btn sec" type="button" id="rcGaleria"><i class="ph ph-image"></i>Elegir de mis fotos</button>
+    <p class="small priv"><i class="ph ph-lock-simple"></i><span>Sólo guardamos los números de consumo. La foto no se guarda, y Daniela no lee tu nombre, dirección ni número de servicio.</span></p>
+    <button class="enlace" type="button" id="rcManual">No tengo el recibo a la mano</button>
+    <div id="rcManualBox" hidden>
+      <div class="campo"><label for="cfMonto">¿Cuánto pagas aproximadamente por recibo?</label><input class="in" id="cfMonto" inputmode="numeric" placeholder="Ej. 2800"></div>
+      <div class="campo"><span class="etq">Es para</span><div class="seg" id="cfTipo"><button type="button" aria-checked="true" data-v="Casa">Casa</button><button type="button" aria-checked="false" data-v="Negocio">Negocio</button></div></div>
+      <div class="campo"><label for="cfTel">Teléfono o WhatsApp</label><input class="in" id="cfTel" inputmode="tel" placeholder="10 dígitos"></div>
+      <div style="height:20px"></div>
+      <button class="btn" type="button" id="cfEnviar">Solicitar revisión</button>
+      <p class="nota" id="cfMsg" role="status"></p>
+    </div>
+  </div>
+  <div id="rcLeyendo" hidden>
+    <h3>Daniela está leyendo tu recibo</h3>
+    <p class="small">Toma unos segundos. No cierres esta ventana.</p>
+    <div class="rc-prev"><img id="rcPrev" alt=""></div>
+  </div>
+  <div id="rcRes" hidden></div>
+  <p class="nota" id="rcMsg" role="status" aria-live="polite"></p>
 </div></div>
 
 <div class="hoja" id="h-folio" role="dialog" aria-modal="true" aria-labelledby="foT"><div class="wrap">
@@ -515,7 +581,7 @@ function abrir(id, datos){
   abierta = el; el.classList.add('on'); $('#velo').classList.add('on'); document.body.style.overflow = 'hidden';
   if(id === 'agendar') prepararAgenda(datos);
   if(id === 'urgencia') $('#urTel').value = perfil.tel || '';
-  if(id === 'cfe') $('#cfTel').value = perfil.tel || '';
+  if(id === 'cfe'){ $('#cfTel').value = perfil.tel || ''; rcVista('rcPaso1'); nota('#rcMsg', ''); }
   if(id === 'folio') $('#foTel').value = perfil.tel || '';
   if(id === 'zona') setTimeout(function(){ $('#zoIn').focus(); }, 250);
 }
@@ -560,6 +626,7 @@ function pintarInicio(){
   if(prox){ var p = partes(prox.starts_at);
     $('#proxBox').innerHTML = '<h2 class="t2">Tu próxima visita</h2><div class="card prox"><div class="fecha"><b>' + p.dia + '</b><i>' + MESES[p.mes].slice(0, 3) + '</i></div><b>' + esc(prox.que || 'Visita técnica') + '</b><span class="small">' + esc(DIAS[p.d.getDay()] + ', ' + hora12(p.h)) + ' · folio ' + esc(prox.id) + '</span></div>'; }
   else $('#proxBox').innerHTML = '';
+  pintarAhorro(); pintarVivo(citaDeHoy());
 }
 $('#svcGrid').addEventListener('click', function(e){ var b = e.target.closest('[data-svc]'); if(!b) return; Q.servicio = b.dataset.svc; Q.unidades = T.SERVICIOS[Q.servicio].def; $('#cCant').value = Q.unidades; ir('cotizar'); calc(); });
 
@@ -604,7 +671,8 @@ var AG = { datos:null, dias:[], slot:null };
 function prepararAgenda(datos){
   AG.datos = datos || null; AG.slot = null;
   $('#agNom').value = perfil.nom || ''; $('#agTel').value = perfil.tel || ''; $('#agDir').value = perfil.dir || '';
-  $('#agRes').textContent = datos ? datos.que + ' · estimado ' + datos.estimado + '. La visita para confirmarlo no tiene costo.' : 'Diagnóstico en sitio sin costo.';
+  $('#agRes').textContent = datos ? (datos.estimado ? datos.que + ' · estimado ' + datos.estimado + '. La visita para confirmarlo no tiene costo.' : datos.que + '. La visita no tiene costo.') : 'Diagnóstico en sitio sin costo.';
+  AG.fotos = []; pintarFotosAg();
   nota('#agMsg', ''); $('#agEnviar').disabled = false; $('#agEnviar').textContent = 'Confirmar visita';
   $('#agDias').innerHTML = '<div class="esqueleto" style="width:100%"></div>'; $('#agHoras').innerHTML = ''; $('#agEst').textContent = '';
   api('/api/v1/calendar/availability?days=21').then(function(d){
@@ -635,7 +703,8 @@ $('#agEnviar').addEventListener('click', function(){
   var cuerpo = { attendee_name: nom, phone: tel, contact: tel, channel: 'web', business_name: nom, topic: D.servicio || 'VISITA',
     note: 'Solicitud vía app Mi ENERGYA · ' + (D.que || 'visita de diagnóstico') + (D.estimado ? ' · Estimado: ' + D.estimado : '') + ' · Zona: ' + zonaTxt + (dir ? ' · Dirección: ' + dir : '') + (det ? ' · Detalle: ' + det : ''),
     servicio: D.servicio || 'Visita de diagnóstico', unidades: D.unidades || '', unidad_label: D.unidad || '', prioridad: D.prioridad || 'Programada',
-    estimado: D.estimado || '', zona: zonaTxt, propiedad: D.inmueble || '', detalle: (dir ? 'Dirección: ' + dir + '\n' : '') + det + '\n(vía app Mi ENERGYA)' };
+    estimado: D.estimado || '', zona: zonaTxt, propiedad: D.inmueble || '', detalle: (dir ? 'Dirección: ' + dir + '\n' : '') + det + (D.extra ? '\n' + D.extra : '') + (AG.fotos.length ? '\nEl cliente mandó ' + AG.fotos.length + ' foto(s) del problema.' : '') + '\n(vía app Mi ENERGYA)' };
+  if(D.extra) cuerpo.note += ' · ' + D.extra;
   if(AG.slot) cuerpo.starts_at = AG.slot;
   var ofA = ofertaPara(Q.servicio);
   if(ofA && AG.datos){ cuerpo.note += ' · Beneficio de la app: ' + (ofA.beneficio || ofA.titulo) + ' (oferta ' + ofA.id + ')'; cuerpo.detalle += '\nBeneficio de la app: ' + (ofA.beneficio || ofA.titulo) + ' (oferta ' + ofA.id + ')'; }
@@ -648,6 +717,7 @@ $('#agEnviar').addEventListener('click', function(){
     evento('agenda', { servicio: Q.servicio, datos: { servicio: Q.servicio, folio: r.id || '', oferta: ofA ? ofA.id : '' } });
     if(ofA && AG.datos) evento('oferta_usada', { servicio: Q.servicio, datos: { oferta: ofA.id } });
     b.textContent = 'Visita confirmada';
+    if(AG.fotos.length && r.id) subirFotos(r.id, tel, det, AG.fotos.slice());
     nota('#agMsg', (AG.slot ? 'Te esperamos el ' + fechaBonita(AG.slot) + '.' : 'Te llamamos para acordar la fecha.') + ' Folio ' + (r.id || '—') + '. Antes de la visita te enviamos el nombre y la foto del técnico.', 'ok');
     setTimeout(function(){ cerrar(); ir('servicios'); pintarInicio(); }, 2600);
   }).catch(function(e){
@@ -674,7 +744,7 @@ function pintarServicios(refrescar){
   else L.innerHTML = citas.map(function(c, i){
     var st = estadoDe(c), e = ETQ[st] || [st, ''];
     return '<div class="card serv"><b>' + esc(c.que || 'Servicio') + '</b><span class="chip ' + e[1] + '">' + esc(e[0]) + '</span>' +
-      '<div class="meta">' + esc(c.starts_at ? fechaBonita(c.starts_at) : 'Fecha por confirmar') + ' · folio <span class="mono">' + esc(c.id) + '</span></div>' + garantia(c) +
+      '<div class="meta">' + esc(c.starts_at ? fechaBonita(c.starts_at) : 'Fecha por confirmar') + ' · folio <span class="mono">' + esc(c.id) + '</span></div>' + (c.seg && (c.seg.estado === 'en_camino' || c.seg.estado === 'en_sitio') ? '<div class="seg-l"><i class="ph-fill ph-navigation-arrow"></i>' + esc(c.seg.tecnico || 'Tu técnico') + (c.seg.estado === 'en_camino' ? ' va en camino' + (c.seg.eta_min ? ', unos ' + c.seg.eta_min + ' min' : '') : ' ya llegó') + '</div>' : '') + garantia(c) +
       '<div class="acc">' + (st === 'confirmada' || st === 'pendiente' ? '<button type="button" data-a="cambio" data-i="' + i + '">Cambiar o cancelar</button>' : '') +
       (st === 'realizada' ? '<button type="button" data-a="garantia" data-i="' + i + '">Reportar un problema</button><button type="button" data-a="calificar" data-i="' + i + '">Calificar</button>' : '') +
       '<button type="button" data-a="wa" data-i="' + i + '">WhatsApp</button><button type="button" data-a="quitar" data-i="' + i + '">Ocultar</button></div></div>';
@@ -792,6 +862,104 @@ $('#cfEnviar').addEventListener('click', function(){
   }).catch(function(e){ b.disabled = false; nota('#cfMsg', porque(e, 'Sin conexión. Intenta de nuevo.'), 'err'); });
 });
 
+/* v38 · fotos comprimidas en el teléfono */
+function comprimir(file, max, cal){ return new Promise(function(ok, no){
+  var u = URL.createObjectURL(file), im = new Image();
+  im.onload = function(){ var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', cal)); };
+  im.onerror = function(){ URL.revokeObjectURL(u); no(falla({ error:'No pudimos abrir esa foto. Prueba con otra.' })); };
+  im.src = u; }); }
+
+/* v38 · fotos de la falla al agendar */
+function pintarFotosAg(){
+  var f = AG.fotos || [];
+  $('#agFotos').innerHTML = f.map(function(src, i){ return '<div class="fo" style="background-image:url(' + src + ')"><button type="button" data-qf="' + i + '" aria-label="Quitar foto"><i class="ph ph-x"></i></button></div>'; }).join('') +
+    (f.length < 3 ? '<label class="mas" for="agFile"><i class="ph ph-camera-plus"></i><span>' + (f.length ? 'Otra' : 'Agregar') + '</span></label>' : '');
+}
+$('#agFotos').addEventListener('click', function(e){ var b = e.target.closest('[data-qf]'); if(!b) return; AG.fotos.splice(+b.dataset.qf, 1); pintarFotosAg(); });
+$('#agFile').addEventListener('change', function(e){
+  var fs = [].slice.call(e.target.files || []).slice(0, 3 - AG.fotos.length); e.target.value = '';
+  fs.reduce(function(p, f){ return p.then(function(){ return comprimir(f, 1280, .72).then(function(img){ AG.fotos.push(img); pintarFotosAg(); }); }); }, Promise.resolve())
+    .catch(function(err){ nota('#agMsg', porque(err, 'No pudimos agregar la foto.'), 'err'); });
+});
+function subirFotos(cita, tel, det, lista){
+  lista.reduce(function(p, img){ return p.then(function(){ return api('/api/app/foto', { iid: IID || '', tel: tel, cita_id: cita, imagen: img, detalle: det }).catch(function(){}); }); }, Promise.resolve());
+}
+
+/* v38 · motor de recibos de luz */
+var RECIBOS = LS.get('recibos', []), RC_ULT = null;
+var OPIC = { fuga:'ph-plugs', evitar_dac:'ph-trend-down', salir_dac:'ph-trend-down', eficiencia:'ph-lightbulb-filament', tierra:'ph-shield-check', negocio:'ph-gauge' };
+function rcVista(v){ ['rcPaso1', 'rcLeyendo', 'rcRes'].forEach(function(id){ $('#' + id).hidden = id !== v; }); }
+function rcLeer(file){
+  if(!file) return; nota('#rcMsg', ''); rcVista('rcLeyendo');
+  comprimir(file, 1700, .82).then(function(img){ $('#rcPrev').src = img; return api('/api/app/recibo', { iid: IID || '', tel: perfil.tel || '', imagen: img }); })
+    .then(function(r){ if(!r.ok) throw falla(r);
+      RECIBOS.unshift({ id: r.id, ts: r.ts, diag: r.diag }); RECIBOS = RECIBOS.slice(0, 12); LS.set('recibos', RECIBOS);
+      pintarRecibo(r); pintarAhorro(); })
+    .catch(function(e){ rcVista('rcPaso1'); nota('#rcMsg', porque(e, 'Sin conexión. Revisa tu internet e intenta de nuevo.'), 'err'); });
+}
+$('#rcCam').addEventListener('change', function(e){ var f = e.target.files[0]; e.target.value = ''; rcLeer(f); });
+$('#rcGal').addEventListener('change', function(e){ var f = e.target.files[0]; e.target.value = ''; rcLeer(f); });
+$('#rcGaleria').addEventListener('click', function(){ $('#rcGal').click(); });
+$('#rcManual').addEventListener('click', function(){ var x = $('#rcManualBox'); x.hidden = !x.hidden; if(!x.hidden) $('#cfMonto').focus(); });
+function pintarRecibo(r){
+  var d = r.diag || {}, ops = d.oportunidades || [], c = r.comparativa, col = { rojo:'rd', ambar:'am', verde:'ok' }[d.nivel] || '';
+  var h = '<span class="chip ' + col + '">' + ({ rojo:'Atención', ambar:'Cuidado', verde:'Todo bien' }[d.nivel] || 'Listo') + '</span>' +
+    '<h4 class="rc-t">' + esc(d.titular || 'Leímos tu recibo') + '</h4>' +
+    '<div class="rc-kpi"><div><b>' + (d.mensual_kwh != null ? d.mensual_kwh : '-') + '</b><small>kWh al mes</small></div><div><b>' + (d.precio_kwh ? '$' + d.precio_kwh.toFixed(2) : '-') + '</b><small>por kWh</small></div><div><b>' + (d.importe ? T.dinero(d.importe) : '-') + '</b><small>este recibo</small></div></div>';
+  if(d.limite_dac && d.pct_dac != null) h += '<div class="rc-dac"><div class="barra" role="img" aria-label="' + d.pct_dac + '% del límite de DAC"><i class="' + col + '" style="width:' + Math.min(100, d.pct_dac / 1.25) + '%"></i><span style="left:80%"></span></div><div class="small">Tu promedio: ' + d.promedio12_kwh + ' kWh al mes. Límite de DAC en tarifa ' + esc(d.tarifa) + ': ' + d.limite_dac + ' kWh al mes (la línea blanca).</div></div>';
+  if(c) h += '<div class="card rc-comp">' + (c.cambio_pct < 0 ? 'Desde tu recibo anterior tu consumo diario bajó <b>' + (-c.cambio_pct) + '%</b>' + (c.pesos_mes ? ', unos <b>' + T.dinero(c.pesos_mes) + ' al mes</b>' : '') + '.' : 'Frente a tu recibo anterior, tu consumo diario ' + (c.cambio_pct > 0 ? 'subió ' + c.cambio_pct + '%.' : 'se mantuvo igual.')) + '</div>';
+  h += '<div class="card rc-dani"><div class="av">D</div><div><b>Daniela, ENERGYA</b><p>' + esc(r.propuesta || '') + '</p></div></div>';
+  if(ops.length) h += '<h4 class="rc-sub">Dónde puedes ahorrar</h4><div class="lista">' + ops.map(function(o, i){ return '<button class="fila" type="button" data-op="' + i + '"><span class="ic"><i class="ph ' + (OPIC[o.id] || 'ph-lightning') + '"></i></span><div><b>' + esc(o.titulo) + '</b><small>' + esc(o.detalle) + (o.pesos_periodo ? ' Estimado: hasta ' + T.dinero(o.pesos_periodo) + ' por recibo.' : '') + '</small></div><i class="ph ph-caret-right"></i></button>'; }).join('') + '</div>';
+  h += '<p class="small" style="margin-top:14px">Lectura automática con IA. Las cifras son estimadas y el técnico las confirma en la visita.</p>' +
+    '<div style="height:16px"></div><button class="btn acc" type="button" id="rcAgendar">Agendar revisión sin costo</button><div style="height:10px"></div><button class="btn sec" type="button" id="rcOtro">Leer otro recibo</button>';
+  $('#rcRes').innerHTML = h; rcVista('rcRes'); RC_ULT = r; $('#h-cfe').scrollTop = 0;
+}
+function agendarDesdeRecibo(o){
+  var r = RC_ULT || {}, d = r.diag || {};
+  Q.servicio = 'electrico';
+  abrir('agendar', { que: 'Revisión eléctrica por recibo de luz' + (o ? ': ' + o.titulo.toLowerCase() : ''), estimado: '', servicio: 'ELÉCTRICO', prioridad: 'Programada',
+    extra: 'Recibo analizado ' + (r.id || '') + ': ' + (d.titular || '') + (d.mensual_kwh ? ', ' + d.mensual_kwh + ' kWh/mes' : '') + (d.tarifa ? ', tarifa ' + d.tarifa : '') });
+}
+$('#rcRes').addEventListener('click', function(e){
+  if(e.target.closest('#rcOtro')){ rcVista('rcPaso1'); return; }
+  if(e.target.closest('#rcAgendar')){ agendarDesdeRecibo(((RC_ULT || {}).diag || {}).oportunidades ? RC_ULT.diag.oportunidades[0] : null); return; }
+  var b = e.target.closest('[data-op]'); if(b) agendarDesdeRecibo(RC_ULT.diag.oportunidades[+b.dataset.op]);
+});
+
+/* v38 · reporte de ahorro: después del servicio, compara el recibo nuevo */
+function pintarAhorro(){
+  var box = $('#ahorroBox'); if(!box) return;
+  var hecho = citas.filter(function(c){ return estadoDe(c) === 'realizada' && c.starts_at; }).sort(function(a, b){ return a.starts_at < b.starts_at ? 1 : -1; })[0];
+  if(!hecho){ box.innerHTML = ''; return; }
+  var t = new Date(hecho.starts_at.slice(0, 10) + 'T12:00:00').getTime(), dias = (Date.now() - t) / 864e5;
+  var antes = RECIBOS.some(function(x){ return x.ts < t; }), despues = RECIBOS.filter(function(x){ return x.ts > t; })[0];
+  if(despues || dias < 25){ box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="card" style="margin-top:18px"><b>' + (antes ? '¿Ya llegó tu recibo nuevo?' : 'Mide el resultado de tu servicio') + '</b><p class="small" style="margin:6px 0 14px">' +
+    (antes ? 'Tómale una foto y te decimos cuánto cambió tu consumo desde tu servicio del ' + fechaBonita(hecho.starts_at.slice(0, 10)) + '.' : 'Sube tu recibo de luz y te decimos cómo va tu consumo después del servicio.') +
+    '</p><button class="btn sec" type="button" data-abrir="cfe"><i class="ph ph-camera"></i>Leer mi recibo</button></div>';
+}
+
+/* v38 · seguimiento del técnico el día de la visita */
+var SEG_T = null;
+function citaDeHoy(){ var hoy = ahoraMx().slice(0, 10); return citas.filter(function(c){ return c.status === 'confirmada' && c.starts_at && c.starts_at.slice(0, 10) === hoy && c.id && c.id !== '—' && c.tel; })[0]; }
+function pintarVivo(c){
+  var box = $('#vivoBox'), s = c && c.seg; if(!box) return;
+  if(!s || !s.estado || s.estado === 'sin_asignar' || s.estado === 'terminada'){ box.innerHTML = ''; return; }
+  var t = esc(s.tecnico || 'Tu técnico'), txt = { pendiente:[t + ' es tu técnico de hoy', 'Te avisamos aquí cuando vaya en camino.'],
+    en_camino:[t + ' va en camino', s.eta_min ? 'Llega en unos ' + s.eta_min + ' minutos.' : 'Llega en breve.'], en_sitio:[t + ' ya llegó', 'Pídele su identificación de ENERGYA.'] }[s.estado];
+  if(!txt){ box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="card vivo"><span class="pulso" aria-hidden="true"></span><div><b>' + txt[0] + '</b><small>' + txt[1] + '</small></div></div>';
+}
+function seguir(){
+  clearTimeout(SEG_T); var c = citaDeHoy(); if(!c){ pintarVivo(null); return; }
+  api('/api/app/seguimiento', { id: c.id, tel: c.tel }).then(function(r){
+    if(!r.ok) return; var antes = c.seg && c.seg.estado; c.seg = r; pintarVivo(c);
+    if(antes && antes !== r.estado && (r.estado === 'en_camino' || r.estado === 'en_sitio')){ toast(r.estado === 'en_camino' ? 'Tu técnico va en camino' : 'Tu técnico ya llegó'); try{ navigator.vibrate && navigator.vibrate([80, 50, 80]); }catch(e){} }
+  }).catch(function(){}).then(function(){ SEG_T = setTimeout(seguir, document.hidden ? 180000 : 45000); });
+}
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) seguir(); });
+
 /* cuenta */
 function codigo(tel){ if(!tel) return '—'; var h = 0; for(var i = 0; i < tel.length; i++) h = (h * 31 + tel.charCodeAt(i)) >>> 0; return 'EN' + h.toString(36).toUpperCase().slice(-5); }
 function pintarPerfil(){ $('#pNom').value = perfil.nom || ''; $('#pTel').value = perfil.tel || ''; $('#pDir').value = perfil.dir || ''; $('#miCodigo').textContent = codigo(perfil.tel); }
@@ -885,7 +1053,7 @@ $('#swOfertas').addEventListener('click', function(){ activarOfertas(this.getAtt
 document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') traerOfertas(); });
 
 /* arranque */
-pintarZona(); pintarInicio(); pintarPerfil(); calc(); CALC_LISTO = true;
+pintarZona(); pintarInicio(); pintarPerfil(); calc(); CALC_LISTO = true; seguir();
 guardarIidSW(); pintarParaTi(); traerOfertas(); registrar(true);
 var h0 = location.hash.slice(1);
 if(h0 === 'urgencia'){ ir('inicio'); abrir('urgencia'); } else ir(h0 || 'inicio');

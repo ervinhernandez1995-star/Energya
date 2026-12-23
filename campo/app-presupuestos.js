@@ -97,7 +97,8 @@ async function editarPresupuesto(p, lev){
       <div class="grid2"><label class="f"><span>Teléfono (WhatsApp)</span><input class="i" id="pTel" inputmode="tel" value="${esc(p.telefono)}"></label>
         <label class="f"><span>Vigencia (días)</span><input class="i" id="pVig" inputmode="numeric" value="${p.vigencia}"></label></div>
       <label class="f"><span>Dirección de la obra</span><textarea class="i" id="pDir" style="min-height:56px" placeholder="Calle, número, colonia, alcaldía o municipio">${esc(p.direccion)}</textarea></label>
-      <button class="btn sm" id="pGps"><i class="ph ph-map-pin"></i>Usar mi ubicación</button>
+      <div class="row wrap" style="gap:8px"><button class="btn sm" id="pGps"><i class="ph ph-map-pin"></i>Usar mi ubicación</button>
+      <button class="btn sm" id="pRecibo"><i class="ph ph-receipt"></i>Leer recibo de luz</button><input type="file" id="pReciboF" accept="image/*" capture="environment" hidden></div>
       <label class="f" style="margin-top:12px"><span>Zona de precios ${zAuto?'<em class="ok">· detectada: '+esc(zAuto.n.split(' (')[0])+'</em>':''}</span>
         <select class="i" id="pZona">${ZONAS.map(x=>`<option value="${x.id}" ${x.id===p.zona?'selected':''}>${esc(x.n)} · ×${x.f.toFixed(2)}</option>`).join('')}</select></label>
       <label class="f"><span>Título del trabajo (va en el PDF)</span><input class="i" id="pTit" value="${esc(p.titulo)}" placeholder="ej. Instalación eléctrica y sistema de videovigilancia"></label>
@@ -176,6 +177,8 @@ async function editarPresupuesto(p, lev){
     ['pCli','pTel','pVig','pTit','pSub','pAnt','pInc','pNot','pNoInc'].forEach(id=>$('#'+id).onchange=leer);
     $('#pDir').onchange = ()=>{ leer(); const z2=zonaDe(p.direccion); if(z2 && z2.id!==p.zona){ p.zona=z2.id; toast('Zona: '+z2.n.split(' (')[0]); } pintar(); };
     ['pZona','pUrg','pDes','pIva'].forEach(id=>$('#'+id).onchange=()=>{ leer(); pintar(); });
+    $('#pRecibo').onclick = ()=>$('#pReciboF').click();
+    $('#pReciboF').onchange = async e=>{ const f=e.target.files[0]; e.target.value=''; if(f){ leer(); await leerReciboCampo(f, p, async txt=>{ p.notasExtra=(p.notasExtra?p.notasExtra.trim()+'\n':'')+txt; await guardar(true); pintar(); toast('Agregado a las notas del PDF'); }); } };
     $('#pGps').onclick = async()=>{ toast('Buscando ubicación…'); const u=await aquí(); if(!u) return toast('No se pudo leer la ubicación');
       p.lat=u.lat; p.lng=u.lng; const d=await direccionDe(u.lat,u.lng); if(d){ $('#pDir').value=d; } leer(); const z2=zonaDe(p.direccion); if(z2) p.zona=z2.id; pintar(); };
     document.querySelectorAll('#segModo button').forEach(b=>b.onclick=()=>{ leer(); modo=b.dataset.m; pintar(); });
@@ -544,3 +547,28 @@ function comoSeCalcula(){
 
 /* vistas que se registran en la app */
 const VISTAS_EXTRA = { presupuestos: vistaPresupuestos, asesor: vistaAsesor };
+
+
+/* v38 · recibo de luz del cliente leído en sitio (mismo motor que la app Mi ENERGYA) */
+async function leerReciboCampo(file, p, agregar){
+  toast('Daniela está leyendo el recibo…');
+  let d;
+  try{ const img=await new Promise(ok=>{ const im=new Image(); im.onload=()=>{ const k=Math.min(1,1700/Math.max(im.width,im.height)); const c=document.createElement('canvas');
+      c.width=im.width*k; c.height=im.height*k; c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(im.src); ok(c.toDataURL('image/jpeg',.82)); }; im.src=URL.createObjectURL(file); });
+    const r=await fetch(API_BASE+'/api/campo/recibo',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+S.yo.token},body:JSON.stringify({imagen:img,cliente:p.cliente||'',telefono:p.telefono||''})});
+    if(r.status===401) return sesionInvalida(); d=await r.json(); }
+  catch(e){ return toast('Sin señal: no se pudo leer el recibo'); }
+  if(!d.ok) return toast(d.error||'No se pudo leer el recibo');
+  const g=d.diag||{}, ops=g.oportunidades||[];
+  const nota=['**Recibo de luz del cliente:** '+(g.titular||'')+'.',
+    g.mensual_kwh?`Consumo aprox. ${g.mensual_kwh} kWh/mes`+(g.precio_kwh?`, $${g.precio_kwh.toFixed(2)} por kWh`:'')+(g.tarifa?`, tarifa ${g.tarifa}`:'')+'.':'',
+    g.limite_dac&&g.promedio12_kwh?`Promedio ${g.promedio12_kwh} kWh/mes frente al límite DAC de ${g.limite_dac}.`:'',
+    ...ops.slice(0,2).map(o=>`**${o.titulo}:** ${o.detalle}`+(o.pesos_periodo?` Ahorro estimado hasta $${o.pesos_periodo.toLocaleString('es-MX')} por recibo.`:''))].filter(Boolean).join('\n');
+  const sh=hoja(`<span class="tag">Recibo leído</span><h1>${esc(g.titular||'Recibo de luz')}</h1>
+    <div class="row wrap" style="gap:8px;margin-top:10px">${g.mensual_kwh?`<span class="pill">${g.mensual_kwh} kWh/mes</span>`:''}${g.precio_kwh?`<span class="pill">$${g.precio_kwh.toFixed(2)} por kWh</span>`:''}${g.importe?`<span class="pill">$${Math.round(g.importe).toLocaleString('es-MX')} este recibo</span>`:''}${g.pct_dac!=null?`<span class="pill">${g.pct_dac}% del límite DAC</span>`:''}</div>
+    <p style="margin-top:14px;color:var(--fg2)">${esc(d.propuesta||'')}</p>
+    ${ops.map(o=>`<div class="card" style="margin-top:10px"><b>${esc(o.titulo)}</b><p class="muted" style="margin-top:4px">${esc(o.detalle)}</p></div>`).join('')}
+    <p class="muted" style="margin-top:12px;font-size:12px">Lectura automática; confirma con el cliente. La foto no se guarda.</p>
+    <button class="btn solid full" id="rcAdd" style="margin-top:14px"><i class="ph ph-plus"></i>Agregar a las notas del PDF</button>`);
+  sh.querySelector('#rcAdd').onclick=async()=>{ cerrarHoja(); await agregar(nota); };
+}
