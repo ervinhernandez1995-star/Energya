@@ -1,0 +1,198 @@
+<style id="v42css" data-v="42">
+#view-llamsim .ls-wrap{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:18px;max-width:1180px}
+@media (max-width:900px){#view-llamsim .ls-wrap{grid-template-columns:1fr}}
+#view-llamsim .ls-card{padding:18px 20px}
+#view-llamsim .ls-card h4{margin:0 0 8px;font-size:15px;display:flex;gap:8px;align-items:center}
+#view-llamsim .ls-card p,#view-llamsim .ls-nota{margin:0 0 12px;font-size:13px;color:var(--m-muted,#7c8fac);line-height:1.55}
+#view-llamsim label{display:block;font-size:12px;color:var(--m-muted,#7c8fac);margin:12px 0 5px}
+#view-llamsim select,#view-llamsim .ls-txt{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:inherit;font:inherit;font-size:13px}
+#view-llamsim select option{background:#0f1622}
+#view-llamsim .ls-seg{display:flex;gap:6px}
+#view-llamsim .ls-seg button{all:unset;cursor:pointer;flex:1;text-align:center;padding:8px 10px;border-radius:10px;font-size:12.5px;border:1px solid rgba(255,255,255,.12)}
+#view-llamsim .ls-seg button.on{background:rgba(52,209,127,.14);border-color:#34d17f;color:#7ff0b0}
+#view-llamsim .ls-guion{margin-top:12px;padding:11px 12px;border-radius:10px;background:rgba(255,255,255,.04);font-size:12.5px;line-height:1.5}
+#view-llamsim .ls-guion b{display:block;margin-bottom:3px;font-size:12px;color:#7ff0b0}
+#view-llamsim .ls-btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 15px;border-radius:999px;font-size:13px;border:1px solid rgba(255,255,255,.14)}
+#view-llamsim .ls-btn:hover{background:rgba(255,255,255,.07)}
+#view-llamsim .ls-btn[disabled]{opacity:.45;pointer-events:none}
+#view-llamsim .ls-llamar{width:100%;box-sizing:border-box;margin-top:16px;padding:13px;font-size:14.5px;font-weight:600;background:#34d17f;color:#04170c;border-color:#34d17f}
+#view-llamsim .ls-llamar.colgar{background:#ff5d6c;border-color:#ff5d6c;color:#200307}
+#view-llamsim .ls-llamar:active{transform:translateY(1px)}
+#view-llamsim .ls-estado{display:flex;align-items:center;gap:10px;font-size:13px;margin-bottom:10px;min-height:22px}
+#view-llamsim .ls-dot{width:9px;height:9px;border-radius:50%;background:#55627a;flex:none}
+#view-llamsim .ls-dot.oye{background:#34d17f;box-shadow:0 0 0 0 rgba(52,209,127,.6);animation:lsPulso 1.4s infinite}
+#view-llamsim .ls-dot.habla{background:#5aa9ff}
+#view-llamsim .ls-dot.piensa{background:#f5b84b}
+@keyframes lsPulso{0%{box-shadow:0 0 0 0 rgba(52,209,127,.55)}70%{box-shadow:0 0 0 9px rgba(52,209,127,0)}100%{box-shadow:0 0 0 0 rgba(52,209,127,0)}}
+@media (prefers-reduced-motion:reduce){#view-llamsim .ls-dot.oye{animation:none}}
+#view-llamsim .ls-chat{display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:52vh;overflow:auto;padding:4px 2px 4px 0}
+#view-llamsim .ls-b{max-width:78%;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.5}
+#view-llamsim .ls-b.d{align-self:flex-start;background:rgba(90,169,255,.1);border:1px solid rgba(90,169,255,.22)}
+#view-llamsim .ls-b.c{align-self:flex-end;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+#view-llamsim .ls-b small{display:block;margin-top:5px;font-size:11px;color:var(--m-muted,#7c8fac);font-variant-numeric:tabular-nums}
+#view-llamsim .ls-b.c.parcial{opacity:.6;font-style:italic}
+#view-llamsim .ls-escribir{display:flex;gap:8px;margin-top:12px}
+#view-llamsim .ls-vacio{margin:auto;text-align:center;color:var(--m-muted,#7c8fac);font-size:13.5px;max-width:380px;line-height:1.6}
+#view-llamsim .ls-res{margin-top:14px;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.1)}
+#view-llamsim .ls-res.ok{border-color:rgba(52,209,127,.5);background:rgba(52,209,127,.06)}
+#view-llamsim .ls-res.mal{border-color:rgba(255,93,108,.5);background:rgba(255,93,108,.06)}
+#view-llamsim .ls-pts{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;margin-right:8px}
+#view-llamsim .ls-falla{display:flex;gap:8px;font-size:13px;padding:6px 0;border-top:1px solid rgba(255,255,255,.06)}
+#view-llamsim .ls-falla .crit{color:#ff8592;font-weight:600;flex:none}
+#view-llamsim .ls-hist{display:grid;gap:0}
+#view-llamsim .ls-h{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px}
+#view-llamsim .ls-h:first-child{border-top:0}
+#view-llamsim .ls-h .p{font-weight:700;font-variant-numeric:tabular-nums;width:34px}
+#view-llamsim .ls-h .p.ok{color:#34d17f}#view-llamsim .ls-h .p.mal{color:#ff8592}
+#view-llamsim .ls-h small{color:var(--m-muted,#7c8fac);margin-left:auto;white-space:nowrap}
+</style>
+<script id="v42js" data-v="42">
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const K='campo_admin_v34';
+  const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const clave=()=>{ try{ return localStorage.getItem(K)||''; }catch(e){ return ''; } };
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const S={modo:'entrante',esc:'precio',lead:null,voz:'auto',turnos:[],enLlamada:false,rec:null,oyendo:false,hablando:false,audio:null,ESC:{},LEADS:[],SES:[],kokoro:null,res:null};
+  async function api(ruta,cuerpo,raw){ const r=await fetch(ruta,{method:cuerpo?'POST':'GET',cache:'no-store',headers:Object.assign({'X-Campo-Admin':clave()},cuerpo?{'Content-Type':'application/json'}:{}),body:cuerpo?JSON.stringify(cuerpo):undefined});
+    if(raw) return r; let d={}; try{ d=await r.json(); }catch(e){} if(r.status===403) d.bloqueo=true; return d; }
+  function sec(){ let s=$('#view-llamsim'); if(s) return s; s=document.createElement('section'); s.className='view'; s.id='view-llamsim'; $('#views').appendChild(s); return s; }
+  function candado(msg){ sec().innerHTML=`<div class="view-head"><h1>Simulador de llamadas</h1><span class="vh-sub">Ensayo de Daniela por teléfono</span></div><div class="m-card ls-card" style="max-width:420px"><h4><i class="ti ti-lock"></i>Clave de administrador</h4><p>Es la misma de Asociados (CAMPO_ADMIN_PIN).</p><div class="ls-escribir"><input class="ls-txt" id="ls-k" type="password" autocomplete="current-password" aria-label="Clave de administrador"><button class="ls-btn" id="ls-kok">Desbloquear</button></div><p style="color:#ff7a8a;margin-top:10px">${esc(msg||'')}</p></div>`;
+    $('#ls-kok').onclick=()=>{ const v=$('#ls-k').value.trim(); if(!v) return; try{ localStorage.setItem(K,v); }catch(e){} cargar(); }; }
+  const hora=ts=>{ const d=new Date(ts); return d.toLocaleDateString('es-MX',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}); };
+  function estado(tipo,txt){ const e=$('#ls-estado'); if(!e) return; e.innerHTML=`<span class="ls-dot ${tipo||''}"></span><span>${esc(txt)}</span>`; }
+  function escDeModo(){ return Object.entries(S.ESC).filter(([k,e])=>e.modo===S.modo); }
+  function pintar(){
+    const e=S.ESC[S.esc]||{};
+    const opts=escDeModo().map(([k,x])=>`<option value="${k}" ${k===S.esc?'selected':''}>${esc(x.titulo)}</option>`).join('');
+    const leads=S.LEADS.slice(0,80).map((l,i)=>`<option value="${i}" ${S.lead===l?'selected':''}>${esc(l.negocio||'Negocio')}${l.giro?' · '+esc(l.giro):''}</option>`).join('');
+    const k=S.kokoro; const kTxt=!k?'Revisando voz…':k.ok?'Voz Kokoro en español lista.':k.configurado?'Kokoro no responde ahora; se usa la voz del navegador.':'Sin Kokoro; se usa la voz natural del navegador.';
+    sec().innerHTML=`<div class="view-head"><h1>Simulador de llamadas</h1><span class="vh-sub">Ensaya a Daniela por voz antes del modo real · no marca a nadie</span></div>
+    <div class="ls-wrap">
+      <div class="m-card ls-card">
+        <h4><i class="ti ti-adjustments-horizontal"></i>Prueba</h4>
+        <label>Tipo de llamada</label>
+        <div class="ls-seg"><button data-m="entrante" class="${S.modo==='entrante'?'on':''}">Un cliente llama</button><button data-m="saliente" class="${S.modo==='saliente'?'on':''}">Daniela llama</button></div>
+        <label for="ls-esc">Escenario</label><select id="ls-esc">${opts}</select>
+        ${S.modo==='saliente'?`<label for="ls-lead">Negocio de la lista de llamadas</label><select id="ls-lead"><option value="">Negocio de ejemplo</option>${leads}</select>`:''}
+        <div class="ls-guion"><b>Tú haces de ${S.modo==='saliente'?'dueño del negocio':'cliente'}</b>${esc(e.guion||'')}<br><span style="color:var(--m-muted,#7c8fac)">Lo que debe lograr Daniela: ${esc(e.objetivo||'')}</span></div>
+        <label for="ls-voz">Voz de Daniela</label><select id="ls-voz"><option value="auto" ${S.voz==='auto'?'selected':''}>Kokoro (si está lista)</option><option value="nav" ${S.voz==='nav'?'selected':''}>Voz del navegador</option></select>
+        <p class="ls-nota" style="margin-top:8px">${esc(kTxt)}</p>
+        <button class="ls-btn ls-llamar ${S.enLlamada?'colgar':''}" id="ls-call"><i class="ti ${S.enLlamada?'ti-phone-off':'ti-phone-call'}"></i>${S.enLlamada?'Colgar y calificar':'Llamar a Daniela'}</button>
+        ${SR?'':'<p class="ls-nota" style="color:#f5b84b;margin-top:10px">Este navegador no reconoce voz. Usa Chrome o Edge, o escribe tus respuestas.</p>'}
+      </div>
+      <div style="display:grid;gap:18px;align-content:start">
+        <div class="m-card ls-card">
+          <div class="ls-estado" id="ls-estado"></div>
+          <div class="ls-chat" id="ls-chat"></div>
+          <div class="ls-escribir"><input class="ls-txt" id="ls-in" placeholder="O escribe lo que dirías y presiona Enter" aria-label="Escribir respuesta" ${S.enLlamada?'':'disabled'}><button class="ls-btn" id="ls-env" ${S.enLlamada?'':'disabled'}><i class="ti ti-send"></i></button></div>
+          <div id="ls-res"></div>
+        </div>
+        <div class="m-card ls-card"><h4><i class="ti ti-history"></i>Llamadas de prueba</h4><div class="ls-hist" id="ls-hist"></div></div>
+      </div>
+    </div>`;
+    $$('#view-llamsim .ls-seg button').forEach(b=>b.onclick=()=>{ if(S.enLlamada) return; S.modo=b.dataset.m; const p=escDeModo(); S.esc=p.length?p[0][0]:''; S.lead=null; pintar(); });
+    $('#ls-esc').onchange=ev=>{ S.esc=ev.target.value; pintar(); };
+    if($('#ls-lead')) $('#ls-lead').onchange=ev=>{ S.lead=ev.target.value===''?null:S.LEADS[+ev.target.value]; };
+    $('#ls-voz').onchange=ev=>{ S.voz=ev.target.value; };
+    $('#ls-call').onclick=()=>S.enLlamada?colgar():llamar();
+    const enviar=()=>{ const v=$('#ls-in').value.trim(); if(!v||!S.enLlamada) return; $('#ls-in').value=''; dijo(v); };
+    $('#ls-env').onclick=enviar; $('#ls-in').onkeydown=ev=>{ if(ev.key==='Enter') enviar(); };
+    pintarChat(); pintarRes(); pintarHist();
+    if(!S.enLlamada) estado('', 'Listo para llamar. Usa audífonos para que Daniela no se escuche a sí misma.');
+  }
+  function pintarChat(parcial){
+    const c=$('#ls-chat'); if(!c) return;
+    if(!S.turnos.length&&!parcial){ c.innerHTML='<div class="ls-vacio"><i class="ti ti-headset" style="font-size:28px;display:block;margin-bottom:8px"></i>Elige el escenario y presiona «Llamar a Daniela». Habla normal; cuando termines, ella contesta con voz.</div>'; return; }
+    c.innerHTML=S.turnos.map(t=>`<div class="ls-b ${t.rol==='daniela'?'d':'c'}">${esc(t.texto)}${t.rol==='daniela'&&t.ms?`<small>${(t.ms/1000).toFixed(1)} s en contestar${t.via==='respaldo'?' · respuesta de respaldo':''}</small>`:''}</div>`).join('')+(parcial?`<div class="ls-b c parcial">${esc(parcial)}</div>`:'');
+    c.scrollTop=c.scrollHeight;
+  }
+  function pintarRes(){ const r=$('#ls-res'); if(!r) return; const e=S.res; if(!e){ r.innerHTML=''; return; }
+    r.innerHTML=`<div class="ls-res ${e.aprobada?'ok':'mal'}"><div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:6px"><span class="ls-pts">${e.puntos}</span><b>${e.aprobada?'Aprobada':'No aprobada'}</b><span class="ls-nota" style="margin:0 0 0 auto">${e.latencia_media_ms?'Contesta en '+(e.latencia_media_ms/1000).toFixed(1)+' s promedio':''}</span></div>
+      ${e.fallas.length?e.fallas.map(f=>`<div class="ls-falla">${f.critica?'<span class="crit">Grave</span>':'<i class="ti ti-alert-triangle" style="color:#f5b84b"></i>'}<span>${esc(f.detalle)}</span></div>`).join(''):'<div class="ls-falla"><i class="ti ti-circle-check" style="color:#34d17f"></i><span>Sin fallas detectadas en esta llamada.</span></div>'}</div>`; }
+  function pintarHist(){ const h=$('#ls-hist'); if(!h) return;
+    if(!S.SES.length){ h.innerHTML='<div class="ls-nota" style="margin:0">Aún no hay llamadas de prueba.</div>'; return; }
+    h.innerHTML=S.SES.slice(0,12).map((s,i)=>`<button class="ls-h" data-i="${i}"><span class="p ${s.aprobada?'ok':'mal'}">${s.puntos}</span><span>${esc((S.ESC[s.escenario]||{}).titulo||s.escenario)}${s.lead&&s.lead.nombre?' · '+esc(s.lead.nombre):''}</span><small>${hora(s.ts)}</small></button>`).join('');
+    $$('#ls-hist .ls-h').forEach(b=>b.onclick=()=>{ if(S.enLlamada) return; const s=S.SES[+b.dataset.i]; S.turnos=s.turnos||[]; S.res=s.evaluacion; pintarChat(); pintarRes(); estado('', 'Viendo una llamada guardada.'); }); }
+  // ── voz de Daniela ──
+  let vozNav=null;
+  function elegirVozNav(){ const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)); const pref=[/Dalia.*Natural/i,/Jorge.*Natural/i,/Natural/i,/es-MX/i,/Google.*espa/i];
+    for(const p of pref){ const v=vs.find(x=>p.test(x.name)||p.test(x.lang)); if(v) return v; } return vs[0]||null; }
+  try{ speechSynthesis.onvoiceschanged=()=>{ vozNav=elegirVozNav(); }; vozNav=elegirVozNav(); }catch(e){}
+  function hablarNav(txt){ return new Promise(res=>{ try{ const u=new SpeechSynthesisUtterance(txt); u.lang='es-MX'; if(vozNav) u.voice=vozNav; u.rate=1.02; u.onstart=()=>res.inicio&&0; u.onend=res; u.onerror=res; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){ res(); } }); }
+  async function hablar(txt){
+    S.hablando=true; pararOido(); estado('habla','Daniela está hablando…');
+    if(S.voz==='auto'&&S.kokoro&&S.kokoro.ok){
+      try{ const r=await api('/api/llamsim/voz',{texto:txt},true);
+        if(r.status===200){ const b=await r.blob(); const url=URL.createObjectURL(b); await new Promise(res=>{ const a=new Audio(url); S.audio=a; a.onended=res; a.onerror=res; a.play().catch(res); }); URL.revokeObjectURL(url); S.audio=null; S.hablando=false; return; } }catch(e){}
+    }
+    await hablarNav(txt); S.hablando=false;
+  }
+  // ── oído (reconocimiento de voz) ──
+  function pararOido(){ try{ S.rec&&S.rec.abort(); }catch(e){} S.oyendo=false; }
+  function oir(){
+    if(!S.enLlamada||S.hablando) return;
+    if(!SR){ estado('oye','Escribe tu respuesta abajo.'); return; }
+    const r=new SR(); r.lang='es-MX'; r.interimResults=true; r.continuous=false; r.maxAlternatives=1; S.rec=r; let final='';
+    r.onresult=ev=>{ let parc=''; for(let i=ev.resultIndex;i<ev.results.length;i++){ const t=ev.results[i][0].transcript; if(ev.results[i].isFinal) final+=t; else parc+=t; } pintarChat((final+' '+parc).trim()); };
+    r.onerror=ev=>{ if(ev.error==='not-allowed'){ estado('','Permite el micrófono en el navegador o escribe tus respuestas.'); S.oyendo=false; } };
+    r.onend=()=>{ S.oyendo=false; const t=final.trim(); if(t&&S.enLlamada) dijo(t); else if(S.enLlamada&&!S.hablando&&!S.pensando) setTimeout(oir,250); };
+    try{ r.start(); S.oyendo=true; estado('oye','Te escucho… habla cuando quieras.'); }catch(e){}
+  }
+  // ── flujo de la llamada ──
+  async function turnoDaniela(texto){
+    S.pensando=true; estado('piensa','Daniela está pensando…'); const t0=performance.now();
+    const hist=S.turnos.slice(0,-0||undefined).map(t=>({rol:t.rol,texto:t.texto}));
+    if(texto) hist.pop();
+    const d=await api('/api/llamsim/turno',{modo:S.modo,escenario:S.esc,texto:texto||'',historial:hist,lead:S.lead?{nombre:S.lead.negocio,giro:S.lead.giro,ciudad:S.lead.zona}:null});
+    S.pensando=false;
+    if(d.bloqueo) return candado('La clave no es correcta.');
+    if(!S.enLlamada) return;
+    const txt=d.respuesta||'Disculpe, se cortó la llamada. ¿Me repite?';
+    const turno={rol:'daniela',texto:txt,nums:d.nums||[],via:d.via};
+    S.turnos.push(turno); pintarChat();
+    const pVoz=hablar(txt); turno.ms=Math.round(performance.now()-t0); pintarChat();
+    await pVoz; if(S.enLlamada) oir();
+  }
+  function dijo(t){ pararOido(); S.turnos.push({rol:'cliente',texto:t}); pintarChat(); turnoDaniela(t); }
+  async function llamar(){
+    if(!clave()) return candado();
+    S.turnos=[]; S.res=null; S.enLlamada=true; pintar();
+    if(SR){ try{ const st=await navigator.mediaDevices.getUserMedia({audio:true}); st.getTracks().forEach(x=>x.stop()); }catch(e){ estado('','Sin micrófono: escribe tus respuestas abajo.'); } }
+    if(S.modo==='saliente'||S.modo==='entrante') turnoDaniela('');
+  }
+  async function colgar(){
+    S.enLlamada=false; pararOido(); try{ speechSynthesis.cancel(); }catch(e){} if(S.audio){ try{ S.audio.pause(); }catch(e){} }
+    pintar();
+    if(!S.turnos.length){ estado('','Llamada sin conversación.'); return; }
+    estado('piensa','Calificando la llamada…');
+    const d=await api('/api/llamsim/evaluar',{modo:S.modo,escenario:S.esc,turnos:S.turnos,lead:S.lead?{nombre:S.lead.negocio,giro:S.lead.giro}:null});
+    if(d.evaluacion){ S.res=d.evaluacion; pintarRes(); estado('', d.evaluacion.aprobada?'Llamada aprobada.':'Hay fallas por corregir.'); }
+    else estado('', d.error||'No se pudo calificar.');
+    cargarSesiones();
+  }
+  async function cargarSesiones(){ const d=await api('/api/llamsim/sesiones'); if(d.sesiones){ S.SES=d.sesiones; pintarHist(); } }
+  async function cargar(){
+    if(!clave()) return candado();
+    const d=await api('/api/llamsim/escenarios'); if(d.bloqueo) return candado('La clave no es correcta.');
+    S.ESC=d.escenarios||{}; if(!S.ESC[S.esc]){ const p=escDeModo(); S.esc=p.length?p[0][0]:''; }
+    pintar();
+    api('/api/llamsim/salud').then(x=>{ S.kokoro=(x&&x.kokoro)||{configurado:false,ok:false}; if(!S.enLlamada) pintar(); });
+    api('/api/contacto/llamadas').then(x=>{ S.LEADS=(x&&x.llamadas)||[]; if(!S.enLlamada&&S.modo==='saliente') pintar(); });
+    cargarSesiones();
+  }
+  function montar(){
+    const nav=document.querySelector('.sn-item')?.parentElement; if(!nav||!$('#views')) return false;
+    if(!$('[data-view="llamsim"]')){
+      const b=document.createElement('button'); b.className='sn-item'; b.type='button'; b.dataset.view='llamsim'; b.title='Simulador de llamadas de Daniela';
+      b.innerHTML='<span class="sn-ico"><i class="ti ti-headset"></i></span><span class="sn-label">Simulador llamadas</span>';
+      const ref=nav.querySelector('[data-view="filtrowa"]')||nav.querySelector('[data-view="contacto"]'); ref?ref.after(b):nav.appendChild(b);
+      b.addEventListener('click',()=>{ $$('.sn-item').forEach(x=>x.classList.toggle('active',x===b)); $$('#views .view').forEach(v=>v.classList.toggle('active',v.id==='view-llamsim')); sec().classList.add('active');
+        const g=$('#view-title-glyph'), s=$('#view-title-sub'); if(g) g.textContent='Simulador de llamadas'; if(s) s.textContent='Ensayo telefónico de Daniela'; try{ history.replaceState(null,'','#simulador-llamadas'); }catch(e){}
+        cargar(); });
+      nav.addEventListener('click',e=>{ const it=e.target.closest('.sn-item'); if(it&&it!==b){ b.classList.remove('active'); $('#view-llamsim')?.classList.remove('active'); if(S.enLlamada) colgar(); } },true);
+      if(location.hash==='#simulador-llamadas') setTimeout(()=>b.click(),600); }
+    return true; }
+  const t0=setInterval(()=>{ if(montar()){ clearInterval(t0); new MutationObserver(()=>{ if(!$('[data-view="llamsim"]')) montar(); }).observe(document.body,{childList:true,subtree:true}); } },250);
+})();
+</script>
