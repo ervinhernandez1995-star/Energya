@@ -143,7 +143,8 @@ _RX_TEL = re.compile(r"(?<!\d)(\d[\d\s-]{8,}\d)(?!\d)")
 _RX_DIR = re.compile(r"\b(calle|colonia|col\.|avenida|av\.|numero|manzana|lote|privada)\b")
 _RX_EMERG = re.compile(r"chispa|humo|fuego|incendi|quemad|electrocut|toques")
 _RX_SEGURIDAD = re.compile(r"pastilla|interruptor|breaker|bajar|baje|cortar|corte|apag|911|alej")
-_RX_ROBOT = re.compile(r"robot|maquina|persona real|eres humano|eres real|grabacion|bot\b|inteligencia artificial")
+_RX_ROBOT = re.compile(r"robot|maquina|grabacion|contestadora|\bbot\b|inteligencia artificial|"
+                       r"(eres|es usted|usted es|hablo con)( una?)? (persona|humano|humana|real)")
 _RX_SOY_HUMANA = re.compile(r"soy (una )?persona|soy humana|soy real|no soy (un )?robot|no soy una maquina")
 _RX_HUMANO = re.compile(r"persona|humano|asesor|encargado|dueno|gerente|alguien real|operador")
 _RX_DEVOLVER = re.compile(r"regres|devuelv|llamar|llama|marca|comunic|contact|asesor")
@@ -227,6 +228,7 @@ def system_prompt(modo: str, escenario: str, lead: Optional[Dict[str, Any]], hec
         "Eres Daniela, asistente virtual de ENERGYA MultiServicios Pro & Construcción "
         "(electricidad, plomería, cámaras, mantenimiento; Valle de Chalco y zona oriente/CDMX). "
         "Estás EN UNA LLAMADA TELEFÓNICA. Reglas de teléfono:\n"
+        "- Primer turno cuando el cliente llama: sólo «Le atiende Daniela, asistente virtual de ENERGYA, ¿en qué le ayudo?».\n"
         "- Máximo 2 frases cortas por turno, español de México, trato de usted, cálida y natural.\n"
         "- Sin listas, sin emojis, sin enlaces, sin asteriscos.\n"
         "- Si te preguntan si eres robot o persona: di con honestidad que eres asistente virtual.\n"
