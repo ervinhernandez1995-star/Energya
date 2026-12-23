@@ -219,6 +219,8 @@ textarea.in{min-height:96px;resize:vertical}
 .horas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .hora{all:unset;cursor:pointer;text-align:center;padding:12px 0;border-radius:12px;background:var(--s2);border:1px solid var(--line);font-family:var(--mono);font-size:14px}
 .hora[aria-selected="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+#agHoras.falta .hora{border-color:#f0716a}
+@media (prefers-reduced-motion:no-preference){#agHoras.falta{animation:falta .36s cubic-bezier(.36,.07,.19,.97)}@keyframes falta{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}}
 .esqueleto{height:68px;border-radius:16px;background:linear-gradient(90deg,var(--s2),var(--s3),var(--s2));background-size:200% 100%;animation:brillo 1.2s linear infinite}
 @keyframes brillo{to{background-position:-200% 0}}
 .seguro{display:grid;gap:10px;margin:14px 0 18px}
@@ -472,6 +474,8 @@ var zona = zonaValida(LS.get('zona', null)) || (function(){ try{ return zonaVali
 var citas = LS.get('citas', []);
 
 function toast(t){ var el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('on'); }, 2800); }
+function falla(r){ var e = new Error((r && (r.mensaje || r.error || r.detail)) || 'No pudimos completar la solicitud. Revisa los datos e intenta de nuevo.'); e.servidor = true; return e; }
+function porque(e, sinRed){ return e && e.servidor ? e.message : sinRed; }
 function nota(id, txt, tipo){ var el = $(id); el.textContent = txt; el.className = 'nota' + (tipo ? ' ' + tipo : ''); }
 
 function api(ruta, cuerpo){
@@ -619,11 +623,13 @@ function elegirDia(i){
   $('#agEst').textContent = d && d.huecos.length ? 'Hora de la Ciudad de México.' : 'Sin horarios ese día.';
 }
 $('#agDias').addEventListener('click', function(e){ var b = e.target.closest('.dia'); if(b) elegirDia(+b.dataset.k); });
-$('#agHoras').addEventListener('click', function(e){ var b = e.target.closest('.hora'); if(!b) return; AG.slot = b.dataset.h; $$('#agHoras .hora').forEach(function(x){ x.setAttribute('aria-selected', x === b); }); });
+$('#agHoras').addEventListener('click', function(e){ var b = e.target.closest('.hora'); if(!b) return; AG.slot = b.dataset.h; $('#agHoras').classList.remove('falta'); if($('#agMsg').classList.contains('err')) nota('#agMsg', ''); $$('#agHoras .hora').forEach(function(x){ x.setAttribute('aria-selected', x === b); }); });
 $('#agEnviar').addEventListener('click', function(){
   var nom = $('#agNom').value.trim(), tel = d10($('#agTel').value), dir = $('#agDir').value.trim(), det = $('#agDet').value.trim();
   if(nom.length < 3){ nota('#agMsg', 'Escribe tu nombre.', 'err'); $('#agNom').focus(); return; }
   if(tel.length < 10){ nota('#agMsg', 'Escribe un teléfono de 10 dígitos.', 'err'); $('#agTel').focus(); return; }
+  var hayHorarios = AG.dias.some(function(x){ return x.huecos && x.huecos.length; });
+  if(hayHorarios && !AG.slot){ nota('#agMsg', 'Te falta elegir la hora de tu visita.', 'err'); var hs = $('#agHoras'); hs.classList.remove('falta'); void hs.offsetWidth; hs.classList.add('falta'); hs.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
   if(!perfil.tel){ perfil = { nom: nom, tel: tel, dir: dir }; LS.set('perfil', perfil); pintarPerfil(); }
   var D = AG.datos || {}, zonaTxt = zona ? nombreZona(zona) : 'sin zona indicada';
   var cuerpo = { attendee_name: nom, phone: tel, contact: tel, channel: 'web', business_name: nom, topic: D.servicio || 'VISITA',
@@ -636,7 +642,7 @@ $('#agEnviar').addEventListener('click', function(){
   var b = $('#agEnviar'); b.disabled = true; b.textContent = 'Enviando';
   api(AG.slot ? '/api/v1/calendar/book' : '/api/appointments', cuerpo).then(function(r){
     if(r._status === 409){ b.disabled = false; b.textContent = 'Confirmar visita'; nota('#agMsg', 'Ese horario se acaba de ocupar. Elige otro.', 'err'); prepararAgenda(AG.datos); return; }
-    if(r._status >= 400 || r.ok === false) throw new Error(r.mensaje || r.error || 'error');
+    if(r._status >= 400 || r.ok === false) throw falla(r);
     citas.unshift({ id: r.id || '—', tel: tel, que: D.que || 'Visita de diagnóstico', starts_at: AG.slot || '', status: AG.slot ? 'confirmada' : 'pendiente', creada: Date.now() });
     LS.set('citas', citas);
     evento('agenda', { servicio: Q.servicio, datos: { servicio: Q.servicio, folio: r.id || '', oferta: ofA ? ofA.id : '' } });
@@ -644,8 +650,9 @@ $('#agEnviar').addEventListener('click', function(){
     b.textContent = 'Visita confirmada';
     nota('#agMsg', (AG.slot ? 'Te esperamos el ' + fechaBonita(AG.slot) + '.' : 'Te llamamos para acordar la fecha.') + ' Folio ' + (r.id || '—') + '. Antes de la visita te enviamos el nombre y la foto del técnico.', 'ok');
     setTimeout(function(){ cerrar(); ir('servicios'); pintarInicio(); }, 2600);
-  }).catch(function(){
+  }).catch(function(e){
     b.disabled = false; b.textContent = 'Reintentar';
+    if(e && e.servidor){ b.textContent = 'Confirmar visita'; nota('#agMsg', e.message, 'err'); return; }
     $('#agMsg').innerHTML = 'No pudimos conectar. <a style="text-decoration:underline" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('Hola ENERGYA, quiero agendar: ' + (D.que || 'visita') + '. ' + nom + ', ' + tel + ', ' + zonaTxt) + '" target="_blank" rel="noopener">Envíala por WhatsApp</a>.';
     $('#agMsg').className = 'nota err';
   });
@@ -702,7 +709,7 @@ $('#foEnviar').addEventListener('click', function(){
   if(!id || tel.length < 10){ nota('#foMsg', 'Escribe el folio y tu teléfono.', 'err'); return; }
   nota('#foMsg', 'Buscando');
   api('/api/app/cita', { id: id, tel: tel }).then(function(r){
-    if(!r.ok){ nota('#foMsg', r.error || 'No lo encontramos.', 'err'); return; }
+    if(!r.ok){ nota('#foMsg', r._status === 404 || !r._status || r._status < 500 ? (r.error || 'No encontramos ese folio con ese teléfono. Revisa los dos datos.') : 'El servidor no respondió. Intenta en un momento.', 'err'); return; }
     var x = r.cita; if(citas.some(function(c){ return String(c.id) === String(x.id); })){ nota('#foMsg', 'Ya está en tu lista.'); return; }
     citas.unshift({ id: x.id, tel: tel, que: x.topic || 'Servicio', starts_at: x.starts_at || '', status: x.status, creada: Date.now() }); LS.set('citas', citas);
     cerrar(); pintarServicios(false); toast('Servicio agregado');
@@ -730,9 +737,9 @@ $('#msgEnviar').addEventListener('click', function(){
   if(MSG.calif){ if(MSG.nota === null){ nota('#msgMsg', 'Elige un número del 0 al 10.', 'err'); return; } det = 'CALIFICACIÓN ' + MSG.nota + '/10. ' + (det || 'Sin comentario'); }
   var b = this; b.disabled = true; nota('#msgMsg', 'Enviando');
   api('/api/app/solicitud', Object.assign({ tipo: MSG.tipo, tel: tel, nombre: perfil.nom, detalle: det, cita_id: MSG.cita ? MSG.cita.id : '', zona: zona ? nombreZona(zona) : '' }, MSG.extra)).then(function(r){
-    if(!r.ok) throw new Error(r.error);
+    if(!r.ok) throw falla(r);
     nota('#msgMsg', MSG.calif ? 'Gracias por tu opinión.' : (r.mensaje || 'Recibido.'), 'ok'); setTimeout(cerrar, 2000);
-  }).catch(function(e){ b.disabled = false; nota('#msgMsg', (e && e.message) || 'Sin conexión. Intenta de nuevo o escríbenos por WhatsApp.', 'err'); });
+  }).catch(function(e){ b.disabled = false; nota('#msgMsg', porque(e, 'Sin conexión. Intenta de nuevo o escríbenos por WhatsApp.'), 'err'); });
 });
 
 /* planes: se desbloquean después del primer servicio o por invitación */
@@ -772,16 +779,17 @@ $('#urEnviar').addEventListener('click', function(){
   var tel = d10($('#urTel').value); if(tel.length < 10){ nota('#urMsg', 'Escribe tu teléfono.', 'err'); return; }
   var b = this; b.disabled = true; nota('#urMsg', 'Enviando');
   api('/api/app/solicitud', { tipo: 'urgencia', tel: tel, nombre: perfil.nom, detalle: $('#urDet').value.trim(), zona: zona ? nombreZona(zona) : '' }).then(function(r){
-    if(!r.ok) throw new Error(r.error); nota('#urMsg', 'Recibido. Te llamamos en cuanto un técnico esté disponible.', 'ok');
-  }).catch(function(){ b.disabled = false; nota('#urMsg', 'No se pudo enviar. Llámanos al 55 7197 7484.', 'err'); });
+    if(!r.ok) throw falla(r); nota('#urMsg', 'Recibido. Te llamamos en cuanto un técnico esté disponible.', 'ok');
+  }).catch(function(e){ b.disabled = false; nota('#urMsg', porque(e, 'Sin conexión.') + ' Si es urgente, llámanos al 55 7197 7484.', 'err'); });
 });
 $('#cfTipo').addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; $$('#cfTipo button').forEach(function(x){ x.setAttribute('aria-checked', x === b); }); });
 $('#cfEnviar').addEventListener('click', function(){
   var tel = d10($('#cfTel').value); if(tel.length < 10){ nota('#cfMsg', 'Escribe tu teléfono.', 'err'); return; }
+  if(!($('#cfMonto').value || '').replace(/\D/g, '')){ nota('#cfMsg', 'Te falta escribir cuánto pagas aproximadamente por recibo.', 'err'); $('#cfMonto').focus(); return; }
   var t = $('#cfTipo [aria-checked="true"]'), b = this; b.disabled = true;
   api('/api/app/solicitud', { tipo: 'cfe', tel: tel, nombre: perfil.nom, detalle: 'Recibo aprox. $' + ($('#cfMonto').value || '?') + ' · ' + (t ? t.dataset.v : 'Casa'), zona: zona ? nombreZona(zona) : '' }).then(function(r){
-    if(!r.ok) throw new Error(r.error); nota('#cfMsg', 'Listo. Te escribimos por WhatsApp para pedirte la foto del recibo.', 'ok');
-  }).catch(function(){ b.disabled = false; nota('#cfMsg', 'Sin conexión. Intenta de nuevo.', 'err'); });
+    if(!r.ok) throw falla(r); nota('#cfMsg', 'Listo. Te escribimos por WhatsApp para pedirte la foto del recibo.', 'ok');
+  }).catch(function(e){ b.disabled = false; nota('#cfMsg', porque(e, 'Sin conexión. Intenta de nuevo.'), 'err'); });
 });
 
 /* cuenta */

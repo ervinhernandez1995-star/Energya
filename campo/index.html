@@ -799,7 +799,7 @@ VISTAS.mensajes = async m => {
    ${S.yo.rol==='coordinador'?`<div class="card"><label class="f"><span>Mensaje para el equipo</span><textarea class="i" id="msT"></textarea></label>
      <button class="btn solid" id="msE"><i class="ph ph-paper-plane-tilt"></i>Enviar a todos</button></div>`:''}
    <div id="msL">${ms.length?'':'<div class="vacio"><i class="ph ph-bell"></i>Sin avisos. Aquí llegan las visitas nuevas que agenda Daniela y los mensajes de coordinación.</div>'}</div>`;
-  if($('#msE')) $('#msE').onclick=async()=>{ const t=$('#msT').value.trim(); if(!t) return;
+  if($('#msE')) $('#msE').onclick=async()=>{ const t=$('#msT').value.trim(); if(!t){ toast('Escribe el mensaje antes de enviarlo'); $('#msT').focus(); return; }
     const msg={id:uid('M'),de:S.yo.nombre,texto:t,ts:Date.now(),para:'todos'}; await DB.put('mensajes',msg); encolar('mensaje',msg); toast('Mensaje enviado'); ir('mensajes'); };
   ms.forEach(x=>{ const c=document.createElement('div'); c.className='card';
     c.innerHTML=`<div class="row"><b class="grow">${esc(x.de||'ENERGYA')}</b><span class="muted">${new Date(x.ts).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'})}</span></div><p style="margin-top:6px;color:var(--fg2)">${esc(x.texto)}</p>`;
