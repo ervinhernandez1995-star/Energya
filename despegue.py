@@ -70,6 +70,26 @@ def mezcla(n: int, canarios: int = 0) -> Dict[str, int]:
     return {"whatsapp": max(0, wa), "correo": corr, "llamada": llam}
 
 
+_NOMBRES = [("valle de chalco", "Valle de Chalco"), ("ixtapaluca", "Ixtapaluca"), ("chalco", "Chalco"),
+            ("los reyes", "Los Reyes La Paz"), ("la paz", "La Paz"), ("nezahualc", "Nezahualcóyotl"),
+            ("iztapalapa", "Iztapalapa"), ("tlahuac", "Tláhuac"), ("tláhuac", "Tláhuac"), ("chimalhuac", "Chimalhuacán"),
+            ("texcoco", "Texcoco"), ("xochimilco", "Xochimilco"), ("milpa alta", "Milpa Alta"), ("xico", "Valle de Chalco"),
+            ("cuauhtémoc, ", "el Centro de la CDMX"), ("centro histórico", "el Centro de la CDMX")]
+
+
+def municipio(loc: str) -> str:
+    l = (loc or "").lower()
+    for k, v in _NOMBRES:
+        if k in l:
+            return v
+    return ""
+
+
+def mensaje_completo(t: str) -> bool:
+    t = (t or "").strip()
+    return len(t.split()) >= 18 and t[-1:] in ".?!»)\"'"
+
+
 def _cercano(loc: str) -> int:
     l = (loc or "").lower()
     return 1 if any(z in l for z in ZONA) else 0
@@ -292,7 +312,7 @@ async def _candidatos() -> List[Dict[str, Any]]:
 
 
 async def redactar(lead: Dict[str, Any]) -> Tuple[str, str]:
-    nombre, giro, zona = lead.get("business_name") or "su negocio", lead.get("niche") or "", lead.get("location") or ""
+    nombre, giro, zona = lead.get("business_name") or "su negocio", lead.get("niche") or "", municipio(lead.get("location") or "")
     canal = lead["canal"]
     if canal == "llamada":
         return "", ""
@@ -313,19 +333,22 @@ async def redactar(lead: Dict[str, Any]) -> Tuple[str, str]:
                   "CUERPO: <máx 110 palabras, firma: Daniela · ENERGYA · 55 6184 0533>")
     else:
         pedido = f"WhatsApp para «{nombre}» ({giro}, {zona}). Máximo 60 palabras. Solo el texto del mensaje."
-    txt = ""
-    try:
-        import llamadas_sim as ls
-        txt = await asyncio.wait_for(ls._closer_chat([{"role": "system", "content": sistema},
-                                                      {"role": "user", "content": pedido}], 500), timeout=20)
-    except Exception:
+    txt, asunto = "", ""
+    for _ in range(2):                      # un mensaje cortado se vuelve a pedir; si falla dos veces, plantilla
+        try:
+            import llamadas_sim as ls
+            txt = await asyncio.wait_for(ls._closer_chat([{"role": "system", "content": sistema},
+                                                          {"role": "user", "content": pedido}], 400), timeout=20)
+        except Exception:
+            txt = ""
+        if canal == "correo":
+            m = re.search(r"ASUNTO:\s*(.+)", txt)
+            asunto = (m.group(1).strip() if m else f"Mantenimiento eléctrico para {nombre}")[:90]
+            m2 = re.search(r"CUERPO:\s*([\s\S]+)", txt)
+            txt = (m2.group(1).strip() if m2 else txt).strip()
+        if mensaje_completo(txt) or (canal == "correo" and len(txt.split()) >= 40 and "ENERGYA" in txt):
+            break
         txt = ""
-    asunto = ""
-    if canal == "correo":
-        m = re.search(r"ASUNTO:\s*(.+)", txt)
-        asunto = (m.group(1).strip() if m else f"Mantenimiento eléctrico para {nombre}")[:90]
-        m2 = re.search(r"CUERPO:\s*([\s\S]+)", txt)
-        txt = (m2.group(1).strip() if m2 else txt).strip()
     if not txt.strip():
         txt = (f"Hola, buen día. Le escribe Daniela, asistente virtual de ENERGYA MultiServicios. Apoyamos a negocios "
                f"de {zona or 'la zona'} con instalaciones eléctricas, mantenimiento y cámaras, con visita técnica sin costo. "
