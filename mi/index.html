@@ -536,8 +536,8 @@ var $ = function(s, r){ return (r || document).querySelector(s); };
 var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function d10(x){ return String(x || '').replace(/\D/g, '').slice(-10); }
-var ICON = { electrico:'ph-plug', cctv:'ph-security-camera', plomeria:'ph-drop', redes:'ph-wifi-high', mantenimiento:'ph-toolbox', acabados:'ph-paint-roller' };
-var CORTO = { electrico:'Electricidad', cctv:'Cámaras', plomeria:'Plomería', redes:'Internet y redes', mantenimiento:'Mantenimiento', acabados:'Acabados' };
+var ICON = { electrico:'ph-plug', cctv:'ph-security-camera', plomeria:'ph-drop', redes:'ph-wifi-high', mantenimiento:'ph-toolbox', acabados:'ph-paint-roller', iluminacion:'ph-lightbulb', automatizacion:'ph-house-line', analizador:'ph-gauge' };
+var CORTO = { electrico:'Electricidad', cctv:'Cámaras', plomeria:'Plomería', redes:'Internet y redes', mantenimiento:'Mantenimiento', acabados:'Acabados', iluminacion:'Iluminación LED', automatizacion:'Brilliant', analizador:'Analizador' };
 
 var LS = { get: function(k, d){ try{ var v = localStorage.getItem('mi_' + k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
            set: function(k, v){ try{ localStorage.setItem('mi_' + k, JSON.stringify(v)); }catch(e){} } };

@@ -63,6 +63,30 @@
       unidad: 'm²', plural: 'm²', arranque: 900, porUnidad: 360, dias: 0.06,
       ayuda: 'Metros cuadrados de muro o plafón. Un muro de cuarto: unos 10 m².',
       def: 12, max: 5000, paso: 2
+    },
+    /* v45 · precios calculados con el motor de Campo (zona oriente, factor 1.00): material + cuadrilla a
+       $190/h + fondos + utilidad del asociado 10 % + ENERGYA 20 %. Referencias de mercado dic-2026:
+       contacto instalado $180-$600 (Cronoshare CDMX), control Brilliant $2,899 (Cyberpuerta). */
+    iluminacion: {
+      nombre: 'Iluminación LED decorativa', corto: 'ILUMINACIÓN LED', icono: '💡',
+      desc: 'Tiras LED con perfil y difusor, luz indirecta, nichos y fachadas',
+      unidad: 'metro', plural: 'metros', arranque: 650, porUnidad: 395, dias: 0.05,
+      ayuda: 'Metros lineales de tira con perfil de aluminio y fuente. Un plafón de sala: 10 a 15 m.',
+      def: 10, max: 500
+    },
+    automatizacion: {
+      nombre: 'Automatización Brilliant', corto: 'BRILLIANT', icono: '🏠',
+      desc: 'Controles Brilliant con pantalla, escenas y control desde el celular',
+      unidad: 'control', plural: 'controles', arranque: 600, porUnidad: 3950, dias: 0.25,
+      ayuda: '1 control = 1 apagador Brilliant con pantalla, con el equipo incluido. Lo más común: 1 a 3 controles.',
+      def: 1, max: 20
+    },
+    analizador: {
+      nombre: 'Estudio con analizador de corrientes', corto: 'ANALIZADOR', icono: '📈',
+      desc: 'Medición del consumo real por circuito, sin cortar la luz, con reporte',
+      unidad: 'día', plural: 'días', arranque: 1250, porUnidad: 600, dias: 0.15,
+      ayuda: 'Días de registro. Para una casa o local basta 1 día (24 h); negocios con turnos: 3 a 7 días.',
+      def: 1, max: 7
     }
   };
 

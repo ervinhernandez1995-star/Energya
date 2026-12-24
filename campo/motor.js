@@ -132,6 +132,9 @@ const CATALOGO = [
  {id:'il-tira', g:'electrico', sub:'Iluminación', n:'Tira LED con fuente (por metro)', t:'Iluminación indirecta con tira LED{en}', u:'m', mat:190, hh:0.35, p:'h',
   d:'tira LED con perfil de aluminio y difusor, fuente de alimentación y conexión.', inc:'Tira LED, perfil con difusor y parte proporcional de fuente.',
   kw:['tira led','tira de led','tiras led','manguera led','luz indirecta','cajillo','perfil led']},
+ {id:'dm-brilliant', g:'electrico', sub:'Automatización', n:'Instalación y configuración de control Brilliant', t:'Instalación y configuración de control de automatización Brilliant{en}', u:'Pza', mat:90, hh:1.6, p:'h',
+  d:'revisión de caja y neutro, retiro del apagador, montaje del control Brilliant, conexión, alta en la app, escenas de iluminación y enlace con asistentes de voz.', inc:'Conectores, adaptación de caja y configuración. El equipo va en su partida.',
+  kw:['brilliant','domotica','automatizacion','casa inteligente','hogar inteligente','apagador inteligente','control de luces','escenas']},
  {id:'il-refl50', g:'electrico', sub:'Iluminación', n:'Reflector LED 50 W IP65', t:'Suministro e instalación de reflector LED de 50 W / IP65{en}', u:'Pza', mat:560, pz:300, hh:1.4, p:'hcsxm', v:{w:50},
   d:'Incluye el reflector, {canal}, cableado, herrajes, montaje, conexión y prueba de encendido.', inc:'Reflector 50 W IP65, canalización, cableado, herrajes y conexión.', kw:['reflector','reflectores','lampara de exterior','proyector']},
  {id:'il-refl100', g:'electrico', sub:'Iluminación', n:'Reflector LED 100 W IP65', t:'Suministro e instalación de reflector LED de 100 W / IP65{en}', u:'Pza', mat:720, pz:440, hh:1.5, p:'hcsxm', v:{w:100},
@@ -232,6 +235,11 @@ const CATALOGO = [
   d:'revisión de conexiones, cambio de terminal o accesorio dañado y prueba.', inc:'Accesorio de reemplazo y material de conexión.', kw:['falso contacto','parpadea','chisporrotea','huele a quemado','se calienta']},
  {id:'dg-mant', g:'electrico', sub:'Diagnóstico y reparación', n:'Mantenimiento preventivo de tablero', t:'Mantenimiento preventivo de tablero eléctrico{en}', u:'Pza', mat:120, hh:2.0, p:'',
   d:'limpieza, apriete de conexiones, revisión de interruptores, medición por fase y reporte.', inc:'Limpiador dieléctrico y material de identificación.', kw:['mantenimiento','mantenimiento preventivo','limpieza de tablero']},
+ {id:'dg-analizador', g:'electrico', sub:'Diagnóstico y reparación', n:'Estudio con analizador de corrientes (24 h + reporte)', t:'Estudio de consumo con analizador de corrientes{en}', u:'Serv', mat:250, hh:4.0, p:'',
+  d:'instalación del analizador con pinzas en el tablero sin cortar la luz, registro de 24 h de voltaje, corriente, consumo por circuito, factor de potencia y picos de arranque, retiro, análisis y reporte con recomendaciones.', inc:'Uso del analizador, registro de 24 h, análisis y reporte por escrito.',
+  kw:['analizador','analizador de corrientes','analizador de redes','estudio de consumo','medicion de consumo','consumo real','factor de potencia','recibo alto','calidad de energia','medicion de fases']},
+ {id:'dg-analizador-dia', g:'electrico', sub:'Diagnóstico y reparación', n:'Día adicional de registro con analizador', t:'Día adicional de registro con analizador de corrientes', u:'Día', mat:120, hh:0.75, p:'',
+  d:'registro continuo por 24 h adicionales para capturar turnos, fines de semana o equipos que trabajan por ciclos.', inc:'Uso del analizador y revisión de datos.', kw:['dia adicional analizador','registro adicional','mas dias de medicion']},
  {id:'dg-uvie', g:'electrico', sub:'Diagnóstico y reparación', n:'Acompañamiento de verificación UVIE', t:'Acompañamiento técnico para verificación por Unidad de Verificación (UVIE)', u:'Serv', mat:0, hh:20, p:'',
   d:'revisión previa contra NOM-001-SEDE, lista de correcciones, acompañamiento durante la visita del verificador. Los honorarios de la UVIE no están incluidos.', inc:'Revisión previa, lista de correcciones y acompañamiento.', kw:['uvie','verificacion','dictamen','nom 001','nom-001','unidad de verificacion']},
 
@@ -253,6 +261,8 @@ const CATALOGO = [
   d:'cable categoría 5e/6 en canalización, identificado en ambos extremos.', inc:'Cable UTP/FTP.', kw:['cable utp','utp','cable de red','metros de utp','cable para camaras']},
 
  /* ═════ SEGURIDAD · EQUIPO (suministro) ═════ */
+ {id:'eq-brilliant1', g:'electrico', sub:'Equipo · automatización', tipo:'equipo', n:'Control Brilliant 1 apagador (referencia)', t:'Control de automatización Brilliant con pantalla táctil de 5" / 1 apagador / Wi-Fi', marca:'BRILLIANT', modelo:'BHA120USWH1', u:'Pza', mat:2899, ref:true,
+  d:'', inc:'', kw:['control brilliant','brilliant','panel brilliant']},
  {id:'eq-nvr8', g:'seguridad', sub:'Equipo · grabadores y discos', tipo:'equipo', n:'NVR 8 canales 8 PoE (HIKVISION DS-7608NI-Q1/8P(E))', t:'NVR IP de 8 canales / 8 puertos PoE+ / 4K / H.265+', marca:'HIKVISION', modelo:'DS-7608NI-Q1/8P(E)', img:'nvr8', u:'Pza', mat:4641.10, v:{ch:8},
   d:'/ PoE extendido 300 m / 1 bahía para disco duro.', inc:'NVR de 8 canales con 8 puertos PoE.', kw:['nvr','grabador','nvr de 8','8 canales','dvr']},
  {id:'eq-nvr4', g:'seguridad', sub:'Equipo · grabadores y discos', tipo:'equipo', n:'NVR 4 canales 4 PoE (referencia)', t:'NVR IP de 4 canales / 4 puertos PoE / 4K / H.265+', marca:'HIKVISION', modelo:'DS-7604NI-Q1/4P', img:'nvr8', u:'Pza', mat:3050, v:{ch:4}, ref:true,

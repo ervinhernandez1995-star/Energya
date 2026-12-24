@@ -1,6 +1,6 @@
 /* Mi ENERGYA · service worker: abre sin internet (la guía de urgencias y
    tus servicios guardados siguen visibles). Red primero, copia de respaldo. */
-const CACHE = 'mi-energya-v8';
+const CACHE = 'mi-energya-v9';
 const MANDO = 'https://barolt666-mando-central-agentes-2.hf.space';
 const BASICO = ['/mi/', '/mi/index.html', '/tarifas.js', '/mi/manifest.webmanifest', '/mi/icono-192.png', '/mi/assets/iconos.css', '/mi/assets/Phosphor.woff2', '/mi/assets/Phosphor-Fill.woff2', '/mi/assets/geist-sans-latin-400-normal.woff2', '/mi/assets/geist-sans-latin-600-normal.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASICO)).then(() => self.skipWaiting())); });
