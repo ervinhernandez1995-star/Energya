@@ -96,6 +96,53 @@ def pulir(t: str) -> str:
     return re.sub(r"\s{2,}", " ", t).replace(" ,", ",")
 
 
+_GIROS = [
+    (("clinic", "clínic", "consultorio", "medic", "médic", "hospital", "laborator", "dental", "dentist", "salud", "cespre"),
+     ["plomería e hidrosanitaria", "instalación eléctrica segura para sus equipos", "tablaroca y acabados",
+      "medición de fases con analizador de corrientes para proteger equipos médicos"]),
+    (("estetic", "estétic", "salon de belleza", "salón de belleza", "barber", "spa", "uñas", "unas", "peluquer"),
+     ["instalación eléctrica y contactos para secadoras y planchas", "iluminación LED decorativa", "mantenimiento del local"]),
+    (("restaurant", "cocina", "fonda", "cafe", "café", "taquer", "comida", "marisc", "molcajet", "fogon", "fogón",
+      "pizz", "bar ", "cantina", "cocteler", "antojit"),
+     ["iluminación decorativa con tiras LED para el ambiente", "electricidad para cocina y refrigeración",
+      "plomería", "cámaras de seguridad"]),
+    (("gym", "gimnas", "fitness", "crossfit", "box"),
+     ["iluminación LED", "instalación eléctrica para equipos", "cámaras de seguridad CCTV"]),
+    (("hotel", "motel", "hostal", "posada"),
+     ["mantenimiento integral", "plomería e hidrosanitaria", "cámaras de seguridad", "automatización Brilliant de iluminación"]),
+    (("evento", "jardin", "jardín", "salon de fiestas", "salón de fiestas", "banquete"),
+     ["iluminación decorativa LED", "instalación eléctrica para eventos", "cámaras de seguridad"]),
+    (("oficina", "despacho", "escuela", "colegio", "corporativo", "notaria", "notaría"),
+     ["cableado de voz y datos", "instalación eléctrica", "cámaras y control de acceso"]),
+    (("taller", "industr", "fabrica", "fábrica", "bodega", "nave", "planta"),
+     ["eléctrica de media y baja tensión", "estudio con analizador de corrientes y factor de potencia",
+      "mantenimiento preventivo"]),
+    (("tienda", "abarrote", "papeler", "farmacia", "ferreter", "comercio", "boutique", "minisuper"),
+     ["cámaras de seguridad y control de acceso", "instalación eléctrica", "iluminación LED para exhibición"]),
+]
+_DEFECTO = ["instalación eléctrica", "plomería", "cámaras de seguridad"]
+
+
+def servicios_para(giro: str, nombre: str = "") -> List[str]:
+    t = " " + _sin_acentos((giro or "") + " " + (nombre or "")).lower() + " "
+    for claves, servs in _GIROS:
+        if any(_sin_acentos(k).lower() in t for k in claves):
+            return servs
+    return _DEFECTO
+
+
+def _sin_acentos(s: str) -> str:
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", s or "") if unicodedata.category(c) != "Mn")
+
+
+MARCA_TARJETA = "[[TARJETA_ENERGYA]]"
+
+
+def con_tarjeta(texto: str) -> str:
+    return texto if MARCA_TARJETA in (texto or "") else MARCA_TARJETA + "\n" + (texto or "")
+
+
 def mensaje_completo(t: str) -> bool:
     t = (t or "").strip()
     return len(t.split()) >= 18 and t[-1:] in ".?!»)\"'"
@@ -339,11 +386,14 @@ async def redactar(lead: Dict[str, Any]) -> Tuple[str, str]:
                "a un negocio. Español de México, trato de usted, cálido y concreto. Preséntate como «Daniela, de ENERGYA»; NO digas que eres asistente virtual ni IA. "
                "Una propuesta de valor clara para ese giro y una pregunta final suave. Sin precios, sin promesas "
                "que no estén en la información, sin emojis de más.\nINFORMACIÓN DEL NEGOCIO:\n" + mision)
+    servs = servicios_para(giro, nombre)
+    foco = ("Menciona SOLO estos servicios, explicados para ese giro (no listes todos los de la empresa): "
+            + "; ".join(servs) + ". La tarjeta que acompaña al mensaje ya muestra el resto de los servicios.")
     if canal == "correo":
-        pedido = (f"Correo para «{nombre}» ({giro}, {zona}). Responde SOLO en este formato:\nASUNTO: <máx 8 palabras>\n"
+        pedido = (f"{foco}\nCorreo para «{nombre}» ({giro}, {zona}). Responde SOLO en este formato:\nASUNTO: <máx 8 palabras>\n"
                   "CUERPO: <máx 110 palabras, firma: Daniela · ENERGYA · 55 6184 0533>")
     else:
-        pedido = f"WhatsApp para «{nombre}» ({giro}, {zona}). Máximo 60 palabras. Solo el texto del mensaje."
+        pedido = f"{foco}\nWhatsApp para «{nombre}» ({giro}, {zona}). Máximo 60 palabras. Solo el texto del mensaje."
     txt, asunto = "", ""
     for _ in range(2):                      # un mensaje cortado se vuelve a pedir; si falla dos veces, plantilla
         try:
@@ -476,7 +526,15 @@ async def enviar_siguiente() -> Optional[str]:
         await put("duplicados", int(await get("duplicados", "0") or 0) + 1)
         return None
     import outbox
-    r = await outbox.enqueue("whatsapp" if f["canal"] == "whatsapp" else "email", destino, f["mensaje"], f.get("asunto") or "")
+    cuerpo = f["mensaje"]
+    if f["canal"] == "whatsapp":       # el primer WhatsApp lleva la tarjeta con todos los servicios y la app
+        cuerpo = con_tarjeta(cuerpo)
+        try:
+            await q("CREATE TABLE IF NOT EXISTS tarjeta_enviada (d10 TEXT PRIMARY KEY, ts TEXT DEFAULT (datetime('now')))")
+            await q("INSERT OR IGNORE INTO tarjeta_enviada (d10) VALUES (?)", (f["telefono"],))
+        except Exception:
+            pass
+    r = await outbox.enqueue("whatsapp" if f["canal"] == "whatsapp" else "email", destino, cuerpo, f.get("asunto") or "")
     oid = str((r or {}).get("id") or "")
     await q("UPDATE despegue_lote SET estado='enviado', enviado_ts=?, outbox_id=? WHERE lead_id=?", (time.time(), oid, f["lead_id"]))
     await put("ultimo_envio_ts", time.time())
