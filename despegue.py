@@ -89,6 +89,7 @@ def pulir(t: str) -> str:
     """Saludo que sirve a cualquier hora. El mensaje redactado NO dice que Daniela es IA
     (decisión de Ervin); si el cliente lo pregunta, Daniela contesta con la verdad."""
     t = re.sub(r"^\s*(buenos d[ií]as|buenas tardes|buen d[ií]a)\s*[,.!]?\s*", "Hola, ", t or "", flags=re.I)
+    t = re.sub(r"^(hola)\s*,?\s*(buenos d[ií]as|buenas tardes|buen d[ií]a)\s*([,.!])?", r"\1\3", t, flags=re.I)
     t = re.sub(r",?\s*(su |tu )?asistente virtual( de)?", " de", t, flags=re.I)
     t = re.sub(r",?\s*(una )?inteligencia artificial( de)?", " de", t, flags=re.I)
     t = re.sub(r"\bde\s+de\b", "de", t)
@@ -103,10 +104,13 @@ _GIROS = [
     (("estetic", "estétic", "salon de belleza", "salón de belleza", "barber", "spa", "uñas", "unas", "peluquer"),
      ["instalación eléctrica y contactos para secadoras y planchas", "iluminación LED decorativa", "mantenimiento del local"]),
     (("restaurant", "cocina", "fonda", "cafe", "café", "taquer", "comida", "marisc", "molcajet", "fogon", "fogón",
-      "pizz", "bar ", "cantina", "cocteler", "antojit"),
+      "pizz", "bar", "cantina", "cocteler", "antojit", "tacos", "taco", "birria", "pollo", "carnitas", "tortas", "comedor", "lonche", "cevich", "hamburg", "sushi", "panader", "pasteler"),
      ["iluminación decorativa con tiras LED para el ambiente", "electricidad para cocina y refrigeración",
       "plomería", "cámaras de seguridad"]),
-    (("gym", "gimnas", "fitness", "crossfit", "box"),
+    (("lavander", "lava y seca", "lavamatic", "tintorer"),
+     ["instalación eléctrica para lavadoras y secadoras", "plomería e hidrosanitaria",
+      "estudio con analizador de corrientes para bajar el consumo de las máquinas"]),
+    (("gym", "gimnas", "fitness", "crossfit"),
      ["iluminación LED", "instalación eléctrica para equipos", "cámaras de seguridad CCTV"]),
     (("hotel", "motel", "hostal", "posada"),
      ["mantenimiento integral", "plomería e hidrosanitaria", "cámaras de seguridad", "automatización Brilliant de iluminación"]),
@@ -124,10 +128,13 @@ _DEFECTO = ["instalación eléctrica", "plomería", "cámaras de seguridad"]
 
 
 def servicios_para(giro: str, nombre: str = "") -> List[str]:
-    t = " " + _sin_acentos((giro or "") + " " + (nombre or "")).lower() + " "
+    t = " " + re.sub(r"[^a-z0-9ñ]+", " ", _sin_acentos((giro or "") + " " + (nombre or "")).lower()) + " "
     for claves, servs in _GIROS:
-        if any(_sin_acentos(k).lower() in t for k in claves):
-            return servs
+        for k in claves:
+            k2 = _sin_acentos(k).lower().strip()
+            # claves cortas (spa, bar) sólo como palabra completa: «Space» no es spa
+            if (len(k2) <= 4 and f" {k2} " in t) or (len(k2) > 4 and k2 in t):
+                return servs
     return _DEFECTO
 
 
