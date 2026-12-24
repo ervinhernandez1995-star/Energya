@@ -563,11 +563,13 @@ async function leerReciboCampo(file, p, agregar){
   const nota=['**Recibo de luz del cliente:** '+(g.titular||'')+'.',
     g.mensual_kwh?`Consumo aprox. ${g.mensual_kwh} kWh/mes`+(g.precio_kwh?`, $${g.precio_kwh.toFixed(2)} por kWh`:'')+(g.tarifa?`, tarifa ${g.tarifa}`:'')+'.':'',
     g.limite_dac&&g.promedio12_kwh?`Promedio ${g.promedio12_kwh} kWh/mes frente al límite DAC de ${g.limite_dac}.`:'',
-    ...ops.slice(0,2).map(o=>`**${o.titulo}:** ${o.detalle}`+(o.pesos_periodo?` Ahorro estimado hasta $${o.pesos_periodo.toLocaleString('es-MX')} por recibo.`:''))].filter(Boolean).join('\n');
+    ...ops.slice(0,2).map(o=>`**${o.titulo}:** ${o.detalle}`+(o.pesos_periodo?` Ahorro estimado hasta $${o.pesos_periodo.toLocaleString('es-MX')} por recibo.`:'')),
+    '**Recomendación:** estudio con analizador de corrientes para medir el consumo real por circuito y confirmar estos ahorros con datos.'].filter(Boolean).join('\n');
   const sh=hoja(`<span class="tag">Recibo leído</span><h1>${esc(g.titular||'Recibo de luz')}</h1>
     <div class="row wrap" style="gap:8px;margin-top:10px">${g.mensual_kwh?`<span class="pill">${g.mensual_kwh} kWh/mes</span>`:''}${g.precio_kwh?`<span class="pill">$${g.precio_kwh.toFixed(2)} por kWh</span>`:''}${g.importe?`<span class="pill">$${Math.round(g.importe).toLocaleString('es-MX')} este recibo</span>`:''}${g.pct_dac!=null?`<span class="pill">${g.pct_dac}% del límite DAC</span>`:''}</div>
     <p style="margin-top:14px;color:var(--fg2)">${esc(d.propuesta||'')}</p>
     ${ops.map(o=>`<div class="card" style="margin-top:10px"><b>${esc(o.titulo)}</b><p class="muted" style="margin-top:4px">${esc(o.detalle)}</p></div>`).join('')}
+    <div class="card" style="margin-top:10px;border-color:var(--acc,#34d17f)"><b><i class="ph ph-gauge"></i> Ofrece el estudio con analizador</b><p class="muted" style="margin-top:4px">El recibo dice cuánto paga; el analizador dice por qué. Se conecta al tablero sin cortar la luz y mide el consumo real por circuito durante horas o días. Así cada recomendación lleva datos.</p></div>
     <p class="muted" style="margin-top:12px;font-size:12px">Lectura automática; confirma con el cliente. La foto no se guarda.</p>
     <button class="btn solid full" id="rcAdd" style="margin-top:14px"><i class="ph ph-plus"></i>Agregar a las notas del PDF</button>`);
   sh.querySelector('#rcAdd').onclick=async()=>{ cerrarHoja(); await agregar(nota); };

@@ -333,6 +333,9 @@ textarea.in{min-height:96px;resize:vertical}
     <div class="conf" id="conf"></div>
     <div class="lista" style="margin-top:8px">
       <button class="fila" type="button" data-abrir="cfe"><span class="ic"><i class="ph ph-lightbulb"></i></span><div><b>Revisión de tu recibo de luz</b><small>Tómale una foto y Daniela te dice dónde ahorrar</small></div><i class="ph ph-caret-right"></i></button>
+      <button class="fila" type="button" data-esp="analizador"><span class="ic"><i class="ph ph-gauge"></i></span><div><b>Estudio con analizador de corrientes</b><small>Medimos tu consumo real por circuito, sin cortar la luz</small></div><i class="ph ph-caret-right"></i></button>
+      <button class="fila" type="button" data-esp="led"><span class="ic"><i class="ph ph-lightbulb-filament"></i></span><div><b>Iluminación decorativa y tiras LED</b><small>Plafones, nichos, escaleras y fachadas</small></div><i class="ph ph-caret-right"></i></button>
+      <button class="fila" type="button" data-esp="brilliant"><span class="ic"><i class="ph ph-house-line"></i></span><div><b>Automatización Brilliant</b><small>Controla luces y escenas desde la pared o tu celular</small></div><i class="ph ph-caret-right"></i></button>
       <button class="fila" type="button" data-abrir="agendar"><span class="ic"><i class="ph ph-calendar-blank"></i></span><div><b>Agendar una visita</b><small>Diagnóstico en sitio sin costo</small></div><i class="ph ph-caret-right"></i></button>
     </div>
   </section>
@@ -937,6 +940,13 @@ $('#rcRes').addEventListener('click', function(e){
   var b = e.target.closest('[data-op]'); if(b) agendarDesdeRecibo(RC_ULT.diag.oportunidades[+b.dataset.op]);
 });
 
+
+/* v45 · especialidades sin tabulador: se agendan directo y el técnico cotiza en la visita */
+var ESP = { analizador: ['Estudio de consumo con analizador de corrientes', 'Quiere medir su consumo real con analizador de corrientes'],
+            led: ['Iluminación decorativa y tiras LED', 'Quiere iluminación decorativa / tiras LED'],
+            brilliant: ['Automatización Brilliant', 'Quiere instalar controles de automatización Brilliant'] };
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-esp]'); if(!b) return; var x = ESP[b.dataset.esp]; if(!x) return;
+  Q.servicio = 'electrico'; abrir('agendar', { que: x[0], estimado: '', servicio: 'ELÉCTRICO', prioridad: 'Programada', extra: x[1] + '. Se cotiza en la visita.' }); });
 /* v38 · reporte de ahorro: después del servicio, compara el recibo nuevo */
 function pintarAhorro(){
   var box = $('#ahorroBox'); if(!box) return;

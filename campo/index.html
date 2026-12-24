@@ -661,6 +661,13 @@ VISTAS.inicio = async m => {
     <button class="fila" id="bCat"><span class="ic"><i class="ph ph-calculator"></i></span><span><b>Catálogo de costos</b><small>Material y mano de obra por concepto</small></span><i class="ph ph-caret-right"></i></button>
     <button class="fila" id="bAj"><span class="ic"><i class="ph ph-gear"></i></span><span><b>Ajustes de precios y PDF</b><small>Márgenes, zonas y datos del presupuesto</small></span><i class="ph ph-caret-right"></i></button>
   </div>`:''}
+  <h2>Servicios nuevos que puedes ofrecer</h2>
+  <div class="lista">
+    ${[['ph-gauge','Estudio con analizador de corrientes','Mide en el tablero, sin cortar la luz, el consumo real por circuito. Ofrécelo cuando el cliente hable de recibo alto.'],
+       ['ph-lightbulb','Iluminación decorativa y tiras LED','Plafones, nichos, escaleras, muebles y fachadas. Tira de 12 o 24 V con perfil y fuente bien calculada.'],
+       ['ph-house-line','Automatización Brilliant','Controles de pared con pantalla para luces y escenas desde la pared o el celular. Revisa que haya neutro en la caja.']]
+      .map(([ic,t,d])=>`<div class="fila" style="cursor:default"><span class="ic"><i class="ph ${ic}"></i></span><span><b>${t}</b><small>${d}</small></span></div>`).join('')}
+  </div>
   <h2>Hablar con una persona</h2>
   <div class="lista">
     ${[['Ervin Hernández · Fundador','5571977484','55 7197 7484'],['Cofundador','5516153503','55 1615 3503']].map(([n,d,t])=>`<div class="fila" style="cursor:default"><span class="ic"><i class="ph ph-phone"></i></span><span><b>${n}</b><small class="mono">${t}</small></span><a class="btn sm" href="tel:+52${d}" aria-label="Llamar a ${n}"><i class="ph ph-phone"></i></a><a class="btn sm" href="https://wa.me/52${d}" target="_blank" rel="noopener" aria-label="WhatsApp a ${n}"><i class="ph ph-whatsapp-logo"></i></a></div>`).join('')}

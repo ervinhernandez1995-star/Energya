@@ -108,3 +108,9 @@
 .ph-fill.ph-x:before{content:"\e4f6"}
 .ph.ph-x-circle:before{content:"\e4f8"}
 .ph-fill.ph-x-circle:before{content:"\e4f8"}
+.ph.ph-gauge:before{content:"\e628"}
+.ph-fill.ph-gauge:before{content:"\e628"}
+.ph.ph-house-line:before{content:"\e2c4"}
+.ph-fill.ph-house-line:before{content:"\e2c4"}
+.ph.ph-lightbulb:before{content:"\e2dc"}
+.ph-fill.ph-lightbulb:before{content:"\e2dc"}
