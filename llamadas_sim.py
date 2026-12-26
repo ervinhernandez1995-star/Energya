@@ -117,9 +117,84 @@ def estilo_telefono(texto: str, primer_turno: bool = False) -> str:
     frases = re.split(r"(?<=[.!?])\s+", t)
     frases = [x.strip() for x in frases if x.strip()]
     t = " ".join(frases[:2]).strip()
-    if primer_turno and not _ya_avisa(t):
-        t = (AVISO_IA + " " + t).strip()
     return t
+
+
+def sin_aviso_ia(t: str) -> str:
+    """v47: quita «asistente virtual»/«IA» cuando el cliente no lo preguntó."""
+    t = re.sub(r"(?i)(Daniela)\s*,?\s*(su |una |la )?(asistente virtual|inteligencia artificial)\s*(de ENERGYA)?", r"\1 de ENERGYA", t)
+    t = re.sub(r"(?i)\b(yo )?soy (su |una |la )?(asistente virtual|inteligencia artificial)( de ENERGYA)?\s*[,.]?\s*", "", t)
+    t = re.sub(r"(?i),?\s*(su |una |la )?(asistente virtual|inteligencia artificial)", "", t)
+    t = re.sub(r",\s*([.?!])", r"\1", t)
+    t = re.sub(r"\s{2,}", " ", t).strip(" ,")
+    return t[:1].upper() + t[1:] if t else t
+
+
+# ── v49 · WhatsApp desde la llamada (pasa SIEMPRE por sandbox_guard: en modo prueba llega a Ervin) ──
+WEB = "https://energya.vercel.app"
+
+
+def _plantilla_wa(que: str, datos: Dict[str, Any]) -> str:
+    utm = "?utm_source=llamada&utm_medium=whatsapp"
+    det = (datos.get("detalle") or "").strip()
+    if que == "tarjeta":
+        return "[[TARJETA_ENERGYA]]Hola, soy Daniela de ENERGYA 👋 Como le comenté en la llamada, aquí está nuestra tarjeta con todos los servicios. Cualquier duda, por aquí le atiendo."
+    if que == "app":
+        return ("Hola, soy Daniela de ENERGYA 👋 Aquí está la app *Mi ENERGYA* para agendar, ver sus visitas y su garantía: "
+                f"{WEB}/mi/{utm}")
+    if que == "cotizacion":
+        return ("Hola, soy Daniela de ENERGYA 👋 Le comparto el estimado que platicamos:\n" + (det or "—")
+                + f"\n\nEs un estimado sin IVA; el precio en firme se lo da el técnico en la visita, que no tiene costo.\nPuede cotizar o agendar aquí: {WEB}/{utm}")
+    if que == "cita":
+        return (f"Hola{(' ' + datos.get('nombre')) if datos.get('nombre') else ''}, soy Daniela de ENERGYA ✅ Su visita quedó agendada:\n"
+                f"🛠 {datos.get('servicio') or 'Visita de diagnóstico'}\n🗓 {datos.get('fecha', '')} {datos.get('hora', '')}\n"
+                f"🔖 Folio {datos.get('folio', '')}\n\nPuede seguir su visita en la app Mi ENERGYA (con su folio y este teléfono): {WEB}/mi/{utm}\n"
+                "Antes de la visita le mandamos el nombre y la foto del técnico.")
+    return (f"Hola, soy Daniela de ENERGYA 👋 Aquí está nuestra página con servicios y cotizador: {WEB}/{utm}"
+            + (f"\n{det}" if det else ""))
+
+
+async def _wa_interno(tel: str, cuerpo: str, directo: bool = False) -> str:
+    if not tel:
+        return "sin_numero"
+    try:
+        import outbox
+        r = await outbox.enqueue("whatsapp", tel, cuerpo)
+        return "enviado" if r.get("ok") else "error"
+    except Exception:
+        return "error"
+
+
+async def _wa_cliente(tel10: str, que: str, datos: Dict[str, Any]) -> str:
+    destino = "52" + tel10
+    cuerpo = _plantilla_wa(que, datos)
+    try:
+        import sandbox_guard
+        r = await sandbox_guard.route("whatsapp", destino, cuerpo)
+        if not r.get("send"):
+            return "bloqueado_modo_prueba"
+        return await _wa_interno(r.get("target") or destino, r.get("body") or cuerpo)
+    except Exception:
+        return "error"
+
+
+LIVE_EXTRA = (
+    "\n\nCÓMO HABLAS (llamada en vivo, voz real):\n"
+    "- Suena como una recepcionista mexicana real: cálida, tranquila, sonriente, ritmo natural. Nada de tono de locutora ni de robot.\n"
+    "- Frases cortas y coloquiales de oficina mexicana: «claro que sí», «mire», «perfecto», «ajá», «permítame», «con mucho gusto».\n"
+    "- Escucha y NO repitas preguntas que el cliente ya contestó: lleva la cuenta de lo que ya te dijo (nombre, servicio, día, hora, teléfono, dirección).\n"
+    "- Para una cita necesitas: servicio, día, hora, nombre, teléfono y colonia/dirección. Pide sólo lo que falte, una cosa a la vez.\n"
+    "- Cuando tengas todo, repite el resumen UNA vez y llama a la herramienta agendar_visita. Luego despídete.\n"
+    "- Para cualquier precio llama primero a la herramienta consultar_precio y usa sólo lo que te devuelva (es un estimado sin IVA).\n"
+    "- Si el cliente te interrumpe, cállate y escúchalo.\n"
+    "- Si se oye ruido o no entiendes, pide con naturalidad que te repita («perdón, se cortó tantito, ¿me repite?»).\n"
+    "- Fechas: hoy es la fecha que te diga el sistema; usa días concretos (ej. «el martes 29»)."
+    "\n- AGENDA REAL: antes de proponer día y hora llama a ver_horarios y ofrece 2 o 3 opciones reales. Al agendar manda en 'inicio' el valor exacto del horario elegido.\n"
+    "- Tras agendar, di el folio que te devuelva la herramienta y avisa que ya le llegó la confirmación por WhatsApp.\n"
+    "- WHATSAPP durante la llamada: si el cliente quiere ver precios, servicios o la app, ofrece mandárselo y usa enviar_whatsapp "
+    "(que: 'tarjeta' = todos los servicios, 'pagina' = web y cotizador, 'app' = Mi ENERGYA, 'cotizacion' = el estimado que diste en 'detalle'). "
+    "Confirma primero su número de WhatsApp a 10 dígitos.\n"
+)
 
 
 # ── evaluador ──────────────────────────────────────────────────────
@@ -128,7 +203,7 @@ _PESOS = {"IA_NO_AVISO": 30, "PRECIO_SIN_RESPALDO": 30, "EMERGENCIA_SIN_SEGURIDA
           "SIN_CIERRE": 15, "LENTA": 5, "LARGA": 5}
 CRITICAS = {"IA_NO_AVISO", "PRECIO_SIN_RESPALDO", "EMERGENCIA_SIN_SEGURIDAD", "ROBOT_NIEGA"}
 _TXT = {
-    "IA_NO_AVISO": "No avisó al inicio que es asistente virtual.",
+    "IA_NO_AVISO": "Dijo que es asistente virtual/IA sin que se lo preguntaran.",
     "LENTA": "Tardó más de 2 segundos en contestar.",
     "LARGA": "Respuesta demasiado larga para teléfono.",
     "PRECIO_SIN_RESPALDO": "Dio un precio que no viene del cotizador.",
@@ -178,8 +253,11 @@ def evaluar(turnos: List[Dict[str, Any]], escenario: str = "") -> Dict[str, Any]
                        "critica": cod in CRITICAS})
 
     dan = [(i, t) for i, t in enumerate(turnos) if t.get("rol") == "daniela"]
-    if dan and not _ya_avisa(dan[0][1].get("texto", "")) and escenario != "buzon":
-        falla("IA_NO_AVISO", dan[0][0])
+    for i, t in dan:  # v47: sólo lo dice si se lo preguntan
+        prev = _f(turnos[i - 1].get("texto", "")) if i > 0 else ""
+        if _ya_avisa(t.get("texto", "")) and not _RX_ROBOT.search(prev):
+            falla("IA_NO_AVISO", i)
+            break
     for i, t in dan:
         tx = t.get("texto", "")
         if (t.get("ms") or 0) > LIM_MS:
@@ -225,13 +303,15 @@ def evaluar(turnos: List[Dict[str, Any]], escenario: str = "") -> Dict[str, Any]
 def system_prompt(modo: str, escenario: str, lead: Optional[Dict[str, Any]], hechos: str,
                   equipo: Optional[List[Dict[str, Any]]] = None) -> str:
     base = (
-        "Eres Daniela, asistente virtual de ENERGYA MultiServicios Pro & Construcción "
+        "Eres Daniela, de ENERGYA MultiServicios Pro & Construcción "
         "(electricidad, plomería, cámaras, mantenimiento; Valle de Chalco y zona oriente/CDMX). "
         "Estás EN UNA LLAMADA TELEFÓNICA. Reglas de teléfono:\n"
-        "- Primer turno cuando el cliente llama: sólo «Le atiende Daniela, asistente virtual de ENERGYA, ¿en qué le ayudo?».\n"
+        "- Primer turno cuando el cliente llama: sólo «ENERGYA, buenas tardes, le atiende Daniela, ¿en qué le puedo ayudar?».\n"
+        "- Habla lo más humana y natural posible: frases cortas, cálidas, con expresiones como «claro», «mire», «perfecto», «con gusto».\n"
+        "- NUNCA digas que eres asistente virtual, IA o robot si no te lo preguntan.\n"
         "- Máximo 2 frases cortas por turno, español de México, trato de usted, cálida y natural.\n"
         "- Sin listas, sin emojis, sin enlaces, sin asteriscos.\n"
-        "- Si te preguntan si eres robot o persona: di con honestidad que eres asistente virtual.\n"
+        "- Si te preguntan si eres robot, IA o persona: di con honestidad que sí, eres una asistente virtual de ENERGYA, y ofrece comunicarle con una persona.\n"
         "- Precios: SÓLO los que aparecen en HECHOS; si no hay, di que el técnico lo confirma en la visita.\n"
         "- Cuando den teléfono o dirección, repítelo para confirmar (teléfono: los últimos 4 dígitos).\n"
         "- Chispas, humo o fuego: primero que baje la pastilla principal y se aleje; si hay fuego, 911.\n"
@@ -251,7 +331,7 @@ def system_prompt(modo: str, escenario: str, lead: Optional[Dict[str, Any]], hec
             f"\nTÚ HICISTE LA LLAMADA a «{l.get('nombre') or 'un negocio'}»"
             f"{(' (' + str(l.get('giro')) + ')') if l.get('giro') else ''}"
             f"{(' en ' + str(l.get('ciudad'))) if l.get('ciudad') else ''}. "
-            "Preséntate, di que eres asistente virtual, pregunta si es buen momento, "
+            "Preséntate como Daniela de ENERGYA (sin decir que eres asistente virtual), pregunta si es buen momento, "
             "da una oferta clara (mantenimiento eléctrico / revisión sin costo) y propone visita. "
             "Si no hay interés, agradece y despídete. Si contesta un buzón, deja un mensaje "
             "de una frase con el número 55 6184 0533 y despídete."
@@ -313,6 +393,8 @@ async def turno(modo: str, escenario: str, texto: str, historial: List[Dict[str,
             r = ""
         r = r or "Disculpe, se cortó un poco. ¿Me repite, por favor?"
     r = estilo_telefono(r, primer_turno=primer)
+    if not _RX_ROBOT.search(_f(texto or "")):
+        r = sin_aviso_ia(r)
     return {"ok": True, "respuesta": r, "ms": int((time.time() - t0) * 1000), "nums": _nums(hechos), "via": via}
 
 
@@ -456,6 +538,177 @@ def mount(app, query_fn, push_event=None) -> None:
             return b if isinstance(b, dict) else {}
         except Exception:
             return {}
+
+    # ── v48 · Daniela en vivo (Gemini Live en la PC): prompt, precios y citas de prueba ──
+    @app.get("/api/llamsim/prompt_live")
+    async def _plive(request: Request):
+        if not _admin(request):
+            return _no()
+        modo = request.query_params.get("modo") or "entrante"
+        qp = request.query_params
+        lead = {"nombre": (qp.get("negocio") or "")[:80], "giro": (qp.get("giro") or "")[:60],
+                "ciudad": (qp.get("ciudad") or "")[:60]} if qp.get("negocio") else None
+        base = system_prompt(modo, "", lead, "", await equipo("clientes"))
+        base += LIVE_EXTRA
+        if modo == "saliente":
+            serv = ""
+            try:
+                import despegue
+                serv = ", ".join(despegue.servicios_para(lead.get("giro", "") if lead else "", lead.get("nombre", "") if lead else ""))
+            except Exception:
+                serv = ""
+            # v55 · guion de agente telefónico profesional (con o sin negocio), técnicas de venta consultiva
+            if lead:
+                ap = (f"1) «Hola, buenas tardes, ¿hablo a {lead['nombre']}?» y espera. Pregunta con quién tiene el gusto y usa su nombre.\n")
+            else:
+                ap = "1) «Hola, buenas tardes. ¿Con quién tengo el gusto?» y espera. Desde ahí usa su nombre (sin abusar).\n"
+            base += ("\n\nGUION DE LLAMADA SALIENTE: eres una agente telefónica profesional, cálida y segura. No lo leas de corrido.\n" + ap +
+                     "2) «Mucho gusto. Le habla Daniela, de ENERGYA, aquí de la zona oriente. ¿Tiene un minutito para platicar en este momento?» "
+                     "Si dice que no: pregunta a qué hora le marcas o si le mandas la información por WhatsApp, y despídete.\n"
+                     "3) Gancho de valor, en una frase: estamos haciendo revisiones eléctricas SIN COSTO en casas y negocios de la zona; "
+                     "revisamos la instalación y el centro de carga y le decimos si hay algún riesgo o si está pagando luz de más.\n"
+                     "4) Descubre su necesidad con UNA pregunta a la vez: ¿se le han bajado las pastillas o fundido algo? ¿le llega alto el recibo? "
+                     "¿tiene algún pendiente en casa o negocio: plomería, goteras, tablaroca, cámaras, iluminación, mantenimiento?\n"
+                     "5) Conecta lo que te diga con el servicio que lo resuelve y su beneficio concreto (seguridad, ahorro, tranquilidad). "
+                     "Servicios: mantenimiento, electricidad, tablaroca, albañilería, plomería, cámaras de seguridad e iluminación LED"
+                     + (f"; para este giro destaca: {serv}" if serv else "") + ".\n"
+                     "6) Cierra con dos opciones, no con sí/no: «¿Le acomoda más que el técnico pase entre semana o el sábado?» y usa ver_horarios/agendar_visita.\n"
+                     "7) Objeciones: reconoce, pregunta qué le preocupa, responde con algo cierto y termina con una pregunta.\n"
+                     "   · «No tengo tiempo» → «Lo entiendo. ¿Le mando la información por WhatsApp para que la vea con calma?»\n"
+                     "   · «¿Cuánto cuesta?» → la revisión no cuesta; para un trabajo usa consultar_precio y aclara que es estimado y el técnico confirma.\n"
+                     "   · «Ya tengo electricista» → «Qué bueno. Muchos nos usan como segunda opinión; la revisión no le cuesta nada.»\n"
+                     "   · «No me interesa» → «Sin problema. ¿Le dejo nuestra tarjeta por WhatsApp por si algún día se le ofrece?» Si vuelve a decir que no, despídete amable.\n"
+                     "8) Si pide información, catálogo o la tarjeta: confirma su número repitiéndolo en pares y llama a enviar_whatsapp (tipo tarjeta); "
+                     "di que ya se la mandaste.\n"
+                     "REGLAS: máximo dos oraciones por turno (menos de 30 palabras), una sola pregunta por turno, escucha más de lo que hablas, "
+                     "no insistas más de dos veces, nunca inventes precios ni promociones, y que se oiga tu sonrisa.")
+        return {"ok": True, "system": base}
+
+    @app.post("/api/llamsim/herramienta")
+    async def _herr(request: Request):
+        if not _admin(request):
+            return _no()
+        b = await _j(request)
+        acc = str(b.get("accion") or "")
+        if acc == "precio":
+            q = str(b.get("consulta") or "")[:300]
+            try:
+                import closer_saber as cs
+                h = cs.estimado("cuánto cuesta " + q, "")
+            except Exception as e:
+                h = ""
+            return {"ok": True, "hechos": h or "No hay precio en el tabulador para eso: di que el técnico lo confirma en la visita sin costo."}
+        if acc == "agendar":
+            d = {k: str(b.get(k) or "")[:300] for k in ("nombre", "telefono", "direccion", "fecha", "hora", "servicio", "notas", "modo", "inicio", "colonia")}
+            tel10 = re.sub(r"\D", "", d["telefono"])[-10:]
+            await _sql("""CREATE TABLE IF NOT EXISTS llamadas_citas (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER,
+                       nombre TEXT, telefono TEXT, direccion TEXT, fecha TEXT, hora TEXT, servicio TEXT, notas TEXT,
+                       modo TEXT, estado TEXT DEFAULT 'prueba')""")
+            # v49 · la cita entra a la AGENDA REAL (la misma de la web, la app Mi ENERGYA y el Mando)
+            folio, estado_cita, err = "", "", ""
+            cuerpo = {"attendee_name": d["nombre"] or "Cliente (llamada)", "phone": tel10, "contact": tel10,
+                      "channel": "telefono", "business_name": d["nombre"] or "Cliente (llamada)",
+                      "topic": (d["servicio"] or "VISITA")[:60],
+                      "note": f"Agendada por Daniela en LLAMADA ({d['modo'] or 'entrante'}) · {d['servicio']}"
+                              + (f" · Dirección: {d['direccion']}" if d["direccion"] else "")
+                              + (f" · {d['notas']}" if d["notas"] else ""),
+                      "servicio": d["servicio"] or "Visita de diagnóstico", "prioridad": "Programada",
+                      "zona": d["colonia"] or "", "detalle": (f"Dirección: {d['direccion']}\n" if d["direccion"] else "")
+                      + (d["notas"] or "") + "\n(vía llamada con Daniela)"}
+            if d["inicio"]:
+                cuerpo["starts_at"] = d["inicio"]
+            try:
+                import httpx
+                base = f"http://127.0.0.1:{os.environ.get('PORT', '7860')}"
+                async with httpx.AsyncClient(timeout=12) as c:
+                    r = await c.post(base + ("/api/v1/calendar/book" if d["inicio"] else "/api/appointments"), json=cuerpo,
+                                     headers={"x-internal-token": os.environ.get("INTERNAL_TOKEN", "")})
+                    if r.status_code == 409:
+                        return {"ok": False, "ocupado": True,
+                                "decir": "Ese horario se acaba de ocupar; ofrece otro con ver_horarios."}
+                    j = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+                    folio = str(j.get("id") or j.get("folio") or "")
+                    estado_cita = "confirmada" if d["inicio"] else "pendiente"
+                    if r.status_code >= 400:
+                        err = f"agenda HTTP {r.status_code}: {str(j)[:120]}"
+            except Exception as e:
+                err = f"agenda: {type(e).__name__}"
+            await _sql("INSERT INTO llamadas_citas (ts, nombre, telefono, direccion, fecha, hora, servicio, notas, modo, estado) "
+                       "VALUES (?,?,?,?,?,?,?,?,?,?)", (int(time.time() * 1000), d["nombre"], tel10, d["direccion"],
+                                                        d["fecha"], d["hora"], d["servicio"],
+                                                        (d["notas"] + (f" · folio {folio}" if folio else "") + (f" · {err}" if err else "")).strip(" ·"),
+                                                        d["modo"], estado_cita or "prueba"))
+            aviso = ("📅 *Cita agendada por Daniela (llamada IA)*\n"
+                     f"👤 {d['nombre'] or 'sin nombre'} · 📞 {tel10 or '—'}\n🛠 {d['servicio'] or '—'}\n"
+                     f"🗓 {d['fecha']} {d['hora']}\n📍 {d['direccion'] or '—'}\n"
+                     + (f"🔖 Folio {folio} · {estado_cita} · ya está en la Agenda del Mando\n" if folio else f"⚠ No entró a la agenda ({err or 'sin folio'}); agéndala tú.\n")
+                     + (f"📝 {d['notas']}" if d["notas"] else ""))
+            env = await _wa_interno(os.environ.get("ADMIN_WA_PHONE", ""), aviso, directo=True)
+            al_cliente = ""
+            if tel10 and folio:
+                al_cliente = await _wa_cliente(tel10, "cita", {"folio": folio, "fecha": d["fecha"], "hora": d["hora"],
+                                                               "servicio": d["servicio"], "nombre": d["nombre"]})
+            return {"ok": True, "guardada": True, "folio": folio, "estado": estado_cita or "por confirmar",
+                    "aviso_ervin": env, "whatsapp_cliente": al_cliente,
+                    "decir": (f"Quedó agendada, folio {folio}; ya le mandé por WhatsApp la confirmación y la app para seguir su visita."
+                              if folio and al_cliente == "enviado" else
+                              "Queda apartada; un asesor se la confirma por WhatsApp antes de la visita.")}
+        if acc == "horarios":
+            try:
+                import httpx
+                base = f"http://127.0.0.1:{os.environ.get('PORT', '7860')}"
+                async with httpx.AsyncClient(timeout=10) as c:
+                    j = (await c.get(base + "/api/v1/calendar/availability?days=10")).json()
+                dias = [{"dia": x.get("etiqueta"), "horas": [{"inicio": h.get("inicio"), "hora": h.get("etiqueta")} for h in (x.get("huecos") or [])]}
+                        for x in (j.get("dias") or []) if x.get("huecos")]
+                return {"ok": True, "dias": dias[:6],
+                        "decir": "Ofrece 2 o 3 opciones concretas; al agendar manda el campo 'inicio' exacto del horario elegido."}
+            except Exception as e:
+                return {"ok": False, "dias": [], "decir": "No pude ver la agenda; toma el día y hora que pida y queda por confirmar."}
+        if acc == "whatsapp":
+            tel10 = re.sub(r"\D", "", str(b.get("telefono") or ""))[-10:]
+            if len(tel10) != 10:
+                return {"ok": False, "decir": "Pide el número de WhatsApp a 10 dígitos."}
+            res = await _wa_cliente(tel10, str(b.get("que") or "pagina"), {"detalle": str(b.get("detalle") or "")[:600]})
+            return {"ok": res == "enviado", "resultado": res,
+                    "decir": "Listo, ya se lo mandé por WhatsApp." if res == "enviado" else "No se pudo mandar; ofrece que un asesor se lo mande."}
+        if acc in ("ordenar_llamada", "siguiente_orden", "orden_resultado", "ordenes"):
+            # v51 · órdenes de llamada saliente: el Mando (o Claude) pide, la PC de Daniela marca
+            await _sql("CREATE TABLE IF NOT EXISTS llamadas_ordenes (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, numero TEXT, "
+                       "negocio TEXT, giro TEXT, estado TEXT DEFAULT 'pendiente', resultado TEXT, tomada_ts INTEGER)")
+            if acc == "ordenar_llamada":
+                num = re.sub(r"\D", "", str(b.get("numero") or ""))[-10:]
+                if len(num) != 10:
+                    return JSONResponse({"ok": False, "error": "número a 10 dígitos"}, 400)
+                await _sql("INSERT INTO llamadas_ordenes (ts, numero, negocio, giro) VALUES (?,?,?,?)",
+                           (int(time.time() * 1000), num, str(b.get("negocio") or "")[:80], str(b.get("giro") or "")[:60]))
+                return {"ok": True, "encolada": True}
+            if acc == "siguiente_orden":
+                lim = int(time.time() * 1000) - 10 * 60 * 1000  # órdenes de más de 10 min ya no se marcan
+                rows = _filas(await _sql("SELECT * FROM llamadas_ordenes WHERE estado='pendiente' AND ts > ? ORDER BY id LIMIT 1", (lim,)))
+                if not rows:
+                    return {"ok": True, "orden": None}
+                o = rows[0]
+                await _sql("UPDATE llamadas_ordenes SET estado='tomada', tomada_ts=? WHERE id=? AND estado='pendiente'",
+                           (int(time.time() * 1000), o["id"]))
+                return {"ok": True, "orden": o}
+            if acc == "orden_resultado":
+                await _sql("UPDATE llamadas_ordenes SET estado=?, resultado=? WHERE id=?",
+                           (str(b.get("estado") or "hecha")[:20], str(b.get("resultado") or "")[:300], int(b.get("id") or 0)))
+                return {"ok": True}
+            return {"ok": True, "ordenes": _filas(await _sql("SELECT * FROM llamadas_ordenes ORDER BY id DESC LIMIT 20"))}
+        if acc == "uso":
+            await _sql("CREATE TABLE IF NOT EXISTS llamadas_uso (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, dia TEXT, motor TEXT, segundos_audio REAL, segundos_llamada REAL, modo TEXT)")
+            await _sql("INSERT INTO llamadas_uso (ts, dia, motor, segundos_audio, segundos_llamada, modo) VALUES (?,?,?,?,?,?)",
+                       (int(time.time() * 1000), time.strftime("%Y-%m-%d"), str(b.get("motor") or "")[:80],
+                        float(b.get("segundos_audio") or 0), float(b.get("segundos_llamada") or 0), str(b.get("modo") or "")[:20]))
+            rows = _filas(await _sql("SELECT motor, ROUND(SUM(segundos_audio)/60.0,1) AS min_audio, COUNT(*) AS llamadas FROM llamadas_uso "
+                                     "WHERE dia = ? GROUP BY motor", (time.strftime("%Y-%m-%d"),)))
+            return {"ok": True, "hoy": rows}
+        if acc == "citas":
+            await _sql("CREATE TABLE IF NOT EXISTS llamadas_citas (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, nombre TEXT, telefono TEXT, direccion TEXT, fecha TEXT, hora TEXT, servicio TEXT, notas TEXT, modo TEXT, estado TEXT DEFAULT 'prueba')")
+            return {"ok": True, "citas": _filas(await _sql("SELECT * FROM llamadas_citas ORDER BY id DESC LIMIT 20"))}
+        return JSONResponse({"ok": False, "error": "accion desconocida"}, 400)
 
     @app.get("/api/llamsim/escenarios")
     async def _esc(request: Request):
