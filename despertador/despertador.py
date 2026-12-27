@@ -8,9 +8,9 @@ Sólo usa la biblioteca estándar de Python.
 """
 import json
 import os
+import re
 import socket
 import time
-import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
@@ -18,9 +18,12 @@ H = os.path.expanduser("~")
 CFG = os.path.join(H, "despertador.json")
 HECHAS = os.path.join(H, "despertador_hechas.json")
 LOG = os.path.join(H, "despertador.log")
-API = "https://api.github.com/repos/ervinhernandez1995-star/Energya/contents/orden.json?ref=pc-control"
+# Sin la API de GitHub: sin cuenta sólo permite 60 consultas por hora por casa, y la PC ya usa ~40.
+# Se pregunta el último commit de la rama (como «git ls-remote») y sólo si cambió se baja la orden.
+REFS = "https://github.com/ervinhernandez1995-star/Energya.git/info/refs?service=git-upload-pack"
+RAW = "https://raw.githubusercontent.com/ervinhernandez1995-star/Energya/{sha}/orden.json"
 ESTADO = "https://barolt666-mando-central-agentes-2.hf.space/api/pc/estado"
-CADA_S = 30            # revisar la orden cada 30 s (las respuestas 304 no gastan cuota de GitHub)
+CADA_S = 30            # revisar cada 30 s
 EDAD_MAX_S = 12 * 3600  # una orden de despertar de hace más de 12 h ya no se ejecuta
 
 
@@ -54,24 +57,26 @@ def marcar(oid: str) -> None:
         json.dump(h, f)
 
 
-def leer_orden(etag):
-    req = urllib.request.Request(API, headers={"User-Agent": "energya-despertador",
-                                               "Accept": "application/vnd.github.raw"})
-    if etag:
-        req.add_header("If-None-Match", etag)
-    try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            return 200, r.headers.get("ETag"), json.loads(r.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        return e.code, etag, None
+def _get(url: str, agente: str = "energya-despertador") -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": agente})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return r.read()
 
 
-def pc_despierta() -> bool:
+def ultimo_commit() -> str:
+    m = re.search(rb"([0-9a-f]{40}) refs/heads/pc-control\b", _get(REFS, "git/2.40"))
+    if not m:
+        raise RuntimeError("no encontré la rama pc-control")
+    return m.group(1).decode()
+
+
+def pc_despierta(desde: float) -> bool:
+    """True sólo si la PC mandó una señal de vida DESPUÉS de «desde» (una señal vieja no cuenta)."""
     try:
-        req = urllib.request.Request(ESTADO, headers={"User-Agent": "energya-despertador"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            d = json.loads(r.read().decode("utf-8"))
-        return bool(d.get("en_linea")) and float(d.get("hace_s") or 9999) < 240
+        d = json.loads(_get(ESTADO).decode("utf-8"))
+        hace = d.get("hace_s")
+        return (str(d.get("estado", "")).startswith("despierta") and hace is not None
+                and float(hace) < time.time() - desde)
     except Exception:
         return False
 
@@ -109,17 +114,15 @@ def despertar(o, cfg) -> None:
         log(f"orden {oid} demasiado vieja; la ignoro")
         marcar(oid)
         return
-    if pc_despierta():
-        log(f"orden {oid}: la PC ya estaba despierta")
-        marcar(oid)
-        return
+    # Siempre se manda el aviso: si la PC ya está despierta no le hace nada.
+    inicio = time.time()
     log(f"orden {oid}: despertando la PC ({cfg.get('mac')})")
-    for intento in range(1, 9):                       # hasta ~4 min
+    for intento in range(1, 13):                      # hasta ~6 min
         n = paquete_magico(cfg["mac"], cfg.get("destinos") or ["255.255.255.255"])
         log(f"  intento {intento}: {n} paquetes mágicos enviados")
         for _ in range(6):
             time.sleep(5)
-            if pc_despierta():
+            if pc_despierta(inicio):
                 log(f"orden {oid}: PC DESPIERTA ✅")
                 marcar(oid)
                 return
@@ -133,12 +136,17 @@ def main() -> None:
         log("falta despertador.json con la MAC de la PC")
         return
     log(f"despertador activo · MAC {cfg['mac']} · destinos {cfg.get('destinos')}")
-    etag, orden = None, None
+    sha, orden, fallos = None, None, 0
     while True:
         try:
-            st, etag2, data = leer_orden(etag)
-            if st == 200 and isinstance(data, dict):
-                etag, orden = etag2, data
+            nuevo = ultimo_commit()
+            if nuevo != sha:
+                orden = json.loads(_get(RAW.format(sha=nuevo)).decode("utf-8"))
+                sha = nuevo
+                log(f"orden actual: {orden.get('id')} ({orden.get('accion')})")
+            if fallos:
+                log(f"internet de vuelta tras {fallos} intentos")
+                fallos = 0
             o = orden
             if (o and o.get("accion") == "despertar" and o.get("id")
                     and o["id"] not in leer_json(HECHAS, [])):
@@ -148,7 +156,9 @@ def main() -> None:
                 log(f"prueba {o['id']}: {n} paquetes enviados (la PC ya despierta no hace nada)")
                 marcar(o["id"])
         except Exception as e:
-            log(f"error: {e!r}")
+            fallos += 1
+            if fallos in (1, 10) or fallos % 120 == 0:   # sin llenar el registro si se va el internet
+                log(f"error ({fallos}): {e!r}")
         time.sleep(CADA_S)
 
 
