@@ -80,7 +80,7 @@ h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.025em;margin
 h2{font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--fg);margin:28px 0 12px}
 .tag{display:inline-block;margin-top:18px;font-size:13px;font-weight:500;color:var(--fg3)}
 .k{font-size:12.5px;color:var(--fg3);font-weight:500}
-.big{font-size:24px;font-weight:600;letter-spacing:-.02em;font-family:var(--mono);font-feature-settings:"tnum"}
+.big{font-size:24px;font-weight:500;letter-spacing:-.02em;font-family:var(--mono);font-feature-settings:"tnum"}
 .muted{color:var(--fg3);font-size:13px;line-height:1.5}
 .muted a{color:var(--fg2)}
 
@@ -229,11 +229,11 @@ details.blk[open]>summary{margin-bottom:12px}
 .jor{display:flex;align-items:center;gap:14px}
 .jor .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--s3);font-size:22px;flex:none;color:var(--fg2)}
 .jor.on .ic{background:var(--acc-soft);color:var(--acc)}
-.accs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
-.accs button,.accs a{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:15px 14px;border-radius:var(--r-card);background:var(--s1);border:1px solid var(--line);transition:transform .2s var(--ease)}
+.accs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+.accs button,.accs a{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:15px clamp(8px,2.8vw,14px);border-radius:var(--r-card);background:var(--s1);border:1px solid var(--line);transition:transform .2s var(--ease)}
 .accs button:active,.accs a:active{transform:scale(.97)}
 .accs .ph{font-size:23px}
-.accs span{font-size:13.5px;font-weight:500;line-height:1.25}
+.accs span{font-size:clamp(11.5px,3.35vw,14px);font-weight:500;line-height:1.25}
 .lista{background:var(--s1);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
 .fila{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;cursor:pointer;color:var(--fg);text-decoration:none}
 .fila:last-child{border-bottom:0}
@@ -298,7 +298,7 @@ details.blk[open]>summary{margin-bottom:12px}
 <script src="/campo/imagenes.js?v=6"></script>
 <script src="/campo/motor.js?v=6"></script>
 <script src="/campo/pdf.js?v=6"></script>
-<script src="/campo/app-presupuestos.js?v=6"></script>
+<script src="/campo/app-presupuestos.js?v=7"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
    ENERGYA CAMPO · app de asociados (PWA)
@@ -644,7 +644,7 @@ VISTAS.inicio = async m => {
   </div>
   <div class="grid2">
     <div class="card"><div class="k">Visitas por atender</div><div class="big">${asig.length}</div></div>
-    <div class="card"><div class="k">Aceptado este mes</div><div class="big" style="font-size:20px">${money(vendido)}</div></div>
+    <div class="card"><div class="k">Aceptado este mes</div><div class="big">${money(vendido)}</div></div>
     <div class="card"><div class="k">Levantamientos</div><div class="big">${levs.length}</div></div>
     <div class="card"><div class="k">Presupuestos</div><div class="big">${pres.length}</div></div>
   </div>
@@ -807,7 +807,7 @@ VISTAS.mapa = async m => {
 /* ── avisos / mensajes ── */
 VISTAS.mensajes = async m => {
   const ms=(await DB.todos('mensajes')).sort((a,b)=>b.ts-a.ts);
-  m.innerHTML=`<span class="tag">Avisos</span><h1>Avisos y mensajes</h1>
+  m.innerHTML=`<span class="tag">Equipo</span><h1>Avisos y mensajes</h1>
    ${S.yo.rol==='coordinador'?`<div class="card"><label class="f"><span>Mensaje para el equipo</span><textarea class="i" id="msT"></textarea></label>
      <button class="btn solid" id="msE"><i class="ph ph-paper-plane-tilt"></i>Enviar a todos</button></div>`:''}
    <div id="msL">${ms.length?'':'<div class="vacio"><i class="ph ph-bell"></i>Sin avisos. Aquí llegan las visitas nuevas que agenda Daniela y los mensajes de coordinación.</div>'}</div>`;

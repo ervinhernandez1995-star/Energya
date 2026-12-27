@@ -37,15 +37,15 @@ function migrar(p){
 async function vistaPresupuestos(m){
   const aj = await ajustes();
   const lista = (await DB.todos('presupuestos')).map(migrar).sort((a,b)=>(b.ts_mod||b.ts)-(a.ts_mod||a.ts));
-  m.innerHTML = `<span class="tag">Presupuestos</span><h1>Presupuestos</h1>
-   <div class="grid2"><button class="btn solid" id="pNuevo">+ Nuevo</button><button class="btn" id="pPlant">Desde plantilla</button></div>
+  m.innerHTML = `<span class="tag">Cotizaciones a clientes</span><h1>Presupuestos</h1>
+   <div class="grid2"><button class="btn solid" id="pNuevo"><i class="ph ph-plus"></i>Nuevo</button><button class="btn" id="pPlant">Desde plantilla</button></div>
    <div class="row wrap" style="margin-top:10px"><input class="i grow" id="pBus" placeholder="Buscar cliente o folio…" style="min-height:40px"></div>
    <div id="pLista" style="margin-top:12px"></div>`;
   $('#pNuevo').onclick = ()=>editarPresupuesto();
   $('#pPlant').onclick = ()=>elegirPlantilla();
   const pintar = ()=>{ const q = sinAcentos($('#pBus').value); const l=$('#pLista'); l.innerHTML='';
     const fl = lista.filter(p=>!q || sinAcentos(p.cliente+' '+p.folio+' '+(p.titulo||'')).includes(q));
-    if(!fl.length){ l.innerHTML = '<p class="muted">'+(lista.length?'Nada coincide.':'Aún no hay presupuestos. Empieza con "+ Nuevo" o con la plantilla.')+'</p>'; return; }
+    if(!fl.length){ l.innerHTML = '<div class="vacio"><i class="ph ph-receipt"></i>'+(lista.length?'Ningún presupuesto coincide con la búsqueda.':'Aún no hay presupuestos. Crea uno nuevo o parte de una plantilla.')+'</div>'; return; }
     fl.forEach(p=>{ const z = ZONAS.find(z=>z.id===p.zona); const c=document.createElement('div'); c.className='card click';
       c.innerHTML=`<div class="row"><div class="grow"><b>${esc(p.folio)} · ${esc(p.cliente||'Sin cliente')}</b>
         <div class="muted">${esc(p.titulo||'')}</div>

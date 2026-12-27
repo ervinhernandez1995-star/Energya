@@ -54,7 +54,7 @@ a{color:inherit;text-decoration:none}
 .lugar .ph{color:var(--fg)}
 
 /* tipografía */
-.t1{font-size:30px;line-height:1.12;font-weight:600;letter-spacing:-.025em;margin:22px 0 8px}
+.t1{text-wrap:balance;font-size:30px;line-height:1.12;font-weight:600;letter-spacing:-.025em;margin:22px 0 8px}
 .t2{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:32px 0 12px}
 .lead{color:var(--fg2);margin:0 0 20px;max-width:42ch}
 .small{font-size:13px;color:var(--fg3);line-height:1.5}
@@ -77,11 +77,11 @@ a{color:inherit;text-decoration:none}
 .buscar .ph{font-size:20px;color:var(--fg)}
 
 /* servicios */
-.svc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
-.svc button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:16px 14px;border-radius:var(--r-card);background:var(--s1);border:1px solid var(--line);transition:transform .2s var(--ease),border-color .2s}
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px}
+.svc button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px clamp(8px,2.9vw,14px);border-radius:var(--r-card);background:var(--s1);border:1px solid var(--line);transition:transform .2s var(--ease),border-color .2s}
 .svc button:active{transform:scale(.97)}
 .svc .ph{font-size:24px}
-.svc span{font-size:13.5px;font-weight:500;line-height:1.25}
+.svc span{font-size:clamp(11.5px,3.35vw,14px);font-weight:500;line-height:1.25}
 
 /* urgencia */
 .urg{display:flex;align-items:center;gap:14px;margin-top:12px;padding:16px 18px;border-radius:var(--r-card);background:var(--red-soft);border:1px solid rgba(242,109,109,.28);width:100%;cursor:pointer;text-align:left;color:var(--fg)}
@@ -319,7 +319,7 @@ textarea.in{min-height:96px;resize:vertical}
 <main class="wrap">
 
   <section class="vista on" id="v-inicio" aria-label="Inicio">
-    <h1 class="t1" id="saludo">Hola.</h1>
+    <h1 class="t1" id="saludo">Servicios para tu casa o negocio</h1>
     <p class="lead">Electricidad, cámaras, plomería e internet. Con técnicos identificados y garantía por escrito.</p>
     <button class="buscar" type="button" data-ir="cotizar"><i class="ph ph-magnifying-glass"></i>¿Qué necesitas arreglar o instalar?</button>
     <div id="vivoBox"></div>
@@ -625,7 +625,7 @@ function hora12(h){ if(!h) return ''; var hh = +h.slice(0, 2); return (hh % 12 |
 function fechaBonita(iso){ if(!iso) return 'Fecha por confirmar'; var p = partes(iso); return DIAS[p.d.getDay()] + ' ' + p.dia + ' de ' + MESES[p.mes] + (p.h ? ', ' + hora12(p.h) : ''); }
 function pintarInicio(){
   var h = new Date().getHours();
-  $('#saludo').textContent = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + (perfil.nom ? ', ' + perfil.nom.split(' ')[0] : '') + '.';
+  $('#saludo').textContent = perfil.nom ? 'Hola, ' + perfil.nom.split(' ')[0] : 'Servicios para tu casa o negocio';
   $('#svcGrid').innerHTML = Object.keys(T.SERVICIOS).map(function(k){ return '<button type="button" data-svc="' + k + '"><i class="ph ' + ICON[k] + '"></i><span>' + esc(CORTO[k]) + '</span></button>'; }).join('');
   $('#conf').innerHTML = [['ph-file-text','Presupuesto por escrito','No pagas nada que no hayas aprobado.'],['ph-identification-badge','Técnico identificado','Recibes su nombre y foto antes de la visita.'],['ph-shield-check','Garantía por escrito','6 meses en mano de obra y 1 año en materiales.']]
     .map(function(c){ return '<div><i class="ph ' + c[0] + '"></i><div><b>' + c[1] + '</b><small>' + c[2] + '</small></div></div>'; }).join('');
