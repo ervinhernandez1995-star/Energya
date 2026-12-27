@@ -105,6 +105,14 @@ form .ancho{margin-top:20px}
         <div class="seguro"><i class="ph ph-shield-check" aria-hidden="true"></i><p>ENERGYA nunca te pedirá tu NIP, contraseña ni códigos. Antes de transferir, verifica que el beneficiario coincida con el que aparece aquí.</p></div>
       </section>
 
+      <section id="resp" aria-labelledby="respT" hidden>
+        <h2 id="respT">Pago con Mercado Pago</h2>
+        <p class="tenue">Por ahora recibimos tu pago aquí. Escribe el monto exacto y, si te pide una descripción, pon el folio.</p>
+        <dl class="card datos" id="respD"></dl>
+        <a class="btn ancho verde" id="respA" target="_blank" rel="noopener noreferrer" style="margin-top:12px">Ir a Mercado Pago</a>
+        <p class="tenue" id="respP" hidden style="margin-top:12px">En un cobro real, aquí aparece el botón para pagar.</p>
+      </section>
+
       <div class="otras" id="otras">
         <p id="codi" hidden>Prefiero CoDi: <a class="enlace" id="codiWa" target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a> y te mandamos el cobro CoDi desde nuestro banco.</p>
         <p id="efectivo" hidden>También puedes pagar en efectivo al técnico; pide tu recibo.</p>
@@ -112,15 +120,15 @@ form .ancho{margin-top:20px}
       </div>
 
       <section id="yaSec" aria-labelledby="yaT">
-        <h2 id="yaT">Ya transferí</h2>
+        <h2 id="yaT">Ya pagué</h2>
         <form class="card" id="aviso" novalidate>
-          <p class="tenue">Envíanos los datos de tu transferencia para confirmarla.</p>
-          <label for="clave">Clave de rastreo</label>
+          <p class="tenue">Envíanos los datos de tu pago para confirmarlo.</p>
+          <label for="clave" id="claveL">Clave de rastreo</label>
           <input id="clave" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" aria-describedby="claveA avisoN" required>
           <p class="tenue" id="claveA" style="margin:8px 0 0">Viene en el comprobante de tu banco. De 6 a 30 letras y números.</p>
           <label for="banco">Banco desde el que pagaste</label>
           <input id="banco" autocomplete="off" maxlength="40" required>
-          <label for="fecha">Fecha de la transferencia</label>
+          <label for="fecha">Fecha del pago</label>
           <input id="fecha" type="date" required>
           <button class="btn ancho verde" type="submit" id="enviar">Avisar que ya pagué</button>
           <p class="nota" id="avisoN" role="alert"></p>
@@ -135,7 +143,7 @@ form .ancho{margin-top:20px}
 (function(){
 'use strict';
 var API = 'https://barolt666-mando-central-agentes-2.hf.space/api/cobros/publico/', WA = '525561840533';
-var HOSTS = ['mercadopago.com.mx', 'www.mercadopago.com.mx', 'mpago.la', 'mpago.li'];
+var HOSTS = ['link.mercadopago.com.mx', 'mercadopago.com.mx', 'www.mercadopago.com.mx', 'mpago.la', 'mpago.li'];
 var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 var $ = function(id){ return document.getElementById(id); };
 var token = new URLSearchParams(location.search).get('c') || '';
@@ -189,7 +197,7 @@ function dato(nombre, visible, copia, opciones){
       clearTimeout(b._t); b._t = setTimeout(function(){ b.textContent = 'Copiar'; txt('vivo', ''); }, 2500);
     }, function(){ b.textContent = 'No se copió'; txt('vivo', 'No se pudo copiar. Selecciona el dato y cópialo a mano.'); });
   });
-  caja.appendChild(dt); caja.appendChild(dd); fila.appendChild(caja); fila.appendChild(b); $('datos').appendChild(fila);
+  caja.appendChild(dt); caja.appendChild(dd); fila.appendChild(caja); fila.appendChild(b); $((opciones && opciones.en) || 'datos').appendChild(fila);
 }
 function copiarViejo(t){
   var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0';
@@ -217,7 +225,7 @@ function pintar(){
   txt('monto', pesos(c.monto_centavos)); txt('moneda', c.moneda || 'MXN');
   txt('concepto', c.concepto); txt('meta', c.folio ? 'Folio ' + c.folio : '');
   $('estado').className = 'card estado ' + e[0]; $('estadoI').className = 'ph ' + e[1]; txt('estadoT', e[2]); txt('estadoM', e[3]);
-  ver('estadoWa', c.estado === 'vencido' || !ESTADOS[c.estado] || (c.estado === 'pendiente' && !d));
+  ver('estadoWa', c.estado === 'vencido' || !ESTADOS[c.estado] || (c.estado === 'pendiente' && !d && !urlTarjeta(m.respaldo)));
   $('estadoWa').href = wa('Hola ENERGYA, sobre mi cobro ' + (c.folio || '') + ': ');
 
   var pendiente = c.estado === 'pendiente';
@@ -234,7 +242,17 @@ function pintar(){
     dato('Referencia', d.referencia, String(d.referencia), { mono:true });
     dato('Concepto de pago', d.concepto_pago, String(d.concepto_pago), { mono:true });
   }
-  ver('yaSec', !!d && m.spei !== false);
+  var ur = urlTarjeta(m.respaldo), hayR = !!m.respaldo && !!ur;
+  ver('resp', hayR); ver('respA', hayR && !prueba); ver('respP', hayR && prueba); $('respD').textContent = '';
+  if(hayR){
+    if(!prueba) $('respA').href = ur; else $('respA').removeAttribute('href');
+    dato('Monto exacto', pesos(c.monto_centavos), (c.monto_centavos / 100).toFixed(2), { mono:true, en:'respD' });
+    dato('Folio', c.folio, String(c.folio), { mono:true, en:'respD' });
+  }
+  txt('claveL', hayR ? 'Número de operación' : 'Clave de rastreo');
+  txt('claveA', hayR ? 'Viene en tu comprobante de Mercado Pago. De 6 a 30 letras y números.' : 'Viene en el comprobante de tu banco. De 6 a 30 letras y números.');
+  if(hayR && !$('banco').value) $('banco').value = 'Mercado Pago';
+  ver('yaSec', hayR || (!!d && m.spei !== false));
   ver('codi', m.codi === true); $('codiWa').href = wa('Hola ENERGYA, prefiero pagar con CoDi el cobro ' + (c.folio || '') + '.');
   ver('efectivo', m.efectivo === true);
   var url = prueba ? '' : urlTarjeta(m.tarjeta);
@@ -245,9 +263,9 @@ $('aviso').addEventListener('submit', function(ev){
   ev.preventDefault();
   var clave = $('clave').value.replace(/\s/g, ''), banco = $('banco').value.trim(), dia = $('fecha').value, mal = null, por = '';
   ['clave','banco','fecha'].forEach(function(id){ $(id).removeAttribute('aria-invalid'); });
-  if(!/^[A-Za-z0-9]{6,30}$/.test(clave)){ mal = 'clave'; por = 'La clave de rastreo lleva de 6 a 30 letras y números.'; }
+  if(!/^[A-Za-z0-9]{6,30}$/.test(clave)){ mal = 'clave'; por = $('claveL').textContent + ': escribe de 6 a 30 letras y números.'; }
   else if(!banco){ mal = 'banco'; por = 'Escribe el banco desde el que pagaste.'; }
-  else if(!dia || dia > hoyMx()){ mal = 'fecha'; por = 'Elige la fecha de tu transferencia, no posterior a hoy.'; }
+  else if(!dia || dia > hoyMx()){ mal = 'fecha'; por = 'Elige la fecha de tu pago, no posterior a hoy.'; }
   txt('avisoN', por);
   if(mal){ $(mal).setAttribute('aria-invalid', 'true'); $(mal).focus(); return; }
   var b = $('enviar'); b.disabled = true; b.textContent = 'Enviando';
