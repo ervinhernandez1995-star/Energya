@@ -161,6 +161,13 @@ textarea.in{min-height:96px;resize:vertical}
 .serv .gar div{padding:10px 12px;border-radius:12px;background:var(--s2);font-size:12px;color:var(--fg3)}
 .serv .gar b{display:block;color:var(--fg);font-family:var(--mono);font-size:13px;font-weight:500;margin-top:2px}
 .serv .acc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pagos{margin-bottom:24px}
+.pagos .t2{margin-top:0}
+.pagos .serv b{overflow-wrap:anywhere;min-width:0}
+.pagos .serv{grid-template-columns:minmax(0,1fr) auto}
+.pagos .serv .meta{color:var(--fg2)}
+.pagos .btn{grid-column:1/-1;margin-top:10px;min-height:44px}
+.pagos .btn:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .serv .acc button{all:unset;cursor:pointer;padding:8px 13px;border-radius:999px;background:var(--s2);border:1px solid var(--line);font-size:13px}
 .vacio{text-align:center;padding:36px 20px}
 .vacio .ph{font-size:36px;color:var(--fg3)}
@@ -372,6 +379,7 @@ textarea.in{min-height:96px;resize:vertical}
   <section class="vista" id="v-servicios" aria-label="Mis servicios">
     <h1 class="t1">Tus servicios</h1>
     <p class="lead">Estado de cada visita y vigencia de tu garantía.</p>
+    <div id="pagosBox"></div>
     <div id="svcLista"></div>
     <div style="height:12px"></div>
     <button class="btn sec" type="button" data-abrir="folio"><i class="ph ph-plus"></i>Agregar con número de folio</button>
@@ -757,7 +765,8 @@ function pintarServicios(refrescar){
       '<button type="button" data-a="wa" data-i="' + i + '">WhatsApp</button><button type="button" data-a="quitar" data-i="' + i + '">Ocultar</button></div></div>';
   }).join('');
   $('#punto').hidden = !citas.some(function(c){ return c.status === 'confirmada' && c.starts_at >= ahoraMx(); });
-  pintarRecos();
+  pintarRecos(); pintarPagos();
+  if(refrescar) traerCobros();
   if(refrescar) citas.forEach(function(c){
     if(!c.id || c.id === '—' || !c.tel) return;
     api('/api/app/cita', { id: c.id, tel: c.tel }).then(function(r){
@@ -777,6 +786,41 @@ $('#svcLista').addEventListener('click', function(e){
   if(a === 'garantia') return mensaje('garantia', 'Reportar un problema', 'Cuéntanos qué pasó. Si está cubierto por la garantía, la revisión y la reparación no tienen costo.', c);
   if(a === 'calificar') return calificar(c);
 });
+/* pagos: cobros de tus visitas, solo en memoria */
+var COBROS = {};
+var ETQ_PAGO = { pendiente:['Pendiente','am'], reportado:['En confirmación','am'], pagado:['Pagado','ok'], cancelado:['Cancelado','rd'], vencido:['Vencido','rd'] };
+function traerCobros(){
+  citas.forEach(function(c){
+    if(!c.id || c.id === '—' || !c.tel) return;
+    var id = String(c.id);
+    api('/api/app/cobros', { tel: c.tel, folio: id }).then(function(r){
+      if(!r.ok || !Array.isArray(r.cobros)) return;
+      COBROS[id] = r.cobros; pintarPagos();
+    }).catch(function(){});
+  });
+}
+function nodo(tag, clase, texto){ var n = document.createElement(tag); if(clase) n.className = clase; if(texto != null) n.textContent = texto; return n; }
+function pintarPagos(){
+  var caja = $('#pagosBox'), vistos = {}, lista = [];
+  citas.forEach(function(c){ (COBROS[String(c.id)] || []).forEach(function(p){
+    if(!p || !/^[A-Za-z0-9_-]{20,64}$/.test(p.token) || vistos[p.token]) return;
+    vistos[p.token] = 1; lista.push(p);
+  }); });
+  caja.textContent = ''; caja.className = lista.length ? 'pagos' : '';
+  if(!lista.length) return;
+  caja.appendChild(nodo('h2', 't2', 'Pagos'));
+  lista.forEach(function(p){
+    var e = ETQ_PAGO[p.estado] || ['Por confirmar',''], card = nodo('div', 'card serv');
+    card.appendChild(nodo('b', '', p.concepto || 'Servicio'));
+    card.appendChild(nodo('span', 'chip ' + e[1], e[0]));
+    var meta = nodo('div', 'meta'); meta.appendChild(nodo('span', 'mono', (Number(p.monto_centavos) / 100).toLocaleString('es-MX', { style:'currency', currency:'MXN' })));
+    if(p.folio) meta.appendChild(document.createTextNode(' · ' + p.folio));
+    card.appendChild(meta);
+    var a = nodo('a', p.estado === 'pendiente' ? 'btn' : 'btn sec', p.estado === 'pendiente' ? 'Pagar' : 'Ver detalle');
+    a.href = '/pagar/?c=' + p.token; card.appendChild(a);
+    caja.appendChild(card);
+  });
+}
 function pintarRecos(){
   $('#recos').innerHTML = [['ph-plug','Revisión eléctrica','Cada año'],['ph-drop','Limpieza de cisterna y tinaco','Cada 6 meses'],['ph-security-camera','Revisión de cámaras','Cada año'],['ph-lightning','Tierra física y supresor de picos','Cada 2 años']]
     .map(function(r){ return '<button class="fila" type="button" data-abrir="agendar"><span class="ic"><i class="ph ' + r[0] + '"></i></span><div><b>' + r[1] + '</b><small>' + r[2] + '</small></div><i class="ph ph-caret-right"></i></button>'; }).join('');
