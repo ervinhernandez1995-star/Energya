@@ -1,6 +1,6 @@
 /* ENERGYA Campo · service worker: la app abre sin señal; los datos viven en IndexedDB */
-const CACHE = 'energya-campo-v12';
-const BASICO = ['/campo/', '/campo/index.html', '/campo/manifest.webmanifest', '/campo/icono-192.png', '/campo/iconos.css?v=34', '/mi/assets/Phosphor.woff2', '/mi/assets/Phosphor-Fill.woff2', '/mi/assets/geist-sans-latin-400-normal.woff2', '/mi/assets/geist-sans-latin-600-normal.woff2',
+const CACHE = 'energya-campo-v13';
+const BASICO = ['/campo/', '/campo/index.html', '/campo/manifest.webmanifest', '/campo/icono-192.png', '/campo/iconos.css?v=35', '/mi/assets/Phosphor.woff2', '/mi/assets/Phosphor-Fill.woff2', '/mi/assets/geist-sans-latin-400-normal.woff2', '/mi/assets/geist-sans-latin-600-normal.woff2',
   '/campo/imagenes.js?v=6', '/campo/motor.js?v=6', '/campo/pdf.js?v=6', '/campo/app-presupuestos.js?v=7',
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',

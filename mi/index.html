@@ -161,6 +161,7 @@ textarea.in{min-height:96px;resize:vertical}
 .serv .gar div{padding:10px 12px;border-radius:12px;background:var(--s2);font-size:12px;color:var(--fg3)}
 .serv .gar b{display:block;color:var(--fg);font-family:var(--mono);font-size:13px;font-weight:500;margin-top:2px}
 .serv .acc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#pagoMarco{display:block;width:100%;height:calc(86dvh - 60px);border:0;margin-top:34px;background:var(--bg)}
 .pagos{margin-bottom:24px}
 .pagos .t2{margin-top:0}
 .pagos .serv b{overflow-wrap:anywhere;min-width:0}
@@ -522,6 +523,11 @@ textarea.in{min-height:96px;resize:vertical}
   <div class="campo"><input class="in" id="zoIn" placeholder="Colonia o alcaldía" autocomplete="off" aria-label="Colonia o alcaldía"><div class="sug" id="zoSug" hidden></div></div>
 </div></div>
 
+<div class="hoja" id="h-pago" role="dialog" aria-modal="true" aria-label="Pagar"><div class="wrap">
+  <div class="agarre"></div><button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><i class="ph ph-x"></i></button>
+  <iframe id="pagoMarco" title="Tu pago" allow="clipboard-write"></iframe>
+</div></div>
+
 <div class="hoja" id="h-msg" role="dialog" aria-modal="true" aria-labelledby="msgT"><div class="wrap">
   <div class="agarre"></div><button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><i class="ph ph-x"></i></button>
   <h3 id="msgT">Mensaje</h3><p class="small" id="msgSub"></p>
@@ -600,7 +606,7 @@ function abrir(id, datos){
   if(id === 'folio') $('#foTel').value = perfil.tel || '';
   if(id === 'zona') setTimeout(function(){ $('#zoIn').focus(); }, 250);
 }
-function cerrar(){ if(abierta) abierta.classList.remove('on'); abierta = null; $('#velo').classList.remove('on'); document.body.style.overflow = ''; }
+function cerrar(){ if(abierta){ abierta.classList.remove('on'); if(abierta.id === 'h-pago'){ $('#pagoMarco').src = 'about:blank'; traerCobros(); } } abierta = null; $('#velo').classList.remove('on'); document.body.style.overflow = ''; }
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cerrar(); });
 if('IntersectionObserver' in window){ var cent = document.createElement('div'); cent.style.height = '1px'; document.body.prepend(cent);
   new IntersectionObserver(function(e){ $('#top').classList.toggle('sombra', !e[0].isIntersecting); }).observe(cent); }
@@ -818,6 +824,7 @@ function pintarPagos(){
     card.appendChild(meta);
     var a = nodo('a', p.estado === 'pendiente' ? 'btn' : 'btn sec', p.estado === 'pendiente' ? 'Pagar' : 'Ver detalle');
     a.href = '/pagar/?c=' + p.token; card.appendChild(a);
+    a.addEventListener('click', function(e){ if(e.ctrlKey || e.metaKey) return; e.preventDefault(); $('#pagoMarco').src = a.href; abrir('pago'); });
     caja.appendChild(card);
   });
 }

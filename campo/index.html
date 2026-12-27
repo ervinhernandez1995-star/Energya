@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="/campo/icono-192.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preload" href="/mi/assets/geist-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/campo/iconos.css?v=34">
+<link rel="stylesheet" href="/campo/iconos.css?v=35">
 <style>
 @font-face{font-family:"Geist";src:url(/mi/assets/geist-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Geist";src:url(/mi/assets/geist-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
@@ -229,7 +229,9 @@ details.blk[open]>summary{margin-bottom:12px}
 .jor{display:flex;align-items:center;gap:14px}
 .jor .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--s3);font-size:22px;flex:none;color:var(--fg2)}
 .jor.on .ic{background:var(--acc-soft);color:var(--acc)}
-.accs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+.qrb{display:block;width:min(72vw,280px);height:auto;aspect-ratio:1;margin:16px auto;border-radius:16px;background:#fff}
+.monto{font-size:36px;font-weight:600;letter-spacing:-.03em;margin:4px 0}
+.accs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
 .accs button,.accs a{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:15px clamp(8px,2.8vw,14px);border-radius:var(--r-card);background:var(--s1);border:1px solid var(--line);transition:transform .2s var(--ease)}
 .accs button:active,.accs a:active{transform:scale(.97)}
 .accs .ph{font-size:23px}
@@ -654,6 +656,7 @@ VISTAS.inicio = async m => {
   <div class="accs">
     <button id="bNuevoLev"><i class="ph ph-clipboard-text"></i><span>Nuevo levantamiento</span></button>
     <button id="bNuevoPre"><i class="ph ph-receipt"></i><span>Nuevo presupuesto</span></button>
+    <button id="bCobros"><i class="ph ph-qr-code"></i><span>Cobros</span></button>
     <button id="bAses"><i class="ph ph-sparkle"></i><span>Asesor y jefe</span></button>
   </div>
   ${coord?`<h2>Coordinación</h2><div class="lista">
@@ -688,6 +691,7 @@ VISTAS.inicio = async m => {
   if($('#bCat')) $('#bCat').onclick = editarCatalogo;
   if($('#bAj')) $('#bAj').onclick = editarAjustes;
   $('#bAses').onclick = ()=>ir('asesor');
+  $('#bCobros').onclick = ()=>ir('cobros');
   $('#bComo').onclick = comoSeCalcula;
   if($('#bEquipo')) $('#bEquipo').onclick = editarEquipo;
   const l=$('#lAsig');
@@ -702,11 +706,57 @@ async function verAsignacion(a){
    <div class="row wrap" style="margin-top:12px">
     ${a.lat?`<a class="btn" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}"><i class="ph ph-navigation-arrow"></i>Navegar</a>`:a.direccion?`<a class="btn" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.direccion)}"><i class="ph ph-navigation-arrow"></i>Navegar</a>`:''}
     <button class="btn" data-e="en_camino">En camino</button><button class="btn ok" data-e="en_sitio">Llegué</button>
-    <button class="btn solid" data-l>Hacer levantamiento</button><button class="btn dim" data-e="terminada">Terminada</button></div>`);
+    <button class="btn solid" data-l>Hacer levantamiento</button><button class="btn" data-c><i class="ph ph-qr-code"></i>Cobrar</button><button class="btn dim" data-e="terminada">Terminada</button></div>`);
   if(a.cita_id) fotosDeVisita(a.cita_id, sh);
   sh.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{ a.estado=b.dataset.e; a.ts_estado=Date.now(); await DB.put('asignaciones',a);
     encolar('asignacion_estado',{id:a.id,estado:a.estado,usuario:S.yo.usuario,ts:a.ts_estado,ubic:S.ultima||null}); cerrarHoja(); toast(({en_camino:'Marcado en camino',en_sitio:'Llegada registrada',terminada:'Visita terminada'})[a.estado]||'Estado actualizado'); ir('inicio'); });
   sh.querySelector('[data-l]').onclick=()=>{ cerrarHoja(); ir('levantar',{asignacion:a}); };
+  sh.querySelector('[data-c]').onclick=()=>nuevoCobro(a);
+}
+
+/* ── cobros (v64): el asociado crea el cobro y enseña el QR; solo Ervin marca pagado ── */
+const pesos=c=>(c/100).toLocaleString('es-MX',{style:'currency',currency:'MXN'});
+const ETQ_COBRO={pendiente:'Pendiente',reportado:'Por confirmar',pagado:'Pagado',vencido:'Vencido',cancelado:'Cancelado'};
+async function apiCobro(ruta,cuerpo){
+  if(!navigator.onLine) return {ok:false,error:'Necesitas señal para cobrar.'};
+  try{ const r=await fetch(API_BASE+'/api/campo/'+ruta,{method:cuerpo?'POST':'GET',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+S.yo.token},body:cuerpo?JSON.stringify(cuerpo):undefined});
+    if(r.status===401){ sesionInvalida(); return {ok:false,error:'Tu sesión venció.'}; }
+    return await r.json(); }catch(e){ return {ok:false,error:'No hubo respuesta. Revisa en Cobros antes de repetirlo.'}; } }
+VISTAS.cobros = async m => {
+  const coord=S.yo.rol==='coordinador';
+  m.innerHTML=`<span class="tag">Cobros</span><h1>Cobros</h1><p class="muted">${coord?'Puedes crear un cobro aquí o desde una visita.':'Para cobrar, abre la visita asignada y toca Cobrar.'}</p>${coord?'<button class="btn solid" id="cbN" style="margin-top:14px">Nuevo cobro</button>':''}<div id="cbL" style="margin-top:18px"><p class="muted">Cargando</p></div>`;
+  if($('#cbN')) $('#cbN').onclick=()=>nuevoCobro(null);
+  const r=await apiCobro('cobros'), l=$('#cbL'); if(!l||S.vista!=='cobros') return;
+  if(!r.ok){ l.innerHTML=`<p class="muted" role="alert">${esc(r.error)}</p><button class="btn sm" id="cbR" style="margin-top:10px">Reintentar</button>`; $('#cbR').onclick=()=>ir('cobros'); return; }
+  l.innerHTML=r.cobros.length?'':'<div class="vacio"><i class="ph ph-qr-code"></i>Todavía no hay cobros.</div>';
+  r.cobros.forEach(c=>{ const b=document.createElement('button'); b.className='card click'; b.style.cssText='width:100%;text-align:left;color:inherit;font:inherit';
+    b.innerHTML=`<div class="row" style="align-items:flex-start"><div class="grow"><b>${esc(c.concepto)}</b><div class="muted">${esc(c.nombre||'Sin nombre')}, ${esc(c.folio)}${c.prueba?', prueba':''}</div><div class="mono" style="margin-top:4px">${pesos(c.monto_centavos)}</div></div><span class="estado ${c.estado==='pagado'?'e-aceptado':c.estado==='cancelado'||c.estado==='vencido'?'':'e-pendiente'}">${ETQ_COBRO[c.estado]||''}</span></div>`;
+    b.onclick=()=>verCobro(c); l.appendChild(b); });
+};
+function nuevoCobro(a){
+  const sh=hoja(`<span class="tag">Nuevo cobro</span><h1>${esc(a?a.cliente||'Cliente':'Cobrar')}</h1><form id="cbF" novalidate>
+   <label class="f"><span>Monto total</span><input class="i" id="cbM" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+   <label class="f"><span>Qué se cobra</span><input class="i" id="cbC" maxlength="120" value="${esc((a&&a.motivo||'').slice(0,120))}"></label>
+   ${a?'':'<label class="f"><span>Cliente</span><input class="i" id="cbNo" maxlength="60"></label><label class="f"><span>WhatsApp del cliente</span><input class="i" id="cbT" inputmode="tel" maxlength="18"></label>'}
+   <p id="cbE" role="alert" style="color:var(--red);min-height:22px"></p><button class="btn solid full">Crear cobro</button></form>`);
+  $('#cbF').onsubmit=async e=>{ e.preventDefault(); const b=sh.querySelector('form .btn'); if(b.disabled) return; b.disabled=true; $('#cbE').textContent='';
+    const r=await apiCobro('cobro',{asignacion:a?a.id:'',monto:$('#cbM').value,concepto:$('#cbC').value.trim(),nombre:a?'':$('#cbNo').value.trim(),tel:a?'':$('#cbT').value});
+    if(!r.ok){ b.disabled=false; if($('#cbE')) $('#cbE').textContent=r.error||'No se creó el cobro.'; return; }
+    if(r.repetido) toast('Ese cobro ya existía'); verCobro(r.cobro); };
+}
+function verCobro(c){
+  const abierto=c.estado==='pendiente'||c.estado==='vencido';
+  const sh=hoja(`<span class="tag">${esc(c.folio)}</span><div class="monto mono">${pesos(c.monto_centavos)}</div><p style="color:var(--fg2)">${esc(c.concepto)}${c.nombre?', '+esc(c.nombre):''}</p>
+   ${c.estado==='reportado'?'<div class="card" style="margin-top:14px">Falta que Ervin confirme el pago.</div>':c.estado==='pagado'?'<div class="card" style="margin-top:14px">Pago confirmado.</div>':c.estado==='cancelado'?'<div class="card" style="margin-top:14px">Este cobro está cancelado.</div>':''}
+   ${abierto&&c.prueba?'<div class="card" style="margin-top:14px">Cobro de prueba. No recibas dinero. En un cobro real, aquí aparece el QR.</div>':''}
+   ${abierto&&c.respaldo?'<div class="card" style="margin-top:14px">Por ahora se cobra con Mercado Pago. Manda el enlace al cliente.</div>':''}
+   ${abierto&&c.qr?`<img class="qrb" src="${API_BASE}/api/cobros/publico/${encodeURIComponent(c.token)}/qr.png" alt="QR para transferir a ENERGYA"><p class="muted" style="text-align:center">El cliente lo escanea desde la app de su banco y escribe <b>${pesos(c.monto_centavos)}</b> con la referencia <b class="mono">${esc(c.referencia)}</b>.</p>`:''}
+   ${abierto?`<div class="row wrap" style="margin-top:16px">${c.tel?'<button class="btn ok" id="cbW"><i class="ph ph-whatsapp-logo"></i>Mandar por WhatsApp</button>':''}<button class="btn" id="cbK">Copiar enlace</button>${c.prueba?'':'<button class="btn dim" id="cbX">Me pagó en efectivo</button>'}</div><p class="muted" id="cbS" role="status" style="margin-top:12px;min-height:20px"></p>`:''}`);
+  const dice=t=>{ const e=$('#cbS'); if(e) e.textContent=t; };
+  if($('#cbW')) $('#cbW').onclick=async e=>{ const b=e.currentTarget; b.disabled=true; dice('Enviando'); const r=await apiCobro('cobro/enviar',{id:c.id}); b.disabled=false; dice(r.ok?(c.prueba?'Enviado en modo prueba: le llega a Ervin.':'Enviado al cliente.'):r.error); };
+  if($('#cbK')) $('#cbK').onclick=async()=>{ try{ await navigator.clipboard.writeText(c.url); dice('Enlace copiado.'); }catch(e){ prompt('Copia el enlace:',c.url); } };
+  if($('#cbX')) $('#cbX').onclick=async()=>{ if(!confirm('¿Recibiste '+pesos(c.monto_centavos)+' en efectivo? Quedará registrado a tu nombre hasta que Ervin lo confirme.')) return;
+    const r=await apiCobro('cobro/efectivo',{id:c.id,recibido:(c.monto_centavos/100).toFixed(2)}); if(!r.ok) return dice(r.error); toast('Efectivo registrado'); verCobro(r.cobro); if(S.vista==='cobros') VISTAS.cobros($('#main')); };
 }
 
 /* ── levantamiento ── */

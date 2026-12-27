@@ -76,6 +76,7 @@
 .ph-fill.ph-plus:before{content:"\e3d4"}
 .ph.ph-question:before{content:"\e3e8"}
 .ph-fill.ph-question:before{content:"\e3e8"}
+.ph.ph-qr-code:before{content:"\e3e6"}
 .ph.ph-receipt:before{content:"\e3ec"}
 .ph-fill.ph-receipt:before{content:"\e3ec"}
 .ph.ph-share-network:before{content:"\e408"}
