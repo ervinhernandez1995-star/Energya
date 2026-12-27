@@ -18,7 +18,7 @@ H = os.path.expanduser("~")
 CFG = os.path.join(H, "despertador.json")
 HECHAS = os.path.join(H, "despertador_hechas.json")
 LOG = os.path.join(H, "despertador.log")
-API = "https://api.github.com/repos/ervinhernandez1995-star/energya/contents/orden.json?ref=pc-control"
+API = "https://api.github.com/repos/ervinhernandez1995-star/Energya/contents/orden.json?ref=pc-control"
 ESTADO = "https://barolt666-mando-central-agentes-2.hf.space/api/pc/estado"
 CADA_S = 30            # revisar la orden cada 30 s (las respuestas 304 no gastan cuota de GitHub)
 EDAD_MAX_S = 12 * 3600  # una orden de despertar de hace más de 12 h ya no se ejecuta

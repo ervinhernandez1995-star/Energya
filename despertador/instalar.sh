@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # Instala el despertador ENERGYA en Termux. Uso: bash instalar.sh <MAC> <broadcast>
 MAC="$1"; BC="$2"
-U=https://raw.githubusercontent.com/ervinhernandez1995-star/energya/pc-control/despertador
+U=https://raw.githubusercontent.com/ervinhernandez1995-star/Energya/pc-control/despertador
 echo "== ENERGYA: instalando despertador (MAC $MAC, broadcast $BC)"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
