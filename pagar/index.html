@@ -72,6 +72,12 @@ form .ancho{margin-top:20px}
 .nota:empty{margin:0}
 .esq{height:68px;border-radius:16px;background:var(--s2);margin-top:12px;animation:late 1.2s ease-in-out infinite alternate}
 @keyframes late{to{opacity:.5}}
+.formas{border:0;padding:0;margin:28px 0 0;display:grid;gap:10px}
+.formas legend{font-size:19px;font-weight:600;letter-spacing:-.01em;padding:0;margin-bottom:12px}
+.forma{display:flex;gap:14px;align-items:center;margin:0;padding:14px 16px;min-height:64px;border:1px solid var(--line2);border-radius:16px;background:var(--s1);color:var(--fg);font-size:16px;cursor:pointer}
+.forma input{width:20px;height:20px;min-height:0;padding:0;flex:none;accent-color:var(--acc)}
+.forma small{display:block;font-size:14px;font-weight:400;color:var(--fg2)}
+.forma:has(input:checked){border-color:var(--acc);background:var(--s2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -112,6 +118,7 @@ form .ancho{margin-top:20px}
     <a class="btn ancho" id="estadoWa" target="_blank" rel="noopener noreferrer" style="margin-top:12px" hidden><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>Escribir por WhatsApp</a>
 
     <div id="pago" hidden>
+      <fieldset class="formas" id="formas" hidden><legend>Elige cómo pagar</legend><div id="formasL" style="display:grid;gap:10px"></div><p class="tenue" id="formasF" style="margin:2px 0 0" hidden>Con cualquiera puedes pedir tu factura más abajo.</p></fieldset>
       <section id="spei" aria-labelledby="speiT" hidden>
         <h2 id="speiT">Transferencia SPEI</h2>
         <p class="tenue">Hazla desde la app de tu banco. Pon el monto y la referencia exactos.</p>
@@ -130,8 +137,8 @@ form .ancho{margin-top:20px}
       </section>
 
       <div class="otras" id="otras">
-        <p id="codi" hidden>Prefiero CoDi: <a class="enlace" id="codiWa" target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a> y te mandamos el cobro CoDi desde nuestro banco.</p>
-        <p id="efectivo" hidden>También puedes pagar en efectivo al técnico; pide tu recibo.</p>
+        <p id="codi" hidden><a class="enlace" id="codiWa" target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a> y te mandamos el cobro CoDi desde nuestro banco.</p>
+        <p id="efectivo" hidden>Entrega el monto exacto al técnico y pide tu recibo. Él registra tu pago.</p>
         <p id="tarjetaP" hidden><a class="enlace" id="tarjeta" target="_blank" rel="noopener noreferrer">Pagar con tarjeta</a></p>
       </div>
 
@@ -293,6 +300,31 @@ function pintar(){
   ver('efectivo', m.efectivo === true);
   var url = prueba ? '' : urlTarjeta(m.tarjeta);
   ver('tarjetaP', !!url); if(url) $('tarjeta').href = url; else $('tarjeta').removeAttribute('href');
+  formas([
+    ['spei', !!d && m.spei !== false, 'Transferencia SPEI', m.qr === true ? 'Con código QR o copiando la CLABE' : 'Copiando la CLABE en la app de tu banco'],
+    ['resp', hayR, 'Mercado Pago', 'Desde tu cuenta o tarjeta'],
+    ['tarjetaP', !!url, 'Tarjeta', 'Se abre una página de pago segura'],
+    ['codi', m.codi === true, 'CoDi', 'Te mandamos el cobro a la app de tu banco'],
+    ['efectivo', m.efectivo === true, 'Efectivo', 'Se lo entregas al técnico']
+  ].filter(function(f){ return f[1]; }));
+}
+
+/* el cliente elige una forma y solo ve los datos de esa */
+var forma = '';
+function formas(L){
+  var caja = $('formasL'); caja.textContent = ''; ver('formas', L.length > 1);
+  if(!L.some(function(f){ return f[0] === forma; })) forma = L.length ? L[0][0] : '';
+  L.forEach(function(f){
+    var l = document.createElement('label'), i = document.createElement('input'), t = document.createElement('span'), s = document.createElement('small');
+    l.className = 'forma'; i.type = 'radio'; i.name = 'forma'; i.value = f[0]; i.checked = f[0] === forma; t.textContent = f[2]; s.textContent = f[3];
+    i.addEventListener('change', function(){ forma = f[0]; elegir(L); });
+    t.appendChild(s); l.appendChild(i); l.appendChild(t); caja.appendChild(l);
+  });
+  elegir(L);
+}
+function elegir(L){
+  L.forEach(function(f){ ver(f[0], f[0] === forma); });
+  ver('yaSec', !!forma && forma !== 'efectivo' && (!!D.datos || forma === 'resp'));
 }
 
 $('qrBtn').addEventListener('click', function(){
@@ -324,7 +356,7 @@ function regimenes(){
 function usos(){ var r = $('fReg').value; opciones('fUso', FAC.usos, r && FAC.deduce.indexOf(r) < 0 ? ['S01'] : ['G03', 'I01', 'I08', 'S01']); }
 function pintarFactura(){
   var hay = FAC && FAC.ok && FAC.disponible; ver('facSec', !!hay); if(!hay) return;
-  var e = FAC.estado, emitida = e === 'emitida';
+  var e = FAC.estado, emitida = e === 'emitida'; ver('formasF', !e);
   ver('facAbre', !e); ver('facForm', false); ver('facBaja', emitida); ver('facEdita', e === 'datos');
   txt('facM', emitida ? 'Tu factura está lista. Folio fiscal ' + FAC.uuid + '.' : e === 'datos' ? 'Tenemos tus datos fiscales (' + FAC.rfc + '). Cuando el pago esté confirmado y la emitamos, la descargas aquí.'
     : e === 'global' ? 'Este pago ya se declaró en la factura global del mes. Si la necesitas a tu nombre, escríbenos por WhatsApp.' : 'Pídela aquí con los datos de tu Constancia de Situación Fiscal.');
