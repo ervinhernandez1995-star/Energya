@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src https://barolt666-mando-central-agentes-2.hf.space; base-uri 'none'; form-action 'none'">
+<title>Facturas por emitir | ENERGYA</title>
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" type="image/png" href="/mi/icono-192.png">
+<style>
+@font-face{font-family:"Geist";src:url(/mi/assets/geist-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Geist";src:url(/mi/assets/geist-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Geist";src:url(/mi/assets/geist-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(/mi/assets/geist-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{--bg:#0a0a0b;--s1:#131315;--s2:#1a1a1d;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.14);
+  --fg:#f4f4f5;--fg2:#a1a1aa;--acc:#34d17f;--acc-ink:#04170c;--red:#f26d6d;--amber:#e9b44c;color-scheme:dark;
+  --sans:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"Geist Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+body{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items:center;gap:10px;min-height:64px}header img{width:28px;height:28px;border-radius:7px}
+header b{font-weight:600;letter-spacing:.16em;font-size:13px}header button{margin-left:auto}
+h1{font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.02em;margin:36px 0 6px;text-wrap:balance}h2{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:44px 0 4px}h3{font-size:18px;font-weight:600;margin:0;overflow-wrap:anywhere}
+p{margin:0 0 10px;max-width:64ch}.tenue{color:var(--fg2);font-size:14px}
+button{font:inherit;font-weight:500;cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--s2);color:var(--fg);padding:8px 16px;line-height:1.2}button:hover{background:#232327}button:disabled{opacity:.5;cursor:default}
+button.p{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:600}button.p:hover{background:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+label.c{display:block;font-size:14px;color:var(--fg2);margin:20px 0 8px}
+input[type=text]{width:100%;min-height:60px;padding:12px 16px;border-radius:14px;background:var(--s2);border:1px solid var(--line2);color:var(--fg);font:500 26px var(--mono);letter-spacing:.18em}
+#puerta{max-width:420px}#puerta button{width:100%;min-height:52px;margin-top:14px}
+.n{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fac{background:var(--s1);border:1px solid var(--line);border-radius:16px;margin-top:14px}
+.fac>div,.fac details{padding:18px 20px}.cab{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}.cab .n{font-size:22px}
+.fac details{border-top:1px solid var(--line)}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;margin:-10px 0}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:4px 40px;padding-top:8px}.gr h4{font-size:14px;font-weight:500;color:var(--fg2);margin:18px 0 2px}
+.d{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.d span{font-size:13px;color:var(--fg2)}.d b{font-weight:500;overflow-wrap:anywhere;grid-row:2}.d button{grid-row:1/3;grid-column:2;min-width:88px;font-size:14px}
+.av{border:1px solid rgba(233,180,76,.4);background:rgba(233,180,76,.09);color:#f2d79b;border-radius:12px;padding:10px 14px;font-size:14px;margin:12px 0 0}
+.pie{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line)}
+.zona{display:grid;place-items:center;text-align:center;gap:4px;min-height:148px;border:1.5px dashed var(--line2);border-radius:16px;padding:22px;margin-top:14px;cursor:pointer}.zona:hover,.zona.si{border-color:var(--fg);background:var(--s1)}.zona:focus-within{outline:2px solid var(--acc);outline-offset:3px}.zona b{font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#res{list-style:none;margin:14px 0 0;padding:0}#res li{padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}#res b{font-weight:500;display:block}#res .ok b{color:var(--acc)}#res .no b{color:var(--red)}#res span{color:var(--fg2);font-size:14px}
+.tab{overflow-x:auto;margin-top:12px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:right;padding:12px 0 12px 20px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:500;color:var(--fg2);font-size:13px}th:first-child,td:first-child{text-align:left;padding-left:0}.neg{color:var(--red)}
+.vacio{padding:26px 0 6px}.nota{color:var(--red);font-size:14px;min-height:21px;margin:12px 0 0}
+@media(max-width:599px){h1{font-size:26px}.fac>div,.fac details{padding:16px}.tab table,.tab tbody,.tab tr,.tab td{display:block}.tab thead{display:none}.tab tr{border-bottom:1px solid var(--line);padding:14px 0}.tab td{border:0;padding:4px 0;display:flex;justify-content:space-between;gap:12px;text-align:right}.tab td[data-t]::before{content:attr(data-t);color:var(--fg2);font-size:14px}.tab td:first-child{font-weight:600}.tab td button{width:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="/mi/icono-192.png" alt=""><b>ENERGYA</b><button id="salir" hidden>Salir</button></div></header>
+<main class="wrap">
+  <form id="puerta" hidden><h1>Facturas por emitir</h1><p class="tenue">Página privada para la contadora. Escriba la clave de 8 dígitos que le dieron junto con este enlace.</p><label class="c" for="pin">Clave</label><input type="text" id="pin" inputmode="numeric" autocomplete="off" maxlength="9" required><button class="p" id="entra">Entrar</button><p class="nota" id="pN" role="alert"></p></form>
+  <section id="dentro" hidden>
+    <h1 id="hola"></h1><p class="tenue" id="quien"></p><p class="av" id="mp" hidden>ENERGYA está en modo de prueba. Lo marcado como prueba no se emite en el SAT.</p>
+    <div id="pend"></div>
+    <h2>Subir facturas</h2><p class="tenue">El XML de las que emitió y el de las compras de ENERGYA. Se comparan con el SAT y se registran solas.</p>
+    <label class="zona" id="zona"><b>Arrastre aquí los XML o elija archivos</b><span class="tenue">Puede subir varios a la vez</span><input class="sr" type="file" id="arch" accept=".xml,text/xml,application/xml" multiple></label>
+    <ul id="res" aria-live="polite"></ul>
+    <h2>Por mes</h2><p class="tenue">Cada descarga trae los XML emitidos, los de compras y un resumen para Excel.</p><div class="tab" id="meses"></div>
+    <p class="tenue" style="margin-top:44px">Estos datos son confidenciales y solo se usan para facturar y declarar. Cierre esta página al terminar.</p>
+  </section>
+</main>
+<noscript><p style="padding:20px">Active JavaScript para ver esta página.</p></noscript>
+<script>
+(function(){'use strict';
+var API='https://barolt666-mando-central-agentes-2.hf.space/api/app/contador/',t=location.hash.slice(1),pin='',MES='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
+var $=function(i){return document.getElementById(i)},el=function(n,c,x){var e=document.createElement(n);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+var $$=function(c){return(c/100).toLocaleString('es-MX',{style:'currency',currency:'MXN'})},mes=function(m){return MES[m.slice(5)-1]+' '+m.slice(0,4)};
+function pide(r,b){b=b||{};b.t=t;b.pin=pin;return fetch(API+r,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),cache:'no-store',signal:AbortSignal.timeout(60000)})}
+function json(r,b){return pide(r,b).then(function(x){return x.json()}).then(function(j){if(j.puerta){fuera(j.error)}return j}).catch(function(){return{ok:false,error:'No hubo conexión. Intente de nuevo.'}})}
+function fuera(e){pin='';$('dentro').hidden=$('salir').hidden=true;$('puerta').hidden=false;$('pN').textContent=e||'';$('pin').value='';$('pend').textContent=$('meses').textContent=$('res').textContent='';$('pin').focus()}
+function copia(v,b){navigator.clipboard.writeText(v).then(function(){b.textContent='Copiado';setTimeout(function(){b.textContent='Copiar'},1600)}).catch(function(){b.textContent='No se pudo'})}
+function limpio(k,v){v=String(v);return/^(Clave|Régimen|Uso|Tipo|Exporta|Moneda|Forma|Método|Objeto|Periodi)/.test(k)?v.split(' ')[0]:v}
+function factura(f){var a=el('article','fac'),c=el('div'),h=el('div','cab'),i=el('div');i.append(el('h3','',f.nombre),el('p','tenue',f.folio+(f.pagado_en?', pagado el '+f.pagado_en.split('-').reverse().join('/'):'')+(f.correo?', '+f.correo:'')));h.append(i,el('span','n',$$(f.total)));c.append(h);
+ if(f.prueba)c.append(el('p','av','Es una prueba: no la emita.'));if(f.aviso)c.append(el('p','av',f.aviso));a.append(c);
+ var d=el('details'),s=el('summary','','Datos para el SAT'),g=el('div','gr');d.open=!f.prueba&&f.grupos.length<8;f.grupos.forEach(function(x){var q=el('div');q.append(el('h4','',x[0]));x[1].forEach(function(y){var r=el('div','d'),b=el('button','','Copiar');b.type='button';b.setAttribute('aria-label','Copiar '+y[0]);b.onclick=function(){copia(limpio(y[0],y[1]),b)};r.append(el('span','',y[0]),el('b','',y[1]),b);q.append(r)});g.append(q)});d.append(s,g);a.append(d);
+ if(!f.prueba){var p=el('div','pie'),b2=el('button','p','Subir el XML de esta factura'),n=el('input','sr');n.type='file';n.accept='.xml,text/xml,application/xml';n.tabIndex=-1;n.setAttribute('aria-hidden','true');b2.type='button';b2.onclick=function(){n.click()};n.onchange=function(){sube(n.files,f.id);n.value=''};p.append(b2,n);a.append(p)}return a}
+function pinta(j){$('puerta').hidden=true;$('dentro').hidden=$('salir').hidden=false;$('mp').hidden=!j.prueba;var P=j.pendientes.filter(function(f){return!f.prueba}).length;
+ $('hola').textContent=P?(P>1?P+' facturas por emitir':'Una factura por emitir'):'Nada por emitir';$('quien').textContent=j.emisor.listo?'Emite '+j.emisor.nombre+', RFC '+j.emisor.rfc:'Faltan los datos fiscales de quien emite. Avise a ENERGYA.';
+ $('pend').replaceChildren.apply($('pend'),j.pendientes.map(factura));
+ var b=$('meses');if(!j.meses.length){b.replaceChildren(el('p','vacio tenue','Todavía no hay movimientos.'));return}
+ var tb=el('table'),th=el('thead'),r=el('tr'),H=['Mes','Ingresos','Gastos','Ganancia','Gastos con factura'];H.concat('').forEach(function(x){r.append(el('th','',x))});r.lastChild.append(el('span','sr','Descargar'));th.append(r);var bo=el('tbody');
+ j.meses.forEach(function(m){var r=el('tr');[mes(m.mes),$$(m.ingresos),$$(m.gastos),$$(m.utilidad),$$(m.gastos_con_factura)].forEach(function(v,i){var c=el('td','',null),s=el('span',(i?'n':'')+(i===3&&m.utilidad<0?' neg':''),v);if(i)c.dataset.t=H[i];c.append(s);r.append(c)});var c=el('td'),d=el('button','','Descargar');d.type='button';d.setAttribute('aria-label','Descargar '+mes(m.mes));d.onclick=function(){baja(m.mes,d)};c.append(d);r.append(c);bo.append(r)});tb.append(th,bo);b.replaceChildren(tb)}
+function baja(m,b){b.disabled=true;pide('mes',{mes:m}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(x){var a=el('a');a.href=URL.createObjectURL(x);a.download='ENERGYA-'+m+'.zip';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},9000);b.textContent='Descargado'}).catch(function(){b.textContent='Reintentar'}).then(function(){b.disabled=false})}
+async function sube(L,id){L=[].slice.call(L);if(!L.length)return;var R=$('res');R.textContent='';var bien=0;R.scrollIntoView({block:'nearest'});
+ for(var i=0;i<L.length;i++){var li=el('li'),b=el('b','','Revisando con el SAT'),s=el('span','',L[i].name);li.append(b,s);R.append(li);var r;if(L[i].size>150000)r={ok:false,error:'Ese archivo no es un XML de factura.'};else r=await json('subir',id?{xml:await L[i].text(),id:id}:{xml:await L[i].text()});if(!pin)return;li.className=r.ok?'ok':'no';b.textContent=r.ok?r.texto+(r.sat==='Vigente'?' Vigente en el SAT.':' El SAT no contestó; lo volvemos a revisar.'):r.error;if(r.ok)bien++}
+ if(bien){var j=await json('ver');if(j.ok)pinta(j)}}
+$('puerta').onsubmit=async function(e){e.preventDefault();var b=$('entra');pin=$('pin').value.replace(/\D/g,'');if(pin.length!==8){$('pN').textContent='La clave lleva 8 dígitos.';return}b.disabled=true;$('pN').textContent='';var j=await json('ver');b.disabled=false;if(j.ok)pinta(j);else if(!j.puerta)$('pN').textContent=j.error};
+$('salir').onclick=function(){fuera('')};$('arch').onchange=function(){sube(this.files);this.value=''};
+var z=$('zona');['dragenter','dragover'].forEach(function(n){z.addEventListener(n,function(e){e.preventDefault();z.classList.add('si')})});['dragleave','drop'].forEach(function(n){z.addEventListener(n,function(e){e.preventDefault();z.classList.remove('si')})});z.addEventListener('drop',function(e){sube(e.dataTransfer.files)});
+['dragover','drop'].forEach(function(n){window.addEventListener(n,function(e){e.preventDefault()})});
+var reloj;['pointerdown','keydown','change'].forEach(function(n){document.addEventListener(n,function(){clearTimeout(reloj);reloj=setTimeout(function(){if(pin)fuera('Se cerró por inactividad. Escriba su clave otra vez.')},20*60000)})});
+$('puerta').hidden=false;if(!/^[\w-]{30,64}$/.test(t)){$('pN').textContent='Este enlace está incompleto. Ábralo completo o pida uno nuevo.';$('entra').disabled=true}else $('pin').focus();
+})();
+</script>
+</body>
+</html>
