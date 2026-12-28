@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/api/cuenta/:ruta", "destination": "https://barolt666-mando-central-agentes-2.hf.space/api/app/acceso/:ruta" }
+  ]
+}

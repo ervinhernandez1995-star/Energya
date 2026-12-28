@@ -161,7 +161,7 @@ textarea.in{min-height:96px;resize:vertical}
 .serv .gar div{padding:10px 12px;border-radius:12px;background:var(--s2);font-size:12px;color:var(--fg3)}
 .serv .gar b{display:block;color:var(--fg);font-family:var(--mono);font-size:13px;font-weight:500;margin-top:2px}
 .serv .acc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-#pagoMarco{display:block;width:100%;height:calc(86dvh - 60px);border:0;margin-top:34px;background:var(--bg)}
+#pagoMarco,#cuentaMarco{display:block;width:100%;height:calc(86dvh - 60px);border:0;margin-top:34px;background:var(--bg)}
 .pagos{margin-bottom:24px}
 .pagos .t2{margin-top:0}
 .pagos .serv b{overflow-wrap:anywhere;min-width:0}
@@ -400,8 +400,12 @@ textarea.in{min-height:96px;resize:vertical}
 
   <section class="vista" id="v-perfil" aria-label="Cuenta">
     <h1 class="t1">Tu cuenta</h1>
-    <p class="lead">Tus datos se guardan solo en este teléfono y se usan para llenar tus solicitudes.</p>
-    <div class="card">
+    <p class="lead" id="ctaLead">Crea tu cuenta y ten tus citas, pagos y datos en cualquier teléfono o en la página.</p>
+    <div class="card" id="ctaFuera"><div class="duo"><button class="btn acc" type="button" data-cuenta="crear">Crear cuenta</button><button class="btn sec" type="button" data-cuenta="">Entrar</button></div></div>
+    <div class="lista" id="ctaDentro" hidden><button class="fila" type="button" data-cuenta=""><span class="ic"><i class="ph ph-user"></i></span><div><b id="ctaNom"></b><small id="ctaTel"></small></div><i class="ph ph-caret-right"></i></button></div>
+    <h2 class="t2" id="ctaLocalT">Seguir sin cuenta</h2>
+    <div class="card" id="ctaLocal">
+      <p class="small" style="margin:0 0 16px">Tus datos se guardan solo en este teléfono y se usan para llenar tus solicitudes.</p>
       <div class="campo" style="margin-top:0"><label for="pNom">Nombre</label><input class="in" id="pNom" autocomplete="name"></div>
       <div class="campo"><label for="pTel">Teléfono o WhatsApp</label><input class="in" id="pTel" inputmode="tel" autocomplete="tel" placeholder="10 dígitos"></div>
       <div class="campo"><label for="pDir">Dirección</label><input class="in" id="pDir" autocomplete="street-address" placeholder="Calle, número y colonia"></div>
@@ -526,6 +530,11 @@ textarea.in{min-height:96px;resize:vertical}
   <div class="campo"><input class="in" id="zoIn" placeholder="Colonia o alcaldía" autocomplete="off" aria-label="Colonia o alcaldía"><div class="sug" id="zoSug" hidden></div></div>
 </div></div>
 
+<div class="hoja" id="h-cuenta" role="dialog" aria-modal="true" aria-label="Mi cuenta"><div class="wrap">
+  <div class="agarre"></div><button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><i class="ph ph-x"></i></button>
+  <iframe id="cuentaMarco" title="Mi cuenta"></iframe>
+</div></div>
+
 <div class="hoja" id="h-pago" role="dialog" aria-modal="true" aria-label="Pagar"><div class="wrap">
   <div class="agarre"></div><button class="cerrar" type="button" data-cerrar aria-label="Cerrar"><i class="ph ph-x"></i></button>
   <iframe id="pagoMarco" title="Tu pago" allow="clipboard-write"></iframe>
@@ -610,7 +619,7 @@ function abrir(id, datos){
   if(id === 'folio') $('#foTel').value = perfil.tel || '';
   if(id === 'zona') setTimeout(function(){ $('#zoIn').focus(); }, 250);
 }
-function cerrar(){ if(abierta){ abierta.classList.remove('on'); if(abierta.id === 'h-pago'){ $('#pagoMarco').src = 'about:blank'; traerCobros(); } } abierta = null; $('#velo').classList.remove('on'); document.body.style.overflow = ''; }
+function cerrar(){ if(abierta){ abierta.classList.remove('on'); if(abierta.id === 'h-cuenta') $('#cuentaMarco').src = 'about:blank'; if(abierta.id === 'h-pago'){ $('#pagoMarco').src = 'about:blank'; traerCobros(); } } abierta = null; $('#velo').classList.remove('on'); document.body.style.overflow = ''; }
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape') cerrar(); });
 if('IntersectionObserver' in window){ var cent = document.createElement('div'); cent.style.height = '1px'; document.body.prepend(cent);
   new IntersectionObserver(function(e){ $('#top').classList.toggle('sombra', !e[0].isIntersecting); }).observe(cent); }
@@ -790,7 +799,7 @@ function pintarServicios(refrescar){
 $('#svcLista').addEventListener('click', function(e){
   var b = e.target.closest('[data-a]'); if(!b) return; var i = +b.dataset.i, c = citas[i]; if(!c) return;
   var a = b.dataset.a;
-  if(a === 'quitar'){ if(confirm('¿Ocultar este servicio de la lista? No se cancela.')){ citas.splice(i, 1); LS.set('citas', citas); pintarServicios(false); } return; }
+  if(a === 'quitar'){ if(confirm('¿Ocultar este servicio de la lista? No se cancela.')){ if(c.cta){ OCULTOS.push(String(c.id)); LS.set('ocultos', OCULTOS.slice(-200)); } citas.splice(i, 1); LS.set('citas', citas); pintarServicios(false); } return; }
   if(a === 'wa'){ window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent('Hola ENERGYA, sobre mi folio ' + c.id + ': '), '_blank'); return; }
   if(a === 'cambio') return mensaje('cambio', 'Cambiar o cancelar', 'Dinos qué día te acomoda mejor o si prefieres cancelar. Te confirmamos por WhatsApp.', c);
   if(a === 'garantia') return mensaje('garantia', 'Reportar un problema', 'Cuéntanos qué pasó. Si está cubierto por la garantía, la revisión y la reparación no tienen costo.', c);
@@ -1052,6 +1061,27 @@ $('#compartir').addEventListener('click', function(){
   var txt = 'Te recomiendo ENERGYA para electricidad, cámaras y plomería, con garantía por escrito. Mi código: ' + codigo(perfil.tel) + '. https://energya.vercel.app/mi/';
   if(navigator.share) navigator.share({ title:'ENERGYA', text: txt }).catch(function(){}); else window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
 });
+/* v72 · cuenta con contraseña: la sesión vive en una galleta del sitio que esta página no puede leer */
+var OCULTOS = LS.get('ocultos', []);
+function pintarCuenta(c){
+  $('#ctaFuera').hidden = $('#ctaLocal').hidden = $('#ctaLocalT').hidden = !!c; $('#ctaDentro').hidden = !c;
+  $('#ctaLead').textContent = c ? 'Tus datos y servicios se guardan en tu cuenta.' : 'Crea tu cuenta y ten tus citas, pagos y datos en cualquier teléfono o en la página.';
+  if(c){ $('#ctaNom').textContent = c.nombre; $('#ctaTel').textContent = c.tel + (c.verificado ? ', teléfono comprobado' : '. Falta comprobar tu teléfono'); }
+}
+function traerCuenta(){
+  return fetch('/api/cuenta/yo', { cache:'no-store' }).then(function(r){ return r.json(); }).then(function(r){
+    if(!r.ok) return; var c = r.cuenta, antes = LS.get('con_cuenta', false);
+    if(c){
+      perfil = { nom: c.nombre, tel: c.tel, dir: c.dir || (perfil.tel === c.tel ? perfil.dir : '') }; LS.set('perfil', perfil); LS.set('con_cuenta', true);
+      (r.servicios || []).forEach(function(s){ var id = String(s.id), y = citas.filter(function(x){ return String(x.id) === id; })[0];
+        if(y){ y.status = s.status; y.starts_at = s.starts_at || y.starts_at; y.cta = 1; } else if(OCULTOS.indexOf(id) < 0) citas.push({ id: s.id, tel: c.tel, que: s.topic || 'Servicio', starts_at: s.starts_at || '', status: s.status, creada: Date.now(), cta: 1 }); });
+    } else if(antes){ perfil = { nom:'', tel:'', dir:'' }; LS.set('perfil', perfil); LS.set('con_cuenta', false); citas = citas.filter(function(x){ return !x.cta; }); }   // cerró sesión: no quedan sus datos en este teléfono
+    if(c || antes){ LS.set('citas', citas); CUENTA = null; pintarPerfil(); pintarInicio(); pintarServicios(false); if(c && !antes) registrar(); }
+    pintarCuenta(c);
+  }).catch(function(){});
+}
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-cuenta]'); if(!b) return; $('#cuentaMarco').src = '/cuenta/' + (b.dataset.cuenta ? '#' + b.dataset.cuenta : ''); abrir('cuenta'); });
+window.addEventListener('message', function(e){ if(e.origin === location.origin && e.data && e.data.energya === 'cuenta') traerCuenta(); });
 var pInst = null;
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); pInst = e; $('#instalar').hidden = false; });
 $('#instalar').addEventListener('click', function(){ if(pInst){ pInst.prompt(); pInst = null; $('#instalar').hidden = true; } });
@@ -1133,7 +1163,7 @@ document.addEventListener('visibilitychange', function(){ if(document.visibility
 
 /* arranque */
 pintarZona(); pintarInicio(); pintarPerfil(); calc(); CALC_LISTO = true; seguir();
-guardarIidSW(); pintarParaTi(); traerOfertas(); registrar(true);
+guardarIidSW(); pintarParaTi(); traerOfertas(); registrar(true); traerCuenta();
 var h0 = location.hash.slice(1);
 if(h0 === 'urgencia'){ ir('inicio'); abrir('urgencia'); } else ir(h0 || 'inicio');
 if('serviceWorker' in navigator) navigator.serviceWorker.register('/mi/sw.js', { scope:'/mi/' }).catch(function(){});
