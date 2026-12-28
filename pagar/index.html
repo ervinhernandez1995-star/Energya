@@ -99,8 +99,13 @@ form .ancho{margin-top:20px}
     <a class="btn ancho" id="fallaWa" target="_blank" rel="noopener noreferrer"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>Escribir por WhatsApp</a>
   </div>
 
+  <div id="portada" hidden>
+    <h1 style="font-size:32px">Formas de pago</h1>
+    <p class="tenue">Pagas cuando ya tienes tu precio por escrito. Sin comisión de nuestra parte.</p>
+    <dl class="card datos" id="portadaL" style="margin:18px 0 24px"></dl>
+  </div>
   <form class="card" id="busca" novalidate hidden>
-    <h2 style="margin-top:0">Paga tu servicio</h2>
+    <h2 style="margin-top:0">Pagar mi servicio</h2>
     <p class="tenue">Busca tu cobro con el folio de tu cita, o el folio C- que te mandamos, y tu teléfono.</p>
     <label for="bFol">Folio</label><input id="bFol" autocomplete="off" maxlength="12" required>
     <label for="bTel">Teléfono con el que agendaste</label><input id="bTel" type="tel" autocomplete="tel" maxlength="20" required>
@@ -214,7 +219,7 @@ function fallar(titulo, mensaje, reintento){
 }
 
 function cargar(){
-  if(!token){ ver('cargando', false); ver('busca', true); return; }
+  if(!token){ ver('cargando', false); ver('busca', true); portada(); return; }
   if(!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return fallar('Este enlace está incompleto', 'Cópialo completo desde el mensaje que te enviamos o pídenos uno nuevo.', false);
   estadoCarga = 'cargando'; ver('falla', false); ver('cargando', true);
   pedir(API + token).then(function(r){
@@ -379,6 +384,21 @@ $('facForm').addEventListener('submit', function(ev){
     fin(); cargarFactura(); $('facSec').scrollIntoView();
   }).catch(function(){ fin('No pudimos enviarlo. Revisa tu internet e intenta de nuevo.'); });
 });
+
+/* portada: las formas que están encendidas hoy en Finanzas */
+function portada(){
+  ver('portada', true);
+  function fila(t, d){ var f = document.createElement('div'), c = document.createElement('div'), a = document.createElement('dd'), b = document.createElement('dt');
+    f.className = 'dato'; a.style.margin = '0'; a.textContent = t; b.textContent = d; b.style.fontSize = '14px'; c.style.display = 'flex'; c.style.flexDirection = 'column'; c.appendChild(a); c.appendChild(b); f.appendChild(c); $('portadaL').appendChild(f); }
+  pedir(API.replace('cobros/publico/', 'app/formas-pago')).then(function(r){
+    var m = r.j; if(!m.ok) throw 0;
+    if(m.spei) fila('Transferencia SPEI', (m.qr ? 'Escanea el código QR de tu cobro' : 'Copia la CLABE de tu cobro') + ' desde la app de cualquier banco.');
+    if(m.codi) fila('CoDi', 'Te mandamos el cobro y lo aceptas en la app de tu banco.');
+    if(m.respaldo) fila('Mercado Pago', 'Con tu cuenta o tarjeta.');
+    if(m.efectivo) fila('Efectivo', 'Se lo entregas al técnico y te da tu recibo.');
+    ver('portadaL', $('portadaL').children.length > 0);
+  }).catch(function(){ ver('portadaL', false); });
+}
 
 /* sin enlace: se busca con folio y teléfono */
 $('busca').addEventListener('submit', function(ev){

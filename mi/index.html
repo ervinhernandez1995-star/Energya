@@ -336,6 +336,7 @@ textarea.in{min-height:96px;resize:vertical}
     <div id="permisoBox"></div>
     <div class="svc" id="svcGrid"></div>
     <button class="urg" type="button" data-abrir="urgencia"><i class="ph-fill ph-siren"></i><div><b>¿Es una urgencia?</b><small>Chispas, olor a quemado, corto o fuga</small></div><i class="ph ph-caret-right"></i></button>
+    <div class="lista" style="margin-top:12px"><button class="fila" type="button" data-abrir="pago"><span class="ic"><i class="ph ph-receipt"></i></span><div><b>Formas de pago</b><small>Paga con QR desde la app de tu banco</small></div><i class="ph ph-caret-right"></i></button></div>
     <div id="proxBox"></div>
     <h2 class="t2">Así trabajamos</h2>
     <div class="conf" id="conf"></div>
@@ -407,6 +408,8 @@ textarea.in{min-height:96px;resize:vertical}
       <div style="height:18px"></div>
       <button class="btn" type="button" id="pGuardar">Guardar</button>
     </div>
+    <h2 class="t2">Pagos</h2>
+    <div class="lista"><button class="fila" type="button" data-abrir="pago"><span class="ic"><i class="ph ph-receipt"></i></span><div><b>Formas de pago</b><small>Busca tu cobro y pide tu factura</small></div><i class="ph ph-caret-right"></i></button></div>
     <h2 class="t2">Beneficios y avisos</h2>
     <div class="card" style="display:flex;gap:14px;align-items:center">
       <div style="flex:1"><b style="font-weight:500">Ofertas y recordatorios para ti</b><p class="small" style="margin:3px 0 0">Beneficios según lo que cotizas y recordatorios de mantenimiento. Pocas veces al mes y lo apagas cuando quieras.</p></div>
@@ -600,6 +603,7 @@ function abrir(id, datos){
   var el = $('#h-' + id); if(!el) return;
   if(abierta) abierta.classList.remove('on');
   abierta = el; el.classList.add('on'); $('#velo').classList.add('on'); document.body.style.overflow = 'hidden';
+  if(id === 'pago' && !datos) $('#pagoMarco').src = '/pagar/';
   if(id === 'agendar') prepararAgenda(datos);
   if(id === 'urgencia') $('#urTel').value = perfil.tel || '';
   if(id === 'cfe'){ $('#cfTel').value = perfil.tel || ''; rcVista('rcPaso1'); nota('#rcMsg', ''); }
@@ -812,9 +816,13 @@ function pintarPagos(){
     if(!p || !/^[A-Za-z0-9_-]{20,64}$/.test(p.token) || vistos[p.token]) return;
     vistos[p.token] = 1; lista.push(p);
   }); });
-  caja.textContent = ''; caja.className = lista.length ? 'pagos' : '';
-  if(!lista.length) return;
+  caja.textContent = ''; caja.className = 'pagos';
   caja.appendChild(nodo('h2', 't2', 'Pagos'));
+  if(!lista.length){
+    var v = nodo('div', 'card serv'); v.appendChild(nodo('b', '', 'No tienes cobros pendientes'));
+    v.appendChild(nodo('div', 'meta', 'Cuando aceptes tu precio, aquí aparece tu cobro con su QR.'));
+    var f = nodo('button', 'btn sec', 'Ver formas de pago'); f.type = 'button'; f.dataset.abrir = 'pago'; v.appendChild(f); caja.appendChild(v); return;
+  }
   lista.forEach(function(p){
     var e = ETQ_PAGO[p.estado] || ['Por confirmar',''], card = nodo('div', 'card serv');
     card.appendChild(nodo('b', '', p.concepto || 'Servicio'));
@@ -824,7 +832,7 @@ function pintarPagos(){
     card.appendChild(meta);
     var a = nodo('a', p.estado === 'pendiente' ? 'btn' : 'btn sec', p.estado === 'pendiente' ? 'Pagar' : 'Ver detalle');
     a.href = '/pagar/?c=' + p.token; card.appendChild(a);
-    a.addEventListener('click', function(e){ if(e.ctrlKey || e.metaKey) return; e.preventDefault(); $('#pagoMarco').src = a.href; abrir('pago'); });
+    a.addEventListener('click', function(e){ if(e.ctrlKey || e.metaKey) return; e.preventDefault(); $('#pagoMarco').src = a.href; abrir('pago', true); });
     caja.appendChild(card);
   });
 }

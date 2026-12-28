@@ -332,7 +332,11 @@ section{ padding-block:var(--s-3xl); }
   font-size:var(--t-nano); letter-spacing:var(--tr-mid); color:var(--c-gray); white-space:nowrap; }
 .nav__cta{ display:none; flex:none; margin-left:var(--s-sm); }
 
-.nav__burger{ margin-left:auto; display:inline-flex; flex-direction:column; justify-content:center; gap:4px;
+.nav__pagar{ flex:none; margin-left:auto; min-height:44px; }
+.nav__links .nav__pago{ color:var(--c-fg); font-weight:700; }
+.nav__links .nav__pago:hover{ color:var(--c-void); }
+@media (max-width:359px){ .nav__pagar{ display:none; } .nav__pagar + .nav__burger{ margin-left:auto; } }
+.nav__burger{ display:inline-flex; flex-direction:column; justify-content:center; gap:4px;
   width:38px; height:34px; padding:0 9px; flex:none;
   background:transparent; border:1px solid var(--c-line-2); border-radius:var(--r); cursor:pointer;
   transition:border-color var(--d-fast) var(--ease-out); }
@@ -363,9 +367,10 @@ section{ padding-block:var(--s-3xl); }
 
 @media (min-width:1060px){
   .nav__est,.nav__links,.nav__status,.nav__cta{ display:flex; }
-  .nav__burger{ display:none; }
+  .nav__burger,.nav__pagar{ display:none; }
   .drawer{ display:none; }
 }
+@media (min-width:1060px) and (max-width:1379px){ .nav__est,.nav__status{ display:none; } .nav__links a{ padding-inline:9px; } }
 
 /* ═══════════════════════════════════════════════════════════════════════
    5 · HERO
@@ -1751,6 +1756,7 @@ html.lite svg, html.lite svg *{ filter:none !important; }
     <span class="nav__est"><i aria-hidden="true"></i><span>EST. 2025</span></span>
 
     <nav class="nav__links" aria-label="Principal">
+      <a class="nav__pago" href="/pagar/">Formas de pago</a>
       <a href="#servicios">Servicios</a>
       <a href="#trabajos" data-galeria-link hidden>Trabajos</a>
       <a href="#cotizador">Cotizador</a>
@@ -1763,6 +1769,8 @@ html.lite svg, html.lite svg *{ filter:none !important; }
 
     <a class="btn btn--sm nav__cta" href="#cotizador">Solicitar levantamiento</a>
 
+    <a class="btn btn--sm nav__pagar" href="/pagar/">Formas de pago</a>
+
     <button class="nav__burger" type="button" id="burger" aria-expanded="false" aria-controls="drawer" aria-label="Abrir menú">
       <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
     </button>
@@ -1771,6 +1779,7 @@ html.lite svg, html.lite svg *{ filter:none !important; }
   <div class="drawer" id="drawer">
     <div class="drawer__in">
       <div class="drawer__pad">
+        <a href="/pagar/">Formas de pago</a>
         <a href="#servicios">Servicios</a>
         <a href="#trabajos" data-galeria-link hidden>Trabajos</a>
         <a href="#cotizador">Cotizador</a>
