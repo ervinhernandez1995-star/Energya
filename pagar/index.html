@@ -61,7 +61,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 a.enlace{color:var(--fg);text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
 #codiWa{display:inline;min-height:0;padding:14px 0}
 label{display:block;font-size:13px;font-weight:500;color:var(--fg2);margin:16px 0 8px}
-input{width:100%;min-height:52px;padding:12px 16px;border-radius:14px;background:var(--s2);border:1px solid var(--line2);color:var(--fg);font:inherit}
+input,select{width:100%;min-height:52px;padding:12px 16px;border-radius:14px;background:var(--s2);border:1px solid var(--line2);color:var(--fg);font:inherit}
 input[aria-invalid="true"]{border-color:var(--red)}
 form .ancho{margin-top:20px}
 .qr{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px}
@@ -93,6 +93,16 @@ form .ancho{margin-top:20px}
     <a class="btn ancho" id="fallaWa" target="_blank" rel="noopener noreferrer"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i>Escribir por WhatsApp</a>
   </div>
 
+  <form class="card" id="busca" novalidate hidden>
+    <h2 style="margin-top:0">Paga tu servicio</h2>
+    <p class="tenue">Busca tu cobro con el folio de tu cita, o el folio C- que te mandamos, y tu teléfono.</p>
+    <label for="bFol">Folio</label><input id="bFol" autocomplete="off" maxlength="12" required>
+    <label for="bTel">Teléfono con el que agendaste</label><input id="bTel" type="tel" autocomplete="tel" maxlength="20" required>
+    <button class="btn ancho verde" type="submit" id="bEnvia">Buscar mi cobro</button>
+    <p class="nota" id="bN" role="alert"></p>
+    <div id="bLista"></div>
+  </form>
+
   <div id="cobro" hidden>
     <p class="tenue" id="saludo"></p>
     <h1 id="titulo" tabindex="-1"><span id="monto"></span><small id="moneda"></small></h1>
@@ -105,8 +115,9 @@ form .ancho{margin-top:20px}
       <section id="spei" aria-labelledby="speiT" hidden>
         <h2 id="speiT">Transferencia SPEI</h2>
         <p class="tenue">Hazla desde la app de tu banco. Pon el monto y la referencia exactos.</p>
+        <button class="btn ancho verde" type="button" id="qrBtn" aria-expanded="false" aria-controls="qrCaja" style="margin:4px 0 12px" hidden>Generar QR de pago</button>
+        <div class="card qr" id="qrCaja" style="margin:0 0 12px" tabindex="-1" hidden><img id="qr" width="184" height="184" alt="Código QR con la cuenta de ENERGYA"><div><b>QR para transferir</b><p class="tenue">Escanéalo desde la app de tu banco. Trae la cuenta; el monto y la referencia los escribes tú.</p><p class="tenue">Si estás en este mismo teléfono, copia los datos de abajo.</p></div></div>
         <dl class="card datos" id="datos"></dl>
-        <div class="card qr" id="qrCaja" hidden><img id="qr" width="184" height="184" alt="Código QR con la cuenta de ENERGYA"><div><b>QR para transferir</b><p class="tenue">Escanéalo desde la app de tu banco. Trae la cuenta; el monto y la referencia los escribes tú.</p><p class="tenue">Si estás en este mismo teléfono, copia los datos de arriba.</p></div></div>
         <div class="seguro"><i class="ph ph-shield-check" aria-hidden="true"></i><p>ENERGYA nunca te pedirá tu NIP, contraseña ni códigos. Antes de transferir, verifica que el beneficiario coincida con el que aparece aquí.</p></div>
       </section>
 
@@ -140,6 +151,25 @@ form .ancho{margin-top:20px}
         </form>
       </section>
     </div>
+
+    <section id="facSec" aria-labelledby="facT" hidden>
+      <h2 id="facT">Factura</h2>
+      <p class="tenue" id="facM"></p>
+      <button class="btn ancho" type="button" id="facAbre" hidden>Necesito factura</button>
+      <button class="btn ancho" type="button" id="facEdita" hidden>Corregir mis datos</button>
+      <div id="facBaja" hidden><a class="btn ancho blanco" id="facVer" target="_blank" rel="noopener noreferrer">Ver y guardar en PDF</a><a class="btn ancho" id="facXml" style="margin-top:10px">Descargar XML</a></div>
+      <form class="card" id="facForm" novalidate hidden>
+        <label for="fRfc" style="margin-top:0">RFC</label><input id="fRfc" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="13" required>
+        <label for="fNom">Nombre o razón social</label><input id="fNom" autocomplete="off" maxlength="150" required>
+        <label for="fCp">Código postal de tu domicilio fiscal</label><input id="fCp" inputmode="numeric" autocomplete="off" maxlength="5" required>
+        <label for="fReg">Régimen fiscal</label><select id="fReg" required></select>
+        <label for="fUso">Para qué la usarás</label><select id="fUso" required></select>
+        <label for="fMail">Correo (opcional)</label><input id="fMail" type="email" autocomplete="email" maxlength="190">
+        <label for="fOk" style="display:flex;gap:12px;align-items:flex-start;font-size:14px;margin-top:18px"><input id="fOk" type="checkbox" required style="width:22px;min-height:22px;height:22px;flex:none;padding:0;accent-color:#34d17f"><span>Acepto que ENERGYA use estos datos para emitir mi factura, según su <a class="enlace" style="display:inline;min-height:0" href="/legal/privacidad/" target="_blank" rel="noopener">aviso de privacidad</a>.</span></label>
+        <button class="btn ancho verde" type="submit" id="facEnvia">Pedir mi factura</button>
+        <p class="nota" id="facN" role="alert"></p>
+      </form>
+    </section>
   </div>
   <p class="sr" id="vivo" aria-live="polite"></p>
 </main>
@@ -177,13 +207,13 @@ function fallar(titulo, mensaje, reintento){
 }
 
 function cargar(){
-  if(!token) return fallar('Falta el enlace de tu cobro', 'Abre el enlace completo que te enviamos. Si no lo encuentras, escríbenos y te lo mandamos de nuevo.', false);
+  if(!token){ ver('cargando', false); ver('busca', true); return; }
   if(!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return fallar('Este enlace está incompleto', 'Cópialo completo desde el mensaje que te enviamos o pídenos uno nuevo.', false);
   estadoCarga = 'cargando'; ver('falla', false); ver('cargando', true);
   pedir(API + token).then(function(r){
     var c = r.j.cobro;
     if(!r.j.ok || !c || !Number.isFinite(c.monto_centavos)) return fallar('No pudimos mostrar tu cobro', r.j.error || 'Intenta de nuevo en un momento o escríbenos por WhatsApp.', r.status !== 404);
-    D = r.j; estadoCarga = ''; pintar();
+    D = r.j; estadoCarga = ''; pintar(); cargarFactura();
   }).catch(function(){
     if(navigator.onLine === false) fallar('Sin conexión', 'Revisa tu internet y vuelve a intentar.', true);
     else fallar('No pudimos conectar', 'El servidor no respondió. Revisa tu internet e intenta de nuevo.', true);
@@ -258,14 +288,82 @@ function pintar(){
   txt('claveA', hayR ? 'Viene en tu comprobante de Mercado Pago. De 6 a 30 letras y números.' : 'Viene en el comprobante de tu banco. De 6 a 30 letras y números.');
   if(hayR && !$('banco').value) $('banco').value = 'Mercado Pago';
   ver('yaSec', hayR || (!!d && m.spei !== false));
-  var hayQr = !!d && m.qr === true && !prueba;
-  if(hayQr){ $('qr').onload = function(){ ver('qrCaja', true); }; $('qr').onerror = function(){ ver('qrCaja', false); }; $('qr').src = API + encodeURIComponent(token) + '/qr.png'; }
-  else { ver('qrCaja', false); $('qr').removeAttribute('src'); }
+  ver('qrBtn', !!d && m.qr === true); ver('qrCaja', false); $('qrBtn').setAttribute('aria-expanded', 'false');
   ver('codi', m.codi === true); $('codiWa').href = wa('Hola ENERGYA, prefiero pagar con CoDi el cobro ' + (c.folio || '') + '.');
   ver('efectivo', m.efectivo === true);
   var url = prueba ? '' : urlTarjeta(m.tarjeta);
   ver('tarjetaP', !!url); if(url) $('tarjeta').href = url; else $('tarjeta').removeAttribute('href');
 }
+
+$('qrBtn').addEventListener('click', function(){
+  var b = $('qrBtn'), q = $('qr'), t = 'Generar QR de pago';
+  function pon(x){ b.lastChild.textContent = x; }
+  if(!$('qrCaja').hidden) return $('qrCaja').scrollIntoView({ block:'center' });
+  b.disabled = true; pon('Generando');
+  q.onload = function(){ b.disabled = false; pon(t); b.setAttribute('aria-expanded', 'true'); ver('qrBtn', false); ver('qrCaja', true); $('qrCaja').focus(); };
+  q.onerror = function(){ b.disabled = false; pon('No se pudo. Intentar de nuevo'); };
+  q.src = API + encodeURIComponent(token) + '/qr.png?t=' + Date.now();
+});
+
+/* factura */
+var FAC = null;
+function base(){ return API + encodeURIComponent(token) + '/factura'; }
+function cargarFactura(){
+  pedir(base()).then(function(r){ FAC = r.j; pintarFactura(); }).catch(function(){ ver('facSec', false); });
+}
+function opciones(id, mapa, claves, texto){
+  var s = $(id), v = s.value; s.textContent = '';
+  if(texto) s.add(new Option(texto, ''));
+  claves.forEach(function(k){ s.add(new Option(k + ' ' + mapa[k], k)); });
+  s.value = claves.indexOf(v) >= 0 ? v : (texto ? '' : claves[0]);
+}
+function regimenes(){
+  var n = $('fRfc').value.replace(/[^A-Za-z0-9ñÑ&]/g, '').length;
+  opciones('fReg', FAC.regimenes, n === 12 ? FAC.moral : n === 13 ? FAC.fisica : Object.keys(FAC.regimenes), 'Elige tu régimen'); usos();
+}
+function usos(){ var r = $('fReg').value; opciones('fUso', FAC.usos, r && FAC.deduce.indexOf(r) < 0 ? ['S01'] : ['G03', 'I01', 'I08', 'S01']); }
+function pintarFactura(){
+  var hay = FAC && FAC.ok && FAC.disponible; ver('facSec', !!hay); if(!hay) return;
+  var e = FAC.estado, emitida = e === 'emitida';
+  ver('facAbre', !e); ver('facForm', false); ver('facBaja', emitida); ver('facEdita', e === 'datos');
+  txt('facM', emitida ? 'Tu factura está lista. Folio fiscal ' + FAC.uuid + '.' : e === 'datos' ? 'Tenemos tus datos fiscales (' + FAC.rfc + '). Cuando el pago esté confirmado y la emitamos, la descargas aquí.'
+    : e === 'global' ? 'Este pago ya se declaró en la factura global del mes. Si la necesitas a tu nombre, escríbenos por WhatsApp.' : 'Pídela aquí con los datos de tu Constancia de Situación Fiscal.');
+  if(emitida){ $('facVer').href = base() + '/ver'; $('facXml').href = base() + '/xml'; }
+  if(!e || e === 'datos') regimenes();
+  if(new URLSearchParams(location.search).get('factura') && !pintarFactura.ya){ pintarFactura.ya = true; if(!e) abrirFactura(); else $('facSec').scrollIntoView(); }
+}
+function abrirFactura(){ ver('facAbre', false); ver('facEdita', false); ver('facForm', true); $('facSec').scrollIntoView(); $('fRfc').focus({ preventScroll:true }); }
+$('facAbre').addEventListener('click', abrirFactura); $('facEdita').addEventListener('click', abrirFactura);
+$('fRfc').addEventListener('input', regimenes); $('fReg').addEventListener('change', usos);
+$('facForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var b = $('facEnvia'), v = { rfc: $('fRfc').value, nombre: $('fNom').value, cp: $('fCp').value.trim(), regimen: $('fReg').value, uso: $('fUso').value, correo: $('fMail').value.trim() };
+  if(!v.regimen){ txt('facN', 'Elige tu régimen fiscal.'); $('fReg').focus(); return; }
+  if(!$('fOk').checked){ txt('facN', 'Marca la casilla para aceptar el uso de tus datos.'); $('fOk').focus(); return; }
+  b.disabled = true; b.textContent = 'Enviando'; txt('facN', '');
+  function fin(t){ b.disabled = false; b.textContent = 'Pedir mi factura'; txt('facN', t || ''); }
+  pedir(base(), { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(v) }).then(function(r){
+    if(!r.j.ok) return fin(r.j.error || 'No se guardó. Intenta de nuevo.');
+    fin(); cargarFactura(); $('facSec').scrollIntoView();
+  }).catch(function(){ fin('No pudimos enviarlo. Revisa tu internet e intenta de nuevo.'); });
+});
+
+/* sin enlace: se busca con folio y teléfono */
+$('busca').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var tel = $('bTel').value.replace(/\D/g, '').slice(-10), fol = $('bFol').value.trim(), b = $('bEnvia');
+  if(tel.length !== 10 || !/\d/.test(fol)) return txt('bN', 'Escribe tu teléfono a 10 dígitos y tu folio.');
+  b.disabled = true; txt('bN', '');
+  pedir(API.replace('cobros/publico/', 'app/cobros'), { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ tel: tel, folio: fol }) }).then(function(r){
+    b.disabled = false;
+    if(!r.j.ok) return txt('bN', r.j.error || 'Intenta de nuevo en un momento.');
+    var L = r.j.cobros || [], n = $('bLista'); n.textContent = '';
+    if(!L.length) return txt('bN', 'Aún no tienes cobros. Si ya te dimos precio, escríbenos por WhatsApp.');
+    if(L.length === 1) return location.replace('?c=' + encodeURIComponent(L[0].token));
+    L.forEach(function(c){ var a = document.createElement('a'); a.className = 'btn ancho'; a.style.marginTop = '10px'; a.style.justifyContent = 'space-between'; a.href = '?c=' + encodeURIComponent(c.token);
+      var x = document.createElement('span'), y = document.createElement('span'); x.textContent = c.concepto; y.textContent = pesos(c.monto_centavos); a.appendChild(x); a.appendChild(y); n.appendChild(a); });
+  }).catch(function(){ b.disabled = false; txt('bN', 'No pudimos conectar. Revisa tu internet.'); });
+});
 
 $('aviso').addEventListener('submit', function(ev){
   ev.preventDefault();
