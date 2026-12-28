@@ -392,7 +392,7 @@ function portada(){
     f.className = 'dato'; a.style.margin = '0'; a.textContent = t; b.textContent = d; b.style.fontSize = '14px'; c.style.display = 'flex'; c.style.flexDirection = 'column'; c.appendChild(a); c.appendChild(b); f.appendChild(c); $('portadaL').appendChild(f); }
   pedir(API.replace('cobros/publico/', 'app/formas-pago')).then(function(r){
     var m = r.j; if(!m.ok) throw 0;
-    if(m.spei) fila('Transferencia SPEI', (m.qr ? 'Escanea el código QR de tu cobro' : 'Copia la CLABE de tu cobro') + ' desde la app de cualquier banco.');
+    if(m.spei) fila('Transferencia SPEI', (m.qr ? 'Escanea el código QR de tu cobro o copia' : 'Copia') + ' la CLABE en la app de tu banco.');
     if(m.codi) fila('CoDi', 'Te mandamos el cobro y lo aceptas en la app de tu banco.');
     if(m.respaldo) fila('Mercado Pago', 'Con tu cuenta o tarjeta.');
     if(m.efectivo) fila('Efectivo', 'Se lo entregas al técnico y te da tu recibo.');
