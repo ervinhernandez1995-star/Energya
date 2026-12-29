@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https://barolt666-mando-central-agentes-2.hf.space; connect-src https://barolt666-mando-central-agentes-2.hf.space; base-uri 'none'; form-action 'none'">
+<title>Su presupuesto · ENERGYA</title>
+<meta property="og:title" content="Su presupuesto de ENERGYA">
+<meta property="og:description" content="Véalo, descárguelo y acéptelo aquí.">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" type="image/png" href="/mi/icono-192.png">
+<style>
+@font-face{font-family:"Geist";src:url(/mi/assets/geist-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Geist";src:url(/mi/assets/geist-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Geist";src:url(/mi/assets/geist-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(/mi/assets/geist-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{--bg:#0a0a0b;--s1:#131315;--s2:#1a1a1d;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.14);
+  --fg:#f4f4f5;--fg2:#a1a1aa;--acc:#34d17f;--acc-ink:#04170c;--red:#f26d6d;--amber:#e9b44c;color-scheme:dark;
+  --sans:"Geist",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"Geist Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+body{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+main{overflow-wrap:anywhere}
+header .wrap{display:flex;align-items:center;gap:9px;height:60px;font-weight:600;letter-spacing:.16em;font-size:13px}
+header img{width:26px;height:26px;border-radius:7px}
+.prueba{position:sticky;top:0;z-index:5;background:var(--amber);color:#1a1204;font-weight:600;text-align:center;padding:14px 20px}
+h1{font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-.03em;margin:8px 0 4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+h1 small{font-size:15px;font-weight:500;color:var(--fg2);letter-spacing:0;margin-left:8px}
+h2{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:32px 0 12px}
+p{margin:0 0 10px}
+.concepto{font-size:18px;overflow-wrap:anywhere}
+.tenue{color:var(--fg2);font-size:14px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card p:last-child{margin-bottom:0}
+.estado{display:flex;gap:12px;align-items:flex-start;margin-top:18px}
+.estado i{font-size:22px;flex:none;margin-top:1px}
+.estado b{display:block;font-weight:600}
+.estado span{color:var(--fg2);font-size:14px;display:block;margin-top:2px}
+.am i{color:var(--amber)}.ok i{color:var(--acc)}.rd i{color:var(--red)}
+.datos{padding:4px 18px;margin:0}
+.dato{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.dato:last-child{border-bottom:0}
+.dato>div{min-width:0}
+.dato dt{font-size:13px;color:var(--fg2)}
+.dato dd{margin:2px 0 0;font-weight:500;overflow-wrap:anywhere}
+.dato dd.mono{font-family:var(--mono);font-size:15px}
+button,.btn{font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:999px;border:1px solid var(--line2);background:var(--s2);color:var(--fg);padding:0 16px;text-decoration:none;font-weight:500}
+.copiar{flex:none;min-width:96px;font-size:14px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn.ancho{display:flex;width:100%;min-height:52px;font-weight:600}
+.btn.blanco{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn.verde{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.seguro{display:flex;gap:12px;margin-top:12px;font-size:14px;color:var(--fg2)}
+.seguro i{font-size:20px;color:var(--fg);flex:none;margin-top:1px}
+.otras{margin-top:12px;display:grid;gap:10px;font-size:14px;color:var(--fg2)}
+.otras p{margin:0}
+a.enlace{color:var(--fg);text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+#codiWa{display:inline;min-height:0;padding:14px 0}
+label{display:block;font-size:13px;font-weight:500;color:var(--fg2);margin:16px 0 8px}
+input,select{width:100%;min-height:52px;padding:12px 16px;border-radius:14px;background:var(--s2);border:1px solid var(--line2);color:var(--fg);font:inherit}
+input[aria-invalid="true"]{border-color:var(--red)}
+form .ancho{margin-top:20px}
+.qr{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.qr img{width:184px;height:184px;border-radius:12px;background:#fff;display:block}
+.qr div{flex:1;min-width:190px}
+.qr p{margin:4px 0 0}
+.nota{color:var(--red);font-size:14px;margin:12px 0 0}
+.nota:empty{margin:0}
+.esq{height:68px;border-radius:16px;background:var(--s2);margin-top:12px;animation:late 1.2s ease-in-out infinite alternate}
+@keyframes late{to{opacity:.5}}
+.formas{border:0;padding:0;margin:28px 0 0;display:grid;gap:10px}
+.formas legend{font-size:19px;font-weight:600;letter-spacing:-.01em;padding:0;margin-bottom:12px}
+.forma{display:flex;gap:14px;align-items:center;margin:0;padding:14px 16px;min-height:64px;border:1px solid var(--line2);border-radius:16px;background:var(--s1);color:var(--fg);font-size:16px;cursor:pointer}
+.forma input{width:20px;height:20px;min-height:0;padding:0;flex:none;accent-color:var(--acc)}
+.forma small{display:block;font-size:14px;font-weight:400;color:var(--fg2)}
+.forma:has(input:checked){border-color:var(--acc);background:var(--s2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="prueba" id="previa" hidden>Vista previa. Así lo verá tu cliente.</div>
+<header><div class="wrap"><img src="/mi/icono-192.png" alt="">ENERGYA</div></header>
+<main class="wrap">
+  <div id="cargando" role="status"><span class="sr">Cargando su presupuesto</span><div class="esq"></div><div class="esq"></div><div class="esq"></div></div>
+  <div id="falla" class="card" role="alert" hidden><p><b id="fallaT"></b></p><button class="btn ancho" type="button" id="otra" style="margin-top:12px">Reintentar</button></div>
+  <div id="cot" hidden>
+    <p class="tenue" id="saludo"></p>
+    <h1><span id="monto"></span><small>MXN</small></h1>
+    <p class="concepto" id="concepto"></p>
+    <p class="tenue" id="meta"></p>
+    <div class="card estado" id="estado" role="status" hidden><div><b id="estadoT"></b><span id="estadoM"></span></div></div>
+    <div id="arch" style="display:grid;gap:10px;margin-top:20px"></div>
+    <div id="acepta" hidden>
+      <h2>¿Le parece bien?</h2>
+      <p class="tenue">Al aceptar le avisamos a Ervin para acordar con usted la fecha. Aquí no se cobra nada.</p>
+      <button class="btn ancho verde" type="button" id="si">Aceptar presupuesto</button>
+      <p class="nota" id="n" role="alert"></p>
+    </div>
+    <a class="btn ancho" id="wa" target="_blank" rel="noopener noreferrer" style="margin-top:12px">Tengo una duda</a>
+  </div>
+</main>
+<noscript><p style="padding:20px">Active JavaScript para ver su presupuesto, o escríbanos por WhatsApp al 55 6184 0533.</p></noscript>
+<script>
+(function(){
+'use strict';
+var API='https://barolt666-mando-central-agentes-2.hf.space/api/cotizacion/publico/',$=function(i){return document.getElementById(i)},h=location.hash.slice(1).split('&'),tok=h[0],previa=h.indexOf('previa')>0;
+var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function txt(i,t){$(i).textContent=t==null?'':String(t)}function ver(i,s){$(i).hidden=!s}
+function fecha(s){var p=String(s).split('-');return +p[2]+' de '+MES[p[1]-1]+' de '+p[0]}
+function falla(t,r){ver('cargando',false);ver('cot',false);ver('falla',true);txt('fallaT',t);ver('otra',r)}
+function pedir(u,o){var c=new AbortController(),t=setTimeout(function(){c.abort()},25000);return fetch(u,Object.assign({cache:'no-store',signal:c.signal},o||{})).then(function(r){return r.json()}).finally(function(){clearTimeout(t)})}
+function carga(){
+  if(!/^[\w-]{30,40}$/.test(tok))return falla('Este enlace está incompleto. Ábralo desde el mensaje que le enviamos.',false);
+  ver('falla',false);ver('cargando',true);
+  pedir(API+tok+(previa?'?previa=1':'')).then(function(d){if(!d.ok)return falla(d.error||'No pudimos mostrar su presupuesto.',true);pinta(d)}).catch(function(){falla('No pudimos conectar. Revise su internet e intente de nuevo.',true)});
+}
+function pinta(d){
+  ver('cargando',false);ver('cot',true);ver('previa',previa);
+  txt('saludo',d.nombre?'Hola, '+d.nombre+'. Este es su presupuesto.':'Este es su presupuesto.');
+  txt('monto',(d.centavos/100).toLocaleString('es-MX',{style:'currency',currency:'MXN'}));txt('concepto',d.concepto);txt('meta','Folio '+d.folio+'. Vigente hasta el '+fecha(d.vence)+'.');
+  var a=$('arch');a.textContent='';
+  d.archivos.forEach(function(x,i){var u=API+tok+'/archivo/'+x.n,l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';
+    if(x.mime==='application/pdf'){l.className='btn ancho blanco';l.textContent='Ver el presupuesto completo (PDF)'+(d.archivos.length>1?' '+(i+1):'')}
+    else{var g=document.createElement('img');g.src=u;g.alt='Presupuesto, hoja '+(i+1);g.style.cssText='width:100%;border-radius:14px;display:block';l.appendChild(g)}
+    a.appendChild(l)});
+  estado(d.estado);
+  $('wa').href='https://wa.me/525561840533?text='+encodeURIComponent('Hola, tengo una duda sobre mi presupuesto '+d.folio+': ');
+}
+function estado(e){
+  var M={aceptada:['Presupuesto aceptado','Gracias. Ervin se comunica con usted para acordar la fecha.','ok'],vencida:['Este presupuesto ya venció','Escríbanos y se lo actualizamos.','rd'],cerrada:['Este presupuesto ya no está vigente','Escríbanos si necesita uno nuevo.','rd']}[e];
+  ver('estado',!!M);ver('acepta',!M);if(M){txt('estadoT',M[0]);txt('estadoM',M[1]);$('estado').className='card estado '+M[2]}
+}
+$('otra').onclick=carga;
+$('si').onclick=function(){
+  if(previa)return txt('n','Es una vista previa: aquí tu cliente podrá aceptar.');
+  var b=this;b.disabled=true;b.textContent='Enviando';txt('n','');
+  pedir(API+tok+'/respuesta',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"accion":"aceptar"}'}).then(function(r){b.disabled=false;b.textContent='Aceptar presupuesto';if(!r.ok)return txt('n',r.error||'Intente de nuevo.');estado(r.estado);$('estado').scrollIntoView({block:'center'})}).catch(function(){b.disabled=false;b.textContent='Aceptar presupuesto';txt('n','No se pudo enviar. Revise su internet e intente de nuevo.')});
+};
+carga();
+})();
+</script>
+</body>
+</html>
