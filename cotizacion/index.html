@@ -92,6 +92,7 @@ form .ancho{margin-top:20px}
   <div id="cot" hidden>
     <p class="tenue" id="saludo"></p>
     <h1><span id="monto"></span><small>MXN</small></h1>
+    <p class="tenue" id="iva"></p>
     <p class="concepto" id="concepto"></p>
     <p class="tenue" id="meta"></p>
     <div class="card estado" id="estado" role="status" hidden><div><b id="estadoT"></b><span id="estadoM"></span></div></div>
@@ -124,6 +125,7 @@ function pinta(d){
   ver('cargando',false);ver('cot',true);ver('previa',previa);
   txt('saludo',d.nombre?'Hola, '+d.nombre+'. Este es su presupuesto.':'Este es su presupuesto.');
   txt('monto',(d.centavos/100).toLocaleString('es-MX',{style:'currency',currency:'MXN'}));txt('concepto',d.concepto);txt('meta','Folio '+d.folio+'. Vigente hasta el '+fecha(d.vence)+'.');
+  txt('iva',d.iva?'IVA incluido.':'Precio sin IVA. Si necesita factura, avísenos antes de empezar: se agrega el 16 %.');
   var a=$('arch');a.textContent='';
   d.archivos.forEach(function(x,i){var u=API+tok+'/archivo/'+x.n,l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';
     if(x.mime==='application/pdf'){l.className='btn ancho blanco';l.textContent='Ver el presupuesto completo (PDF)'+(d.archivos.length>1?' '+(i+1):'')}
