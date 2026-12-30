@@ -1,0 +1,61 @@
+# Botón para despertar la PC de ENERGYA desde el teléfono, aunque Cabo y el Mando fallen.
+# Deja la orden en la rama pc-control; el celular de Daniela la lee cada 30 s y manda la
+# señal Wake-on-LAN. Solo puede oprimirlo quien tiene permiso de escritura en el repo.
+name: Despertar la PC
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: despertar-pc
+  cancel-in-progress: false
+
+jobs:
+  despertar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: pc-control
+
+      - name: Orden enviada
+        run: |
+          date +%s > "$RUNNER_TEMP/inicio"
+          git config user.name "energya-boton"
+          git config user.email "actions@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin pc-control
+            git reset -q --hard FETCH_HEAD
+            printf '{"id":"des-%s","accion":"despertar","emitida":"%s"}\n' \
+              "$(date -u +%Y%m%d%H%M%S)" "$(date -u +%FT%TZ)" > orden.json
+            git add orden.json
+            git commit -q -m "orden: despertar (botón de GitHub)"
+            if git push -q origin HEAD:pc-control; then
+              echo "✅ Orden enviada"; exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::No pude guardar la orden"; exit 1
+
+      - name: PC despierta
+        env:
+          ESTADO: https://barolt666-mando-central-agentes-2.hf.space/api/pc/estado
+          VUELTAS: "60"
+          PAUSA: "10"
+        run: |
+          inicio=$(cat "$RUNNER_TEMP/inicio")
+          for i in $(seq 1 "$VUELTAS"); do
+            pasaron=$(( $(date +%s) - inicio ))
+            # Solo cuenta una señal de vida POSTERIOR a la orden.
+            if curl -fsS --max-time 20 "$ESTADO" 2>/dev/null | jq -e --argjson p "$pasaron" \
+                 '((.estado // "") | startswith("despierta")) and .hace_s != null and .hace_s < $p' >/dev/null 2>&1; then
+              echo "✅ PC despierta (${pasaron} s)"; exit 0
+            fi
+            sleep "$PAUSA"
+          done
+          echo "::error::La orden salió, pero la PC no respondió. Revisa el internet de la casa, el celular de Daniela y la luz."
+          exit 1
